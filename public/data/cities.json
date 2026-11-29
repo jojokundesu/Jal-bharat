@@ -1,0 +1,2194 @@
+[
+  {
+    "name": "Delhi",
+    "state": "Delhi",
+    "lon": 77.209,
+    "lat": 28.6139,
+    "tier": 1,
+    "riverHint": "Yamuna"
+  },
+  {
+    "name": "Mumbai",
+    "state": "Maharashtra",
+    "lon": 72.8777,
+    "lat": 19.076,
+    "tier": 1,
+    "riverHint": "Mithi"
+  },
+  {
+    "name": "Kolkata",
+    "state": "West Bengal",
+    "lon": 88.3639,
+    "lat": 22.5726,
+    "tier": 1,
+    "riverHint": "Hooghly"
+  },
+  {
+    "name": "Chennai",
+    "state": "Tamil Nadu",
+    "lon": 80.2707,
+    "lat": 13.0827,
+    "tier": 1,
+    "riverHint": "Cooum / Adyar"
+  },
+  {
+    "name": "Bengaluru",
+    "state": "Karnataka",
+    "lon": 77.5946,
+    "lat": 12.9716,
+    "tier": 1,
+    "riverHint": "Vrishabhavathi"
+  },
+  {
+    "name": "Hyderabad",
+    "state": "Telangana",
+    "lon": 78.4867,
+    "lat": 17.385,
+    "tier": 1,
+    "riverHint": "Musi"
+  },
+  {
+    "name": "Ahmedabad",
+    "state": "Gujarat",
+    "lon": 72.5714,
+    "lat": 23.0225,
+    "tier": 1,
+    "riverHint": "Sabarmati"
+  },
+  {
+    "name": "Pune",
+    "state": "Maharashtra",
+    "lon": 73.8567,
+    "lat": 18.5204,
+    "tier": 1,
+    "riverHint": "Mula-Mutha"
+  },
+  {
+    "name": "Jaipur",
+    "state": "Rajasthan",
+    "lon": 75.7873,
+    "lat": 26.9124,
+    "tier": 1,
+    "riverHint": "Amanishah"
+  },
+  {
+    "name": "Lucknow",
+    "state": "Uttar Pradesh",
+    "lon": 80.9462,
+    "lat": 26.8467,
+    "tier": 1,
+    "riverHint": "Gomti"
+  },
+  {
+    "name": "Patna",
+    "state": "Bihar",
+    "lon": 85.1376,
+    "lat": 25.5941,
+    "tier": 1,
+    "riverHint": "Ganga"
+  },
+  {
+    "name": "Bhopal",
+    "state": "Madhya Pradesh",
+    "lon": 77.4126,
+    "lat": 23.2599,
+    "tier": 1,
+    "riverHint": "Betwa Basin"
+  },
+  {
+    "name": "Indore",
+    "state": "Madhya Pradesh",
+    "lon": 75.8577,
+    "lat": 22.7196,
+    "tier": 1,
+    "riverHint": "Khan / Saraswati"
+  },
+  {
+    "name": "Nagpur",
+    "state": "Maharashtra",
+    "lon": 79.0882,
+    "lat": 21.1458,
+    "tier": 1,
+    "riverHint": "Nag"
+  },
+  {
+    "name": "Chandigarh",
+    "state": "Chandigarh",
+    "lon": 76.7794,
+    "lat": 30.7333,
+    "tier": 1,
+    "riverHint": "Ghaggar Basin"
+  },
+  {
+    "name": "Srinagar",
+    "state": "Jammu & Kashmir",
+    "lon": 74.7973,
+    "lat": 34.0837,
+    "tier": 1,
+    "riverHint": "Jhelum"
+  },
+  {
+    "name": "Jammu",
+    "state": "Jammu & Kashmir",
+    "lon": 74.857,
+    "lat": 32.7266,
+    "tier": 1,
+    "riverHint": "Tawi"
+  },
+  {
+    "name": "Leh",
+    "state": "Ladakh",
+    "lon": 77.5771,
+    "lat": 34.1526,
+    "tier": 1,
+    "riverHint": "Indus"
+  },
+  {
+    "name": "Shimla",
+    "state": "Himachal Pradesh",
+    "lon": 77.1734,
+    "lat": 31.1048,
+    "tier": 1,
+    "riverHint": "Sutlej Basin"
+  },
+  {
+    "name": "Dehradun",
+    "state": "Uttarakhand",
+    "lon": 78.0322,
+    "lat": 30.3165,
+    "tier": 1,
+    "riverHint": "Asan / Song"
+  },
+  {
+    "name": "Gandhinagar",
+    "state": "Gujarat",
+    "lon": 72.6369,
+    "lat": 23.2156,
+    "tier": 1,
+    "riverHint": "Sabarmati"
+  },
+  {
+    "name": "Raipur",
+    "state": "Chhattisgarh",
+    "lon": 81.6296,
+    "lat": 21.2514,
+    "tier": 1,
+    "riverHint": "Kharun / Mahanadi"
+  },
+  {
+    "name": "Ranchi",
+    "state": "Jharkhand",
+    "lon": 85.3096,
+    "lat": 23.3441,
+    "tier": 1,
+    "riverHint": "Subernarekha"
+  },
+  {
+    "name": "Bhubaneswar",
+    "state": "Odisha",
+    "lon": 85.8245,
+    "lat": 20.2961,
+    "tier": 1,
+    "riverHint": "Kuakhai / Mahanadi"
+  },
+  {
+    "name": "Thiruvananthapuram",
+    "state": "Kerala",
+    "lon": 76.9366,
+    "lat": 8.5241,
+    "tier": 1,
+    "riverHint": "Karamana"
+  },
+  {
+    "name": "Panaji",
+    "state": "Goa",
+    "lon": 73.8278,
+    "lat": 15.4909,
+    "tier": 1,
+    "riverHint": "Mandovi"
+  },
+  {
+    "name": "Amaravati",
+    "state": "Andhra Pradesh",
+    "lon": 80.515,
+    "lat": 16.5131,
+    "tier": 1,
+    "riverHint": "Krishna"
+  },
+  {
+    "name": "Visakhapatnam",
+    "state": "Andhra Pradesh",
+    "lon": 83.2185,
+    "lat": 17.6868,
+    "tier": 1,
+    "riverHint": "Gosthani Basin"
+  },
+  {
+    "name": "Puducherry",
+    "state": "Puducherry",
+    "lon": 79.8083,
+    "lat": 11.9416,
+    "tier": 1,
+    "riverHint": "Gingee / Ponnaiyar"
+  },
+  {
+    "name": "Guwahati",
+    "state": "Assam",
+    "lon": 91.7362,
+    "lat": 26.1445,
+    "tier": 1,
+    "riverHint": "Brahmaputra"
+  },
+  {
+    "name": "Dispur",
+    "state": "Assam",
+    "lon": 91.7898,
+    "lat": 26.1433,
+    "tier": 1,
+    "riverHint": "Brahmaputra"
+  },
+  {
+    "name": "Itanagar",
+    "state": "Arunachal Pradesh",
+    "lon": 93.6053,
+    "lat": 27.0844,
+    "tier": 1,
+    "riverHint": "Dikrong"
+  },
+  {
+    "name": "Shillong",
+    "state": "Meghalaya",
+    "lon": 91.8933,
+    "lat": 25.5788,
+    "tier": 1,
+    "riverHint": "Umiam"
+  },
+  {
+    "name": "Kohima",
+    "state": "Nagaland",
+    "lon": 94.1086,
+    "lat": 25.6751,
+    "tier": 1,
+    "riverHint": "Dzukou / Dhansiri"
+  },
+  {
+    "name": "Imphal",
+    "state": "Manipur",
+    "lon": 93.9368,
+    "lat": 24.817,
+    "tier": 1,
+    "riverHint": "Imphal / Manipur"
+  },
+  {
+    "name": "Aizawl",
+    "state": "Mizoram",
+    "lon": 92.7176,
+    "lat": 23.7271,
+    "tier": 1,
+    "riverHint": "Tlawng"
+  },
+  {
+    "name": "Agartala",
+    "state": "Tripura",
+    "lon": 91.2868,
+    "lat": 23.8315,
+    "tier": 1,
+    "riverHint": "Haora"
+  },
+  {
+    "name": "Gangtok",
+    "state": "Sikkim",
+    "lon": 88.6138,
+    "lat": 27.3314,
+    "tier": 1,
+    "riverHint": "Teesta"
+  },
+  {
+    "name": "Silvassa",
+    "state": "Dadra & Nagar Haveli and Daman & Diu",
+    "lon": 73.0169,
+    "lat": 20.2763,
+    "tier": 1,
+    "riverHint": "Daman Ganga"
+  },
+  {
+    "name": "Daman",
+    "state": "Dadra & Nagar Haveli and Daman & Diu",
+    "lon": 72.8328,
+    "lat": 20.3974,
+    "tier": 1,
+    "riverHint": "Daman Ganga"
+  },
+  {
+    "name": "Port Blair",
+    "state": "Andaman & Nicobar Islands",
+    "lon": 92.7265,
+    "lat": 11.6234,
+    "tier": 1,
+    "riverHint": "Coastal"
+  },
+  {
+    "name": "Kavaratti",
+    "state": "Lakshadweep",
+    "lon": 72.6369,
+    "lat": 10.5669,
+    "tier": 1,
+    "riverHint": "Atoll"
+  },
+  {
+    "name": "Haridwar",
+    "state": "Uttarakhand",
+    "lon": 78.1642,
+    "lat": 29.9457,
+    "tier": 2,
+    "riverHint": "Ganga"
+  },
+  {
+    "name": "Rishikesh",
+    "state": "Uttarakhand",
+    "lon": 78.2676,
+    "lat": 30.0869,
+    "tier": 2,
+    "riverHint": "Ganga"
+  },
+  {
+    "name": "Devprayag",
+    "state": "Uttarakhand",
+    "lon": 78.5989,
+    "lat": 30.1463,
+    "tier": 2,
+    "riverHint": "Bhagirathi–Alaknanda"
+  },
+  {
+    "name": "Rudraprayag",
+    "state": "Uttarakhand",
+    "lon": 78.9811,
+    "lat": 30.2844,
+    "tier": 2,
+    "riverHint": "Alaknanda–Mandakini"
+  },
+  {
+    "name": "Karnaprayag",
+    "state": "Uttarakhand",
+    "lon": 79.2189,
+    "lat": 30.2586,
+    "tier": 2,
+    "riverHint": "Alaknanda–Pindar"
+  },
+  {
+    "name": "Joshimath",
+    "state": "Uttarakhand",
+    "lon": 79.566,
+    "lat": 30.5506,
+    "tier": 2,
+    "riverHint": "Alaknanda–Dhauliganga"
+  },
+  {
+    "name": "Badrinath",
+    "state": "Uttarakhand",
+    "lon": 79.4912,
+    "lat": 30.7433,
+    "tier": 2,
+    "riverHint": "Alaknanda"
+  },
+  {
+    "name": "Uttarkashi",
+    "state": "Uttarakhand",
+    "lon": 78.4354,
+    "lat": 30.7268,
+    "tier": 2,
+    "riverHint": "Bhagirathi"
+  },
+  {
+    "name": "Gangotri",
+    "state": "Uttarakhand",
+    "lon": 78.9398,
+    "lat": 30.9947,
+    "tier": 2,
+    "riverHint": "Bhagirathi"
+  },
+  {
+    "name": "Tehri",
+    "state": "Uttarakhand",
+    "lon": 78.4803,
+    "lat": 30.3753,
+    "tier": 2,
+    "riverHint": "Bhagirathi"
+  },
+  {
+    "name": "Roorkee",
+    "state": "Uttarakhand",
+    "lon": 77.888,
+    "lat": 29.8543,
+    "tier": 2,
+    "riverHint": "Solani"
+  },
+  {
+    "name": "Haldwani",
+    "state": "Uttarakhand",
+    "lon": 79.5129,
+    "lat": 29.2183,
+    "tier": 2,
+    "riverHint": "Gaula"
+  },
+  {
+    "name": "Nainital",
+    "state": "Uttarakhand",
+    "lon": 79.4636,
+    "lat": 29.3919,
+    "tier": 2,
+    "riverHint": "Kosi / Gaula Basin"
+  },
+  {
+    "name": "Tanakpur",
+    "state": "Uttarakhand",
+    "lon": 80.1112,
+    "lat": 29.0722,
+    "tier": 2,
+    "riverHint": "Sharda (Kali)"
+  },
+  {
+    "name": "Pithoragarh",
+    "state": "Uttarakhand",
+    "lon": 80.2182,
+    "lat": 29.5829,
+    "tier": 2,
+    "riverHint": "Ramganga East / Kali"
+  },
+  {
+    "name": "Kargil",
+    "state": "Ladakh",
+    "lon": 76.1349,
+    "lat": 34.5539,
+    "tier": 2,
+    "riverHint": "Suru"
+  },
+  {
+    "name": "Padum",
+    "state": "Ladakh",
+    "lon": 76.8758,
+    "lat": 33.4659,
+    "tier": 2,
+    "riverHint": "Zanskar"
+  },
+  {
+    "name": "Anantnag",
+    "state": "Jammu & Kashmir",
+    "lon": 75.1541,
+    "lat": 33.7311,
+    "tier": 2,
+    "riverHint": "Jhelum"
+  },
+  {
+    "name": "Baramulla",
+    "state": "Jammu & Kashmir",
+    "lon": 74.3436,
+    "lat": 34.209,
+    "tier": 2,
+    "riverHint": "Jhelum"
+  },
+  {
+    "name": "Udhampur",
+    "state": "Jammu & Kashmir",
+    "lon": 75.1416,
+    "lat": 32.916,
+    "tier": 2,
+    "riverHint": "Tawi"
+  },
+  {
+    "name": "Akhnoor",
+    "state": "Jammu & Kashmir",
+    "lon": 74.7358,
+    "lat": 32.897,
+    "tier": 2,
+    "riverHint": "Chenab"
+  },
+  {
+    "name": "Kishtwar",
+    "state": "Jammu & Kashmir",
+    "lon": 75.7667,
+    "lat": 33.3133,
+    "tier": 2,
+    "riverHint": "Chenab"
+  },
+  {
+    "name": "Manali",
+    "state": "Himachal Pradesh",
+    "lon": 77.1892,
+    "lat": 32.2432,
+    "tier": 2,
+    "riverHint": "Beas"
+  },
+  {
+    "name": "Kullu",
+    "state": "Himachal Pradesh",
+    "lon": 77.1095,
+    "lat": 31.9592,
+    "tier": 2,
+    "riverHint": "Beas"
+  },
+  {
+    "name": "Mandi",
+    "state": "Himachal Pradesh",
+    "lon": 76.9318,
+    "lat": 31.7087,
+    "tier": 2,
+    "riverHint": "Beas"
+  },
+  {
+    "name": "Dharamshala",
+    "state": "Himachal Pradesh",
+    "lon": 76.3234,
+    "lat": 32.219,
+    "tier": 2,
+    "riverHint": "Beas Basin"
+  },
+  {
+    "name": "Chamba",
+    "state": "Himachal Pradesh",
+    "lon": 76.1258,
+    "lat": 32.5534,
+    "tier": 2,
+    "riverHint": "Ravi"
+  },
+  {
+    "name": "Bilaspur (HP)",
+    "state": "Himachal Pradesh",
+    "lon": 76.7626,
+    "lat": 31.3401,
+    "tier": 2,
+    "riverHint": "Sutlej"
+  },
+  {
+    "name": "Rampur Bushahr",
+    "state": "Himachal Pradesh",
+    "lon": 77.6302,
+    "lat": 31.4494,
+    "tier": 2,
+    "riverHint": "Sutlej"
+  },
+  {
+    "name": "Paonta Sahib",
+    "state": "Himachal Pradesh",
+    "lon": 77.6197,
+    "lat": 30.4384,
+    "tier": 2,
+    "riverHint": "Yamuna"
+  },
+  {
+    "name": "Amritsar",
+    "state": "Punjab",
+    "lon": 74.8723,
+    "lat": 31.634,
+    "tier": 2,
+    "riverHint": "Ravi–Beas Doab"
+  },
+  {
+    "name": "Ludhiana",
+    "state": "Punjab",
+    "lon": 75.8573,
+    "lat": 30.901,
+    "tier": 2,
+    "riverHint": "Sutlej"
+  },
+  {
+    "name": "Jalandhar",
+    "state": "Punjab",
+    "lon": 75.5762,
+    "lat": 31.326,
+    "tier": 2,
+    "riverHint": "Beas–Sutlej Doab"
+  },
+  {
+    "name": "Patiala",
+    "state": "Punjab",
+    "lon": 76.3869,
+    "lat": 30.3398,
+    "tier": 2,
+    "riverHint": "Ghaggar Basin"
+  },
+  {
+    "name": "Pathankot",
+    "state": "Punjab",
+    "lon": 75.6421,
+    "lat": 32.2643,
+    "tier": 2,
+    "riverHint": "Ravi / Chakki"
+  },
+  {
+    "name": "Firozpur",
+    "state": "Punjab",
+    "lon": 74.6131,
+    "lat": 30.9257,
+    "tier": 2,
+    "riverHint": "Sutlej"
+  },
+  {
+    "name": "Rupnagar",
+    "state": "Punjab",
+    "lon": 76.5267,
+    "lat": 30.9664,
+    "tier": 2,
+    "riverHint": "Sutlej"
+  },
+  {
+    "name": "Bathinda",
+    "state": "Punjab",
+    "lon": 74.9455,
+    "lat": 30.211,
+    "tier": 2,
+    "riverHint": "Ghaggar–Sutlej Basin"
+  },
+  {
+    "name": "Kurukshetra",
+    "state": "Haryana",
+    "lon": 76.8783,
+    "lat": 29.9695,
+    "tier": 2,
+    "riverHint": "Saraswati / Markanda"
+  },
+  {
+    "name": "Panipat",
+    "state": "Haryana",
+    "lon": 76.9635,
+    "lat": 29.3909,
+    "tier": 2,
+    "riverHint": "Yamuna"
+  },
+  {
+    "name": "Rohtak",
+    "state": "Haryana",
+    "lon": 76.6066,
+    "lat": 28.8955,
+    "tier": 2,
+    "riverHint": "Indus–Ganga Divide"
+  },
+  {
+    "name": "Hisar",
+    "state": "Haryana",
+    "lon": 75.7217,
+    "lat": 29.1492,
+    "tier": 2,
+    "riverHint": "Ghaggar–Drishadvati"
+  },
+  {
+    "name": "Sirsa",
+    "state": "Haryana",
+    "lon": 75.0255,
+    "lat": 29.5321,
+    "tier": 2,
+    "riverHint": "Ghaggar"
+  },
+  {
+    "name": "Gohana",
+    "state": "Haryana",
+    "lon": 76.7016,
+    "lat": 29.1387,
+    "tier": 2,
+    "riverHint": "Yamuna–Ghaggar Doab"
+  },
+  {
+    "name": "Karnal",
+    "state": "Haryana",
+    "lon": 76.9905,
+    "lat": 29.6857,
+    "tier": 2,
+    "riverHint": "Yamuna"
+  },
+  {
+    "name": "Ambala",
+    "state": "Haryana",
+    "lon": 76.7767,
+    "lat": 30.3782,
+    "tier": 2,
+    "riverHint": "Tangri / Ghaggar"
+  },
+  {
+    "name": "Panchkula",
+    "state": "Haryana",
+    "lon": 76.8537,
+    "lat": 30.6942,
+    "tier": 2,
+    "riverHint": "Ghaggar"
+  },
+  {
+    "name": "Sonipat",
+    "state": "Haryana",
+    "lon": 77.0151,
+    "lat": 28.9931,
+    "tier": 2,
+    "riverHint": "Yamuna"
+  },
+  {
+    "name": "Gurugram",
+    "state": "Haryana",
+    "lon": 77.0266,
+    "lat": 28.4595,
+    "tier": 2,
+    "riverHint": "Sahibi"
+  },
+  {
+    "name": "Faridabad",
+    "state": "Haryana",
+    "lon": 77.3178,
+    "lat": 28.4089,
+    "tier": 2,
+    "riverHint": "Yamuna"
+  },
+  {
+    "name": "Varanasi",
+    "state": "Uttar Pradesh",
+    "lon": 82.9739,
+    "lat": 25.3176,
+    "tier": 2,
+    "riverHint": "Ganga"
+  },
+  {
+    "name": "Prayagraj",
+    "state": "Uttar Pradesh",
+    "lon": 81.8463,
+    "lat": 25.4358,
+    "tier": 2,
+    "riverHint": "Ganga–Yamuna Sangam"
+  },
+  {
+    "name": "Ayodhya",
+    "state": "Uttar Pradesh",
+    "lon": 82.1998,
+    "lat": 26.7922,
+    "tier": 2,
+    "riverHint": "Saryu (Ghaghara)"
+  },
+  {
+    "name": "Mathura",
+    "state": "Uttar Pradesh",
+    "lon": 77.6737,
+    "lat": 27.4924,
+    "tier": 2,
+    "riverHint": "Yamuna"
+  },
+  {
+    "name": "Agra",
+    "state": "Uttar Pradesh",
+    "lon": 78.0081,
+    "lat": 27.1767,
+    "tier": 2,
+    "riverHint": "Yamuna"
+  },
+  {
+    "name": "Kanpur",
+    "state": "Uttar Pradesh",
+    "lon": 80.3319,
+    "lat": 26.4499,
+    "tier": 2,
+    "riverHint": "Ganga"
+  },
+  {
+    "name": "Meerut",
+    "state": "Uttar Pradesh",
+    "lon": 77.7064,
+    "lat": 28.9845,
+    "tier": 2,
+    "riverHint": "Kali / Hindon"
+  },
+  {
+    "name": "Ghaziabad",
+    "state": "Uttar Pradesh",
+    "lon": 77.4538,
+    "lat": 28.6692,
+    "tier": 2,
+    "riverHint": "Hindon"
+  },
+  {
+    "name": "Noida",
+    "state": "Uttar Pradesh",
+    "lon": 77.391,
+    "lat": 28.5355,
+    "tier": 2,
+    "riverHint": "Yamuna / Hindon"
+  },
+  {
+    "name": "Saharanpur",
+    "state": "Uttar Pradesh",
+    "lon": 77.546,
+    "lat": 29.968,
+    "tier": 2,
+    "riverHint": "Hindon / Yamuna"
+  },
+  {
+    "name": "Moradabad",
+    "state": "Uttar Pradesh",
+    "lon": 78.7733,
+    "lat": 28.8386,
+    "tier": 2,
+    "riverHint": "Ramganga"
+  },
+  {
+    "name": "Bareilly",
+    "state": "Uttar Pradesh",
+    "lon": 79.4304,
+    "lat": 28.367,
+    "tier": 2,
+    "riverHint": "Ramganga"
+  },
+  {
+    "name": "Aligarh",
+    "state": "Uttar Pradesh",
+    "lon": 78.088,
+    "lat": 27.8974,
+    "tier": 2,
+    "riverHint": "Ganga–Yamuna Doab"
+  },
+  {
+    "name": "Etawah",
+    "state": "Uttar Pradesh",
+    "lon": 79.0193,
+    "lat": 26.7855,
+    "tier": 2,
+    "riverHint": "Yamuna / Chambal"
+  },
+  {
+    "name": "Jhansi",
+    "state": "Uttar Pradesh",
+    "lon": 78.5685,
+    "lat": 25.4484,
+    "tier": 2,
+    "riverHint": "Betwa"
+  },
+  {
+    "name": "Banda",
+    "state": "Uttar Pradesh",
+    "lon": 80.338,
+    "lat": 25.4755,
+    "tier": 2,
+    "riverHint": "Ken"
+  },
+  {
+    "name": "Chitrakoot",
+    "state": "Uttar Pradesh",
+    "lon": 80.892,
+    "lat": 25.207,
+    "tier": 2,
+    "riverHint": "Mandakini (Ganga)"
+  },
+  {
+    "name": "Mirzapur",
+    "state": "Uttar Pradesh",
+    "lon": 82.5644,
+    "lat": 25.1337,
+    "tier": 2,
+    "riverHint": "Ganga"
+  },
+  {
+    "name": "Ballia",
+    "state": "Uttar Pradesh",
+    "lon": 84.1487,
+    "lat": 25.758,
+    "tier": 2,
+    "riverHint": "Ganga–Ghaghara"
+  },
+  {
+    "name": "Gorakhpur",
+    "state": "Uttar Pradesh",
+    "lon": 83.3732,
+    "lat": 26.7606,
+    "tier": 2,
+    "riverHint": "Rapti"
+  },
+  {
+    "name": "Jaunpur",
+    "state": "Uttar Pradesh",
+    "lon": 82.6837,
+    "lat": 25.7464,
+    "tier": 2,
+    "riverHint": "Gomti"
+  },
+  {
+    "name": "Sultanpur",
+    "state": "Uttar Pradesh",
+    "lon": 82.0727,
+    "lat": 26.2648,
+    "tier": 2,
+    "riverHint": "Gomti"
+  },
+  {
+    "name": "Bahraich",
+    "state": "Uttar Pradesh",
+    "lon": 81.5944,
+    "lat": 27.5742,
+    "tier": 2,
+    "riverHint": "Ghaghara / Sarju"
+  },
+  {
+    "name": "Farrukhabad",
+    "state": "Uttar Pradesh",
+    "lon": 79.5804,
+    "lat": 27.3906,
+    "tier": 2,
+    "riverHint": "Ganga–Ramganga"
+  },
+  {
+    "name": "Bijnor",
+    "state": "Uttar Pradesh",
+    "lon": 78.1367,
+    "lat": 29.3724,
+    "tier": 2,
+    "riverHint": "Ganga"
+  },
+  {
+    "name": "Kota",
+    "state": "Rajasthan",
+    "lon": 75.8648,
+    "lat": 25.2138,
+    "tier": 2,
+    "riverHint": "Chambal"
+  },
+  {
+    "name": "Ajmer",
+    "state": "Rajasthan",
+    "lon": 74.6399,
+    "lat": 26.4499,
+    "tier": 2,
+    "riverHint": "Luni / Banas"
+  },
+  {
+    "name": "Jodhpur",
+    "state": "Rajasthan",
+    "lon": 73.0243,
+    "lat": 26.2389,
+    "tier": 2,
+    "riverHint": "Luni Basin"
+  },
+  {
+    "name": "Bikaner",
+    "state": "Rajasthan",
+    "lon": 73.3119,
+    "lat": 28.0229,
+    "tier": 2,
+    "riverHint": "Thar Inland"
+  },
+  {
+    "name": "Udaipur",
+    "state": "Rajasthan",
+    "lon": 73.7125,
+    "lat": 24.5854,
+    "tier": 2,
+    "riverHint": "Berach (Banas)"
+  },
+  {
+    "name": "Jaisalmer",
+    "state": "Rajasthan",
+    "lon": 70.9083,
+    "lat": 26.9157,
+    "tier": 2,
+    "riverHint": "Kakni / Thar"
+  },
+  {
+    "name": "Alwar",
+    "state": "Rajasthan",
+    "lon": 76.6346,
+    "lat": 27.553,
+    "tier": 2,
+    "riverHint": "Ruparel / Sabi"
+  },
+  {
+    "name": "Bharatpur",
+    "state": "Rajasthan",
+    "lon": 77.49,
+    "lat": 27.2152,
+    "tier": 2,
+    "riverHint": "Banganga / Gambhir"
+  },
+  {
+    "name": "Dholpur",
+    "state": "Rajasthan",
+    "lon": 77.8908,
+    "lat": 26.7025,
+    "tier": 2,
+    "riverHint": "Chambal"
+  },
+  {
+    "name": "Sawai Madhopur",
+    "state": "Rajasthan",
+    "lon": 76.366,
+    "lat": 26.0218,
+    "tier": 2,
+    "riverHint": "Banas–Chambal"
+  },
+  {
+    "name": "Chittorgarh",
+    "state": "Rajasthan",
+    "lon": 74.623,
+    "lat": 24.8887,
+    "tier": 2,
+    "riverHint": "Berach / Gambhiri"
+  },
+  {
+    "name": "Pali",
+    "state": "Rajasthan",
+    "lon": 73.3234,
+    "lat": 25.7711,
+    "tier": 2,
+    "riverHint": "Bandi / Luni"
+  },
+  {
+    "name": "Barmer",
+    "state": "Rajasthan",
+    "lon": 71.3967,
+    "lat": 25.7521,
+    "tier": 2,
+    "riverHint": "Luni"
+  },
+  {
+    "name": "Hanumangarh",
+    "state": "Rajasthan",
+    "lon": 74.3294,
+    "lat": 29.5815,
+    "tier": 2,
+    "riverHint": "Ghaggar"
+  },
+  {
+    "name": "Sikar",
+    "state": "Rajasthan",
+    "lon": 75.1398,
+    "lat": 27.6094,
+    "tier": 2,
+    "riverHint": "Kantli"
+  },
+  {
+    "name": "Banswara",
+    "state": "Rajasthan",
+    "lon": 74.4424,
+    "lat": 23.5468,
+    "tier": 2,
+    "riverHint": "Mahi"
+  },
+  {
+    "name": "Gaya",
+    "state": "Bihar",
+    "lon": 85.0002,
+    "lat": 24.7914,
+    "tier": 2,
+    "riverHint": "Phalgu (Punpun)"
+  },
+  {
+    "name": "Bhagalpur",
+    "state": "Bihar",
+    "lon": 86.9842,
+    "lat": 25.2425,
+    "tier": 2,
+    "riverHint": "Ganga"
+  },
+  {
+    "name": "Muzaffarpur",
+    "state": "Bihar",
+    "lon": 85.391,
+    "lat": 26.1209,
+    "tier": 2,
+    "riverHint": "Burhi Gandak"
+  },
+  {
+    "name": "Darbhanga",
+    "state": "Bihar",
+    "lon": 85.8918,
+    "lat": 26.1542,
+    "tier": 2,
+    "riverHint": "Bagmati / Kamla"
+  },
+  {
+    "name": "Purnia",
+    "state": "Bihar",
+    "lon": 87.4753,
+    "lat": 25.7771,
+    "tier": 2,
+    "riverHint": "Kosi / Mahananda"
+  },
+  {
+    "name": "Katihar",
+    "state": "Bihar",
+    "lon": 87.5719,
+    "lat": 25.552,
+    "tier": 2,
+    "riverHint": "Ganga–Kosi–Mahananda"
+  },
+  {
+    "name": "Begusarai",
+    "state": "Bihar",
+    "lon": 86.1272,
+    "lat": 25.4182,
+    "tier": 2,
+    "riverHint": "Ganga–Burhi Gandak"
+  },
+  {
+    "name": "Munger",
+    "state": "Bihar",
+    "lon": 86.4734,
+    "lat": 25.3708,
+    "tier": 2,
+    "riverHint": "Ganga"
+  },
+  {
+    "name": "Buxar",
+    "state": "Bihar",
+    "lon": 83.9777,
+    "lat": 25.5647,
+    "tier": 2,
+    "riverHint": "Ganga–Karmnasha"
+  },
+  {
+    "name": "Chhapra",
+    "state": "Bihar",
+    "lon": 84.7499,
+    "lat": 25.7796,
+    "tier": 2,
+    "riverHint": "Ganga–Ghaghara"
+  },
+  {
+    "name": "Hajipur",
+    "state": "Bihar",
+    "lon": 85.2094,
+    "lat": 25.6892,
+    "tier": 2,
+    "riverHint": "Ganga–Gandak"
+  },
+  {
+    "name": "Supaul",
+    "state": "Bihar",
+    "lon": 86.605,
+    "lat": 26.1243,
+    "tier": 2,
+    "riverHint": "Kosi"
+  },
+  {
+    "name": "Jamshedpur",
+    "state": "Jharkhand",
+    "lon": 86.2029,
+    "lat": 22.8046,
+    "tier": 2,
+    "riverHint": "Subernarekha–Kharkai"
+  },
+  {
+    "name": "Dhanbad",
+    "state": "Jharkhand",
+    "lon": 86.4304,
+    "lat": 23.7957,
+    "tier": 2,
+    "riverHint": "Damodar–Barakar"
+  },
+  {
+    "name": "Bokaro",
+    "state": "Jharkhand",
+    "lon": 86.1511,
+    "lat": 23.6693,
+    "tier": 2,
+    "riverHint": "Damodar"
+  },
+  {
+    "name": "Hazaribagh",
+    "state": "Jharkhand",
+    "lon": 85.3637,
+    "lat": 23.9925,
+    "tier": 2,
+    "riverHint": "Damodar / Barakar"
+  },
+  {
+    "name": "Deoghar",
+    "state": "Jharkhand",
+    "lon": 86.691,
+    "lat": 24.4852,
+    "tier": 2,
+    "riverHint": "Ajay / Mayurakshi"
+  },
+  {
+    "name": "Sahibganj",
+    "state": "Jharkhand",
+    "lon": 87.6305,
+    "lat": 25.2435,
+    "tier": 2,
+    "riverHint": "Ganga"
+  },
+  {
+    "name": "Siliguri",
+    "state": "West Bengal",
+    "lon": 88.3953,
+    "lat": 26.7271,
+    "tier": 2,
+    "riverHint": "Mahananda–Teesta"
+  },
+  {
+    "name": "Jalpaiguri",
+    "state": "West Bengal",
+    "lon": 88.7196,
+    "lat": 26.5435,
+    "tier": 2,
+    "riverHint": "Teesta"
+  },
+  {
+    "name": "Malda",
+    "state": "West Bengal",
+    "lon": 88.1411,
+    "lat": 25.0108,
+    "tier": 2,
+    "riverHint": "Mahananda–Ganga"
+  },
+  {
+    "name": "Baharampur",
+    "state": "West Bengal",
+    "lon": 88.251,
+    "lat": 24.0983,
+    "tier": 2,
+    "riverHint": "Bhagirathi–Hooghly"
+  },
+  {
+    "name": "Nabadwip",
+    "state": "West Bengal",
+    "lon": 88.3653,
+    "lat": 23.4058,
+    "tier": 2,
+    "riverHint": "Bhagirathi–Jalangi"
+  },
+  {
+    "name": "Howrah",
+    "state": "West Bengal",
+    "lon": 88.3104,
+    "lat": 22.5958,
+    "tier": 2,
+    "riverHint": "Hooghly"
+  },
+  {
+    "name": "Durgapur",
+    "state": "West Bengal",
+    "lon": 87.3119,
+    "lat": 23.5204,
+    "tier": 2,
+    "riverHint": "Damodar"
+  },
+  {
+    "name": "Asansol",
+    "state": "West Bengal",
+    "lon": 86.9661,
+    "lat": 23.6889,
+    "tier": 2,
+    "riverHint": "Damodar–Ajay"
+  },
+  {
+    "name": "Haldia",
+    "state": "West Bengal",
+    "lon": 88.0698,
+    "lat": 22.0667,
+    "tier": 2,
+    "riverHint": "Hooghly–Haldia"
+  },
+  {
+    "name": "Cooch Behar",
+    "state": "West Bengal",
+    "lon": 89.4459,
+    "lat": 26.3452,
+    "tier": 2,
+    "riverHint": "Torsa"
+  },
+  {
+    "name": "Cuttack",
+    "state": "Odisha",
+    "lon": 85.883,
+    "lat": 20.4625,
+    "tier": 2,
+    "riverHint": "Mahanadi–Kathajodi"
+  },
+  {
+    "name": "Sambalpur",
+    "state": "Odisha",
+    "lon": 83.9812,
+    "lat": 21.4669,
+    "tier": 2,
+    "riverHint": "Mahanadi"
+  },
+  {
+    "name": "Rourkela",
+    "state": "Odisha",
+    "lon": 84.8536,
+    "lat": 22.2604,
+    "tier": 2,
+    "riverHint": "Brahmani (Sankh–Koel)"
+  },
+  {
+    "name": "Puri",
+    "state": "Odisha",
+    "lon": 85.8312,
+    "lat": 19.8135,
+    "tier": 2,
+    "riverHint": "Mahanadi Delta"
+  },
+  {
+    "name": "Berhampur",
+    "state": "Odisha",
+    "lon": 84.7941,
+    "lat": 19.315,
+    "tier": 2,
+    "riverHint": "Rushikulya"
+  },
+  {
+    "name": "Balasore",
+    "state": "Odisha",
+    "lon": 86.9335,
+    "lat": 21.4934,
+    "tier": 2,
+    "riverHint": "Budhabalanga / Subernarekha"
+  },
+  {
+    "name": "Koraput",
+    "state": "Odisha",
+    "lon": 82.712,
+    "lat": 18.8135,
+    "tier": 2,
+    "riverHint": "Kolab (Sabari)"
+  },
+  {
+    "name": "Bilaspur",
+    "state": "Chhattisgarh",
+    "lon": 82.1409,
+    "lat": 22.0797,
+    "tier": 2,
+    "riverHint": "Arpa / Seonath"
+  },
+  {
+    "name": "Durg",
+    "state": "Chhattisgarh",
+    "lon": 81.2849,
+    "lat": 21.1904,
+    "tier": 2,
+    "riverHint": "Seonath"
+  },
+  {
+    "name": "Korba",
+    "state": "Chhattisgarh",
+    "lon": 82.7501,
+    "lat": 22.3595,
+    "tier": 2,
+    "riverHint": "Hasdeo"
+  },
+  {
+    "name": "Raigarh",
+    "state": "Chhattisgarh",
+    "lon": 83.395,
+    "lat": 21.8974,
+    "tier": 2,
+    "riverHint": "Kelo / Mahanadi"
+  },
+  {
+    "name": "Jagdalpur",
+    "state": "Chhattisgarh",
+    "lon": 82.012,
+    "lat": 19.0748,
+    "tier": 2,
+    "riverHint": "Indravati"
+  },
+  {
+    "name": "Ujjain",
+    "state": "Madhya Pradesh",
+    "lon": 75.7849,
+    "lat": 23.1765,
+    "tier": 2,
+    "riverHint": "Shipra"
+  },
+  {
+    "name": "Jabalpur",
+    "state": "Madhya Pradesh",
+    "lon": 79.9864,
+    "lat": 23.1815,
+    "tier": 2,
+    "riverHint": "Narmada"
+  },
+  {
+    "name": "Gwalior",
+    "state": "Madhya Pradesh",
+    "lon": 78.1828,
+    "lat": 26.2183,
+    "tier": 2,
+    "riverHint": "Sindh–Chambal Basin"
+  },
+  {
+    "name": "Narmadapuram",
+    "state": "Madhya Pradesh",
+    "lon": 77.727,
+    "lat": 22.747,
+    "tier": 2,
+    "riverHint": "Narmada"
+  },
+  {
+    "name": "Maheshwar",
+    "state": "Madhya Pradesh",
+    "lon": 75.588,
+    "lat": 22.177,
+    "tier": 2,
+    "riverHint": "Narmada"
+  },
+  {
+    "name": "Omkareshwar",
+    "state": "Madhya Pradesh",
+    "lon": 76.1489,
+    "lat": 22.2454,
+    "tier": 2,
+    "riverHint": "Narmada"
+  },
+  {
+    "name": "Amarkantak",
+    "state": "Madhya Pradesh",
+    "lon": 81.7532,
+    "lat": 22.6758,
+    "tier": 2,
+    "riverHint": "Narmada & Son Source"
+  },
+  {
+    "name": "Mandla",
+    "state": "Madhya Pradesh",
+    "lon": 80.3714,
+    "lat": 22.5988,
+    "tier": 2,
+    "riverHint": "Narmada"
+  },
+  {
+    "name": "Orchha",
+    "state": "Madhya Pradesh",
+    "lon": 78.641,
+    "lat": 25.3519,
+    "tier": 2,
+    "riverHint": "Betwa"
+  },
+  {
+    "name": "Sagar",
+    "state": "Madhya Pradesh",
+    "lon": 78.7378,
+    "lat": 23.8388,
+    "tier": 2,
+    "riverHint": "Dhasan / Betwa"
+  },
+  {
+    "name": "Rewa",
+    "state": "Madhya Pradesh",
+    "lon": 81.3037,
+    "lat": 24.5362,
+    "tier": 2,
+    "riverHint": "Tons (Tamsa)"
+  },
+  {
+    "name": "Satna",
+    "state": "Madhya Pradesh",
+    "lon": 80.8322,
+    "lat": 24.6005,
+    "tier": 2,
+    "riverHint": "Tons (Tamsa)"
+  },
+  {
+    "name": "Mandsaur",
+    "state": "Madhya Pradesh",
+    "lon": 75.0699,
+    "lat": 24.0768,
+    "tier": 2,
+    "riverHint": "Shivna (Chambal)"
+  },
+  {
+    "name": "Khandwa",
+    "state": "Madhya Pradesh",
+    "lon": 76.3498,
+    "lat": 21.8314,
+    "tier": 2,
+    "riverHint": "Narmada–Tapi Divide"
+  },
+  {
+    "name": "Burhanpur",
+    "state": "Madhya Pradesh",
+    "lon": 76.2294,
+    "lat": 21.3104,
+    "tier": 2,
+    "riverHint": "Tapi"
+  },
+  {
+    "name": "Surat",
+    "state": "Gujarat",
+    "lon": 72.8311,
+    "lat": 21.1702,
+    "tier": 2,
+    "riverHint": "Tapi"
+  },
+  {
+    "name": "Bharuch",
+    "state": "Gujarat",
+    "lon": 72.9959,
+    "lat": 21.7051,
+    "tier": 2,
+    "riverHint": "Narmada"
+  },
+  {
+    "name": "Vadodara",
+    "state": "Gujarat",
+    "lon": 73.1812,
+    "lat": 22.3072,
+    "tier": 2,
+    "riverHint": "Vishwamitri / Mahi"
+  },
+  {
+    "name": "Rajkot",
+    "state": "Gujarat",
+    "lon": 70.8022,
+    "lat": 22.3039,
+    "tier": 2,
+    "riverHint": "Aji"
+  },
+  {
+    "name": "Bhavnagar",
+    "state": "Gujarat",
+    "lon": 72.1519,
+    "lat": 21.7645,
+    "tier": 2,
+    "riverHint": "Gulf of Khambhat"
+  },
+  {
+    "name": "Jamnagar",
+    "state": "Gujarat",
+    "lon": 70.0577,
+    "lat": 22.4707,
+    "tier": 2,
+    "riverHint": "Rangmati / Nagmati"
+  },
+  {
+    "name": "Bhuj",
+    "state": "Gujarat",
+    "lon": 69.6669,
+    "lat": 23.242,
+    "tier": 2,
+    "riverHint": "Kutch Drainage"
+  },
+  {
+    "name": "Patan",
+    "state": "Gujarat",
+    "lon": 72.1266,
+    "lat": 23.8493,
+    "tier": 2,
+    "riverHint": "Saraswati (Gujarat)"
+  },
+  {
+    "name": "Junagadh",
+    "state": "Gujarat",
+    "lon": 70.4579,
+    "lat": 21.5222,
+    "tier": 2,
+    "riverHint": "Ozat / Bhadar"
+  },
+  {
+    "name": "Navsari",
+    "state": "Gujarat",
+    "lon": 72.927,
+    "lat": 20.9467,
+    "tier": 2,
+    "riverHint": "Purna (Gujarat)"
+  },
+  {
+    "name": "Anand",
+    "state": "Gujarat",
+    "lon": 72.9289,
+    "lat": 22.5645,
+    "tier": 2,
+    "riverHint": "Mahi–Sabarmati Doab"
+  },
+  {
+    "name": "Nashik",
+    "state": "Maharashtra",
+    "lon": 73.7898,
+    "lat": 19.9975,
+    "tier": 2,
+    "riverHint": "Godavari"
+  },
+  {
+    "name": "Nanded",
+    "state": "Maharashtra",
+    "lon": 77.321,
+    "lat": 19.1383,
+    "tier": 2,
+    "riverHint": "Godavari"
+  },
+  {
+    "name": "Chhatrapati Sambhajinagar",
+    "state": "Maharashtra",
+    "lon": 75.3433,
+    "lat": 19.8762,
+    "tier": 2,
+    "riverHint": "Godavari Basin"
+  },
+  {
+    "name": "Kolhapur",
+    "state": "Maharashtra",
+    "lon": 74.2433,
+    "lat": 16.705,
+    "tier": 2,
+    "riverHint": "Panchganga (Krishna)"
+  },
+  {
+    "name": "Sangli",
+    "state": "Maharashtra",
+    "lon": 74.5815,
+    "lat": 16.8524,
+    "tier": 2,
+    "riverHint": "Krishna"
+  },
+  {
+    "name": "Satara",
+    "state": "Maharashtra",
+    "lon": 74.0183,
+    "lat": 17.6805,
+    "tier": 2,
+    "riverHint": "Krishna–Venna"
+  },
+  {
+    "name": "Solapur",
+    "state": "Maharashtra",
+    "lon": 75.9064,
+    "lat": 17.6599,
+    "tier": 2,
+    "riverHint": "Sina (Bhima)"
+  },
+  {
+    "name": "Pandharpur",
+    "state": "Maharashtra",
+    "lon": 75.3236,
+    "lat": 17.6746,
+    "tier": 2,
+    "riverHint": "Bhima (Chandrabhaga)"
+  },
+  {
+    "name": "Ahilyanagar",
+    "state": "Maharashtra",
+    "lon": 74.748,
+    "lat": 19.0948,
+    "tier": 2,
+    "riverHint": "Sina / Pravara"
+  },
+  {
+    "name": "Jalgaon",
+    "state": "Maharashtra",
+    "lon": 75.5626,
+    "lat": 21.0077,
+    "tier": 2,
+    "riverHint": "Girna / Tapi"
+  },
+  {
+    "name": "Akola",
+    "state": "Maharashtra",
+    "lon": 77.0082,
+    "lat": 20.7002,
+    "tier": 2,
+    "riverHint": "Morna / Purna (Tapi)"
+  },
+  {
+    "name": "Amravati",
+    "state": "Maharashtra",
+    "lon": 77.7796,
+    "lat": 20.932,
+    "tier": 2,
+    "riverHint": "Wardha / Purna Basin"
+  },
+  {
+    "name": "Chandrapur",
+    "state": "Maharashtra",
+    "lon": 79.2961,
+    "lat": 19.9615,
+    "tier": 2,
+    "riverHint": "Wardha–Iraí"
+  },
+  {
+    "name": "Thane",
+    "state": "Maharashtra",
+    "lon": 72.9781,
+    "lat": 19.2183,
+    "tier": 2,
+    "riverHint": "Ulhas"
+  },
+  {
+    "name": "Ratnagiri",
+    "state": "Maharashtra",
+    "lon": 73.312,
+    "lat": 16.9902,
+    "tier": 2,
+    "riverHint": "Kajali"
+  },
+  {
+    "name": "Margao",
+    "state": "Goa",
+    "lon": 73.9581,
+    "lat": 15.2832,
+    "tier": 2,
+    "riverHint": "Sal / Zuari"
+  },
+  {
+    "name": "Warangal",
+    "state": "Telangana",
+    "lon": 79.5941,
+    "lat": 17.9689,
+    "tier": 2,
+    "riverHint": "Godavari–Krishna Divide"
+  },
+  {
+    "name": "Nizamabad",
+    "state": "Telangana",
+    "lon": 78.0941,
+    "lat": 18.6725,
+    "tier": 2,
+    "riverHint": "Godavari–Manjra"
+  },
+  {
+    "name": "Karimnagar",
+    "state": "Telangana",
+    "lon": 79.1288,
+    "lat": 18.4386,
+    "tier": 2,
+    "riverHint": "Manair (Godavari)"
+  },
+  {
+    "name": "Khammam",
+    "state": "Telangana",
+    "lon": 80.1514,
+    "lat": 17.2473,
+    "tier": 2,
+    "riverHint": "Munneru (Krishna)"
+  },
+  {
+    "name": "Bhadrachalam",
+    "state": "Telangana",
+    "lon": 80.8936,
+    "lat": 17.6688,
+    "tier": 2,
+    "riverHint": "Godavari"
+  },
+  {
+    "name": "Mahbubnagar",
+    "state": "Telangana",
+    "lon": 77.9899,
+    "lat": 16.7488,
+    "tier": 2,
+    "riverHint": "Krishna Basin"
+  },
+  {
+    "name": "Vijayawada",
+    "state": "Andhra Pradesh",
+    "lon": 80.648,
+    "lat": 16.5062,
+    "tier": 2,
+    "riverHint": "Krishna"
+  },
+  {
+    "name": "Rajahmundry",
+    "state": "Andhra Pradesh",
+    "lon": 81.804,
+    "lat": 17.0005,
+    "tier": 2,
+    "riverHint": "Godavari"
+  },
+  {
+    "name": "Kurnool",
+    "state": "Andhra Pradesh",
+    "lon": 78.0373,
+    "lat": 15.8281,
+    "tier": 2,
+    "riverHint": "Tungabhadra"
+  },
+  {
+    "name": "Nellore",
+    "state": "Andhra Pradesh",
+    "lon": 79.9865,
+    "lat": 14.4426,
+    "tier": 2,
+    "riverHint": "Pennar"
+  },
+  {
+    "name": "Tirupati",
+    "state": "Andhra Pradesh",
+    "lon": 79.4192,
+    "lat": 13.6288,
+    "tier": 2,
+    "riverHint": "Swarnamukhi"
+  },
+  {
+    "name": "Guntur",
+    "state": "Andhra Pradesh",
+    "lon": 80.4365,
+    "lat": 16.3067,
+    "tier": 2,
+    "riverHint": "Krishna Delta"
+  },
+  {
+    "name": "Kakinada",
+    "state": "Andhra Pradesh",
+    "lon": 82.2475,
+    "lat": 16.9891,
+    "tier": 2,
+    "riverHint": "Godavari Delta"
+  },
+  {
+    "name": "Srikakulam",
+    "state": "Andhra Pradesh",
+    "lon": 83.8938,
+    "lat": 18.2949,
+    "tier": 2,
+    "riverHint": "Nagavali"
+  },
+  {
+    "name": "Kadapa",
+    "state": "Andhra Pradesh",
+    "lon": 78.8242,
+    "lat": 14.4673,
+    "tier": 2,
+    "riverHint": "Pennar"
+  },
+  {
+    "name": "Mysuru",
+    "state": "Karnataka",
+    "lon": 76.6394,
+    "lat": 12.2958,
+    "tier": 2,
+    "riverHint": "Cauvery–Kabini"
+  },
+  {
+    "name": "Mangaluru",
+    "state": "Karnataka",
+    "lon": 74.856,
+    "lat": 12.9141,
+    "tier": 2,
+    "riverHint": "Netravati–Gurupura"
+  },
+  {
+    "name": "Hubballi",
+    "state": "Karnataka",
+    "lon": 75.124,
+    "lat": 15.3647,
+    "tier": 2,
+    "riverHint": "Malaprabha Basin"
+  },
+  {
+    "name": "Belagavi",
+    "state": "Karnataka",
+    "lon": 74.4977,
+    "lat": 15.8497,
+    "tier": 2,
+    "riverHint": "Ghataprabha–Markandeya"
+  },
+  {
+    "name": "Shivamogga",
+    "state": "Karnataka",
+    "lon": 75.5681,
+    "lat": 13.9299,
+    "tier": 2,
+    "riverHint": "Tunga"
+  },
+  {
+    "name": "Hampi",
+    "state": "Karnataka",
+    "lon": 76.46,
+    "lat": 15.335,
+    "tier": 2,
+    "riverHint": "Tungabhadra"
+  },
+  {
+    "name": "Kalaburagi",
+    "state": "Karnataka",
+    "lon": 76.8343,
+    "lat": 17.3297,
+    "tier": 2,
+    "riverHint": "Bhima"
+  },
+  {
+    "name": "Raichur",
+    "state": "Karnataka",
+    "lon": 77.3439,
+    "lat": 16.212,
+    "tier": 2,
+    "riverHint": "Krishna–Tungabhadra Doab"
+  },
+  {
+    "name": "Mandya",
+    "state": "Karnataka",
+    "lon": 76.8951,
+    "lat": 12.5218,
+    "tier": 2,
+    "riverHint": "Cauvery"
+  },
+  {
+    "name": "Madikeri",
+    "state": "Karnataka",
+    "lon": 75.7382,
+    "lat": 12.4244,
+    "tier": 2,
+    "riverHint": "Cauvery Headwaters"
+  },
+  {
+    "name": "Karwar",
+    "state": "Karnataka",
+    "lon": 74.124,
+    "lat": 14.8136,
+    "tier": 2,
+    "riverHint": "Kali (Karnataka)"
+  },
+  {
+    "name": "Vijayapura",
+    "state": "Karnataka",
+    "lon": 75.71,
+    "lat": 16.8302,
+    "tier": 2,
+    "riverHint": "Krishna–Bhima"
+  },
+  {
+    "name": "Madurai",
+    "state": "Tamil Nadu",
+    "lon": 78.1198,
+    "lat": 9.9252,
+    "tier": 2,
+    "riverHint": "Vaigai"
+  },
+  {
+    "name": "Tiruchirappalli",
+    "state": "Tamil Nadu",
+    "lon": 78.7047,
+    "lat": 10.7905,
+    "tier": 2,
+    "riverHint": "Cauvery"
+  },
+  {
+    "name": "Coimbatore",
+    "state": "Tamil Nadu",
+    "lon": 76.9558,
+    "lat": 11.0168,
+    "tier": 2,
+    "riverHint": "Noyyal"
+  },
+  {
+    "name": "Salem",
+    "state": "Tamil Nadu",
+    "lon": 78.146,
+    "lat": 11.6643,
+    "tier": 2,
+    "riverHint": "Thirumanimutharu (Cauvery)"
+  },
+  {
+    "name": "Erode",
+    "state": "Tamil Nadu",
+    "lon": 77.7172,
+    "lat": 11.341,
+    "tier": 2,
+    "riverHint": "Cauvery–Bhavani"
+  },
+  {
+    "name": "Thanjavur",
+    "state": "Tamil Nadu",
+    "lon": 79.1378,
+    "lat": 10.787,
+    "tier": 2,
+    "riverHint": "Cauvery Delta"
+  },
+  {
+    "name": "Kumbakonam",
+    "state": "Tamil Nadu",
+    "lon": 79.3845,
+    "lat": 10.9602,
+    "tier": 2,
+    "riverHint": "Cauvery–Arasalar"
+  },
+  {
+    "name": "Vellore",
+    "state": "Tamil Nadu",
+    "lon": 79.1325,
+    "lat": 12.9165,
+    "tier": 2,
+    "riverHint": "Palar"
+  },
+  {
+    "name": "Tirunelveli",
+    "state": "Tamil Nadu",
+    "lon": 77.7567,
+    "lat": 8.7139,
+    "tier": 2,
+    "riverHint": "Thamirabarani"
+  },
+  {
+    "name": "Thoothukudi",
+    "state": "Tamil Nadu",
+    "lon": 78.1348,
+    "lat": 8.7642,
+    "tier": 2,
+    "riverHint": "Thamirabarani Delta"
+  },
+  {
+    "name": "Kanniyakumari",
+    "state": "Tamil Nadu",
+    "lon": 77.5385,
+    "lat": 8.0883,
+    "tier": 2,
+    "riverHint": "Indian Ocean Tip"
+  },
+  {
+    "name": "Rameswaram",
+    "state": "Tamil Nadu",
+    "lon": 79.3129,
+    "lat": 9.2876,
+    "tier": 2,
+    "riverHint": "Palk Strait"
+  },
+  {
+    "name": "Karur",
+    "state": "Tamil Nadu",
+    "lon": 78.0766,
+    "lat": 10.9601,
+    "tier": 2,
+    "riverHint": "Amaravati"
+  },
+  {
+    "name": "Kochi",
+    "state": "Kerala",
+    "lon": 76.2673,
+    "lat": 9.9312,
+    "tier": 2,
+    "riverHint": "Periyar"
+  },
+  {
+    "name": "Kozhikode",
+    "state": "Kerala",
+    "lon": 75.7804,
+    "lat": 11.2588,
+    "tier": 2,
+    "riverHint": "Kallayi / Chaliyar"
+  },
+  {
+    "name": "Thrissur",
+    "state": "Kerala",
+    "lon": 76.2144,
+    "lat": 10.5276,
+    "tier": 2,
+    "riverHint": "Karuvannur"
+  },
+  {
+    "name": "Kollam",
+    "state": "Kerala",
+    "lon": 76.6141,
+    "lat": 8.8932,
+    "tier": 2,
+    "riverHint": "Kallada / Ashtamudi"
+  },
+  {
+    "name": "Alappuzha",
+    "state": "Kerala",
+    "lon": 76.3388,
+    "lat": 9.4981,
+    "tier": 2,
+    "riverHint": "Pamba / Vembanad"
+  },
+  {
+    "name": "Kottayam",
+    "state": "Kerala",
+    "lon": 76.5222,
+    "lat": 9.5916,
+    "tier": 2,
+    "riverHint": "Meenachil"
+  },
+  {
+    "name": "Palakkad",
+    "state": "Kerala",
+    "lon": 76.6548,
+    "lat": 10.7867,
+    "tier": 2,
+    "riverHint": "Bharathappuzha"
+  },
+  {
+    "name": "Dibrugarh",
+    "state": "Assam",
+    "lon": 94.912,
+    "lat": 27.4728,
+    "tier": 2,
+    "riverHint": "Brahmaputra"
+  },
+  {
+    "name": "Jorhat",
+    "state": "Assam",
+    "lon": 94.2167,
+    "lat": 26.7509,
+    "tier": 2,
+    "riverHint": "Brahmaputra–Bhogdoi"
+  },
+  {
+    "name": "Tezpur",
+    "state": "Assam",
+    "lon": 92.7926,
+    "lat": 26.6528,
+    "tier": 2,
+    "riverHint": "Brahmaputra–Jia Bharali"
+  },
+  {
+    "name": "Silchar",
+    "state": "Assam",
+    "lon": 92.7789,
+    "lat": 24.8333,
+    "tier": 2,
+    "riverHint": "Barak"
+  },
+  {
+    "name": "Dhubri",
+    "state": "Assam",
+    "lon": 89.9856,
+    "lat": 26.0207,
+    "tier": 2,
+    "riverHint": "Brahmaputra"
+  },
+  {
+    "name": "Sivasagar",
+    "state": "Assam",
+    "lon": 94.642,
+    "lat": 26.9826,
+    "tier": 2,
+    "riverHint": "Dikhow"
+  },
+  {
+    "name": "Pasighat",
+    "state": "Arunachal Pradesh",
+    "lon": 95.3267,
+    "lat": 28.0619,
+    "tier": 2,
+    "riverHint": "Siang (Brahmaputra)"
+  },
+  {
+    "name": "Tezu",
+    "state": "Arunachal Pradesh",
+    "lon": 96.1645,
+    "lat": 27.9163,
+    "tier": 2,
+    "riverHint": "Lohit"
+  },
+  {
+    "name": "Tawang",
+    "state": "Arunachal Pradesh",
+    "lon": 91.8594,
+    "lat": 27.5861,
+    "tier": 2,
+    "riverHint": "Tawang Chu"
+  },
+  {
+    "name": "Dimapur",
+    "state": "Nagaland",
+    "lon": 93.7266,
+    "lat": 25.9091,
+    "tier": 2,
+    "riverHint": "Dhansiri"
+  },
+  {
+    "name": "Tura",
+    "state": "Meghalaya",
+    "lon": 90.2036,
+    "lat": 25.5141,
+    "tier": 2,
+    "riverHint": "Garo Hills"
+  },
+  {
+    "name": "Lunglei",
+    "state": "Mizoram",
+    "lon": 92.7382,
+    "lat": 22.888,
+    "tier": 2,
+    "riverHint": "Chhimtuipui"
+  }
+]

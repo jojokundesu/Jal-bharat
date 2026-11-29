@@ -1,0 +1,590 @@
+[
+  {
+    "slug": "indus",
+    "basinName": "Indus (Up to border)",
+    "subBasin": null,
+    "file": "indus.topo.json",
+    "features": 4371,
+    "sizeKB": 1162.88,
+    "bbox": [
+      73.3365,
+      29.4717,
+      79.5383,
+      36.6453
+    ]
+  },
+  {
+    "slug": "barak",
+    "basinName": "Barak and Others",
+    "subBasin": null,
+    "file": "barak.topo.json",
+    "features": 2959,
+    "sizeKB": 767.39,
+    "bbox": [
+      89.9995,
+      22.8386,
+      94.3085,
+      25.8001
+    ]
+  },
+  {
+    "slug": "godavari",
+    "basinName": "Godavari",
+    "subBasin": null,
+    "file": "godavari.topo.json",
+    "features": 2624,
+    "sizeKB": 798.6,
+    "bbox": [
+      73.4857,
+      16.3049,
+      83.1453,
+      22.6878
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Yamuna Lower",
+    "file": "ganga__yamuna_lower.topo.json",
+    "features": 1444,
+    "sizeKB": 418.86,
+    "bbox": [
+      77.1228,
+      22.8929,
+      81.8116,
+      28.0077
+    ]
+  },
+  {
+    "slug": "mahanadi",
+    "basinName": "Mahanadi",
+    "subBasin": null,
+    "file": "mahanadi.topo.json",
+    "features": 1435,
+    "sizeKB": 440.12,
+    "bbox": [
+      80.5542,
+      19.2757,
+      86.7127,
+      23.5585
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Sone",
+    "file": "ganga__sone.topo.json",
+    "features": 1296,
+    "sizeKB": 345.24,
+    "bbox": [
+      80.2375,
+      22.6645,
+      84.9713,
+      25.7052
+    ]
+  },
+  {
+    "slug": "narmada",
+    "basinName": "Narmada",
+    "subBasin": null,
+    "file": "narmada.topo.json",
+    "features": 1138,
+    "sizeKB": 349.92,
+    "bbox": [
+      72.5943,
+      21.391,
+      81.7591,
+      23.7765
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Ghaghara",
+    "file": "ganga__ghaghara.topo.json",
+    "features": 1076,
+    "sizeKB": 306.39,
+    "bbox": [
+      79.4824,
+      25.7383,
+      84.7917,
+      30.5754
+    ]
+  },
+  {
+    "slug": "cauvery",
+    "basinName": "Cauvery",
+    "subBasin": null,
+    "file": "cauvery.topo.json",
+    "features": 1043,
+    "sizeKB": 296.58,
+    "bbox": [
+      75.4924,
+      10.1271,
+      79.8682,
+      13.378
+    ]
+  },
+  {
+    "slug": "brahmaputra",
+    "basinName": "Brahmaputra",
+    "subBasin": null,
+    "file": "brahmaputra.topo.json",
+    "features": 981,
+    "sizeKB": 337.19,
+    "bbox": [
+      88.0768,
+      25.1763,
+      97.2054,
+      29.3335
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Yamuna Upper",
+    "file": "ganga__yamuna_upper.topo.json",
+    "features": 934,
+    "sizeKB": 242.28,
+    "bbox": [
+      75.7825,
+      27.3615,
+      78.5695,
+      31.4123
+    ]
+  },
+  {
+    "slug": "krishna",
+    "basinName": "Krishna",
+    "subBasin": null,
+    "file": "krishna.topo.json",
+    "features": 920,
+    "sizeKB": 316.06,
+    "bbox": [
+      73.3445,
+      13.1024,
+      81.1254,
+      19.399
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Above Ramganga Confluence",
+    "file": "ganga__above_ramganga_confluence.topo.json",
+    "features": 864,
+    "sizeKB": 236.51,
+    "bbox": [
+      77.7774,
+      27.2704,
+      80.2469,
+      31.4503
+    ]
+  },
+  {
+    "slug": "brahmani_baitarni",
+    "basinName": "Brahmani and Baitarni",
+    "subBasin": null,
+    "file": "brahmani_baitarni.topo.json",
+    "features": 849,
+    "sizeKB": 249.09,
+    "bbox": [
+      83.8883,
+      20.5131,
+      86.9858,
+      23.6039
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Ramganga",
+    "file": "ganga__ramganga.topo.json",
+    "features": 786,
+    "sizeKB": 219.04,
+    "bbox": [
+      78.2826,
+      27.148,
+      80.0762,
+      30.1012
+    ]
+  },
+  {
+    "slug": "west_flowing_tadri_kanyakumari",
+    "basinName": "West flowing rivers from Tadri to Kanyakumari",
+    "subBasin": null,
+    "file": "west_flowing_tadri_kanyakumari.topo.json",
+    "features": 718,
+    "sizeKB": 236.83,
+    "bbox": [
+      74.4132,
+      8.0873,
+      77.4871,
+      14.4207
+    ]
+  },
+  {
+    "slug": "tapi",
+    "basinName": "Tapi",
+    "subBasin": null,
+    "file": "tapi.topo.json",
+    "features": 689,
+    "sizeKB": 208.84,
+    "bbox": [
+      72.6325,
+      20.0792,
+      78.2626,
+      22.0126
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Bhagirathi and others (Ganga Lower)",
+    "file": "ganga__bhagirathi_and_others_ganga_lower.topo.json",
+    "features": 643,
+    "sizeKB": 215.27,
+    "bbox": [
+      86.2709,
+      21.4925,
+      89.175,
+      27.0095
+    ]
+  },
+  {
+    "slug": "west_flowing_kutch_luni",
+    "basinName": "West flowing rivers of Kutch and Saurashtra including Luni",
+    "subBasin": null,
+    "file": "west_flowing_kutch_luni.topo.json",
+    "features": 622,
+    "sizeKB": 241.24,
+    "bbox": [
+      68.5174,
+      20.754,
+      74.6871,
+      26.8446
+    ]
+  },
+  {
+    "slug": "east_flowing_pennar_kanyakumari",
+    "basinName": "East flowing rivers between Pennar and Kanyakumari",
+    "subBasin": null,
+    "file": "east_flowing_pennar_kanyakumari.topo.json",
+    "features": 544,
+    "sizeKB": 194.86,
+    "bbox": [
+      77.1738,
+      8.1587,
+      80.3295,
+      14.4135
+    ]
+  },
+  {
+    "slug": "west_flowing_tapi_tadri",
+    "basinName": "West flowing rivers from Tapi to Tadri",
+    "subBasin": null,
+    "file": "west_flowing_tapi_tadri.topo.json",
+    "features": 511,
+    "sizeKB": 176.88,
+    "bbox": [
+      72.6896,
+      14.2705,
+      75.1723,
+      21.2148
+    ]
+  },
+  {
+    "slug": "east_flowing_mahanadi_pennar",
+    "basinName": "East flowing rivers between Mahanadi and Pennar",
+    "subBasin": null,
+    "file": "east_flowing_mahanadi_pennar.topo.json",
+    "features": 447,
+    "sizeKB": 168.64,
+    "bbox": [
+      78.7557,
+      14.6631,
+      85.2295,
+      20.3205
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Damodar",
+    "file": "ganga__damodar.topo.json",
+    "features": 382,
+    "sizeKB": 113.21,
+    "bbox": [
+      84.6775,
+      21.7472,
+      88.0935,
+      24.5113
+    ]
+  },
+  {
+    "slug": "pennar",
+    "basinName": "Pennar",
+    "subBasin": null,
+    "file": "pennar.topo.json",
+    "features": 332,
+    "sizeKB": 104.36,
+    "bbox": [
+      77.1331,
+      13.286,
+      80.1537,
+      15.8393
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Upstream of Gomti confluece to Muzaffarnagar",
+    "file": "ganga__upstream_of_gomti_confluece_to_muzaffarnagar.topo.json",
+    "features": 297,
+    "sizeKB": 92.25,
+    "bbox": [
+      77.527,
+      24.9043,
+      83.0561,
+      29.6013
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Yamuna Middle",
+    "file": "ganga__yamuna_middle.topo.json",
+    "features": 284,
+    "sizeKB": 82.81,
+    "bbox": [
+      75.8404,
+      26.2868,
+      78.8326,
+      28.5819
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Tons",
+    "file": "ganga__tons.topo.json",
+    "features": 262,
+    "sizeKB": 72.47,
+    "bbox": [
+      80.3244,
+      23.9813,
+      83.275,
+      25.2904
+    ]
+  },
+  {
+    "slug": "subernarekha",
+    "basinName": "Subernarekha",
+    "subBasin": null,
+    "file": "subernarekha.topo.json",
+    "features": 259,
+    "sizeKB": 80.77,
+    "bbox": [
+      85.1483,
+      21.3136,
+      87.4322,
+      23.5495
+    ]
+  },
+  {
+    "slug": "mahi",
+    "basinName": "Mahi",
+    "subBasin": null,
+    "file": "mahi.topo.json",
+    "features": 210,
+    "sizeKB": 72.6,
+    "bbox": [
+      72.5404,
+      21.7057,
+      75.2233,
+      24.5806
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Kali Sindh and others up to Confluence with Parbati",
+    "file": "ganga__kali_sindh_and_others_up_to_confluence_with_parbati.topo.json",
+    "features": 182,
+    "sizeKB": 71.6,
+    "bbox": [
+      75.2159,
+      22.583,
+      77.4105,
+      25.8789
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Kosi",
+    "file": "ganga__kosi.topo.json",
+    "features": 178,
+    "sizeKB": 71.04,
+    "bbox": [
+      85.1497,
+      25.3862,
+      87.2649,
+      26.8563
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Gandak and others",
+    "file": "ganga__gandak_and_others.topo.json",
+    "features": 174,
+    "sizeKB": 77.68,
+    "bbox": [
+      83.8249,
+      23.9894,
+      87.5082,
+      27.5186
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Gomti",
+    "file": "ganga__gomti.topo.json",
+    "features": 165,
+    "sizeKB": 59.57,
+    "bbox": [
+      80.0002,
+      25.4624,
+      83.172,
+      28.6207
+    ]
+  },
+  {
+    "slug": "andaman_nicobar",
+    "basinName": "Drainage Area of Andaman & Nicobar Islands",
+    "subBasin": null,
+    "file": "andaman_nicobar.topo.json",
+    "features": 146,
+    "sizeKB": 46.17,
+    "bbox": [
+      92.409,
+      6.7854,
+      93.8601,
+      13.5323
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Ghaghara Confluence to Gomti confluence",
+    "file": "ganga__ghaghara_confluence_to_gomti_confluence.topo.json",
+    "features": 140,
+    "sizeKB": 51.59,
+    "bbox": [
+      81.6719,
+      24.5729,
+      84.7338,
+      26.7643
+    ]
+  },
+  {
+    "slug": "myanmar_bangladesh_minor",
+    "basinName": "Minor rivers draining into Myanmar and Bangladesh",
+    "subBasin": null,
+    "file": "myanmar_bangladesh_minor.topo.json",
+    "features": 101,
+    "sizeKB": 42.07,
+    "bbox": [
+      91.4546,
+      22.0628,
+      95.1163,
+      26.2895
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Chambal Upper",
+    "file": "ganga__chambal_upper.topo.json",
+    "features": 101,
+    "sizeKB": 33.56,
+    "bbox": [
+      74.8042,
+      22.4907,
+      76.1485,
+      25.0016
+    ]
+  },
+  {
+    "slug": "sabarmati",
+    "basinName": "Sabarmati",
+    "subBasin": null,
+    "file": "sabarmati.topo.json",
+    "features": 95,
+    "sizeKB": 40.37,
+    "bbox": [
+      71.1616,
+      22.1243,
+      73.778,
+      24.8177
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Chambal Lower",
+    "file": "ganga__chambal_lower.topo.json",
+    "features": 92,
+    "sizeKB": 28.39,
+    "bbox": [
+      76.6626,
+      24.746,
+      78.1423,
+      26.7419
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Banas",
+    "file": "ganga__banas.topo.json",
+    "features": 84,
+    "sizeKB": 35.57,
+    "bbox": [
+      73.418,
+      24.3023,
+      76.9174,
+      27.4472
+    ]
+  },
+  {
+    "slug": "rajasthan_inland",
+    "basinName": "Area of Inland drainage in Rajasthan",
+    "subBasin": null,
+    "file": "rajasthan_inland.topo.json",
+    "features": 13,
+    "sizeKB": 5.53,
+    "bbox": [
+      70.7236,
+      26.7052,
+      76.1689,
+      28.3651
+    ]
+  },
+  {
+    "slug": "ganga",
+    "basinName": "Ganga",
+    "subBasin": "Major River",
+    "file": "ganga__major_river.topo.json",
+    "features": 4,
+    "sizeKB": 35.32,
+    "bbox": [
+      75.2669,
+      22.2808,
+      88.1577,
+      31.0265
+    ]
+  }
+]

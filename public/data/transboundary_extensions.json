@@ -1,0 +1,1701 @@
+[
+  {
+    "id": "indus_tibet_upstream",
+    "riverKey": "indus_river__indus",
+    "rootRiverKey": "indus_river__indus",
+    "riverName": "Indus (Sindhu)",
+    "segmentType": "upstream_origin",
+    "foreignName": "Singi Khamban (Lion's Mouth)",
+    "region": "Tibet Autonomous Region, China",
+    "endpointLabel": "Bokhar Chu Glacier near Mt. Kailash (~5,182 m)",
+    "borderCrossing": "Demchok, Ladakh",
+    "roughLengthKm": 320,
+    "roughNotes": "Rises from Bokhar Chu glacier north of Lake Mansarovar and enters Ladakh near Demchok.",
+    "coords": [
+      [
+        81.32,
+        31.26
+      ],
+      [
+        81.0387,
+        31.4063
+      ],
+      [
+        80.8844,
+        31.4938
+      ],
+      [
+        80.7631,
+        31.5712
+      ],
+      [
+        80.6437,
+        31.655
+      ],
+      [
+        80.5263,
+        31.745
+      ],
+      [
+        80.4137,
+        31.8388
+      ],
+      [
+        80.3063,
+        31.9363
+      ],
+      [
+        80.2037,
+        32.0375
+      ],
+      [
+        80.1063,
+        32.1425
+      ],
+      [
+        80.0069,
+        32.2425
+      ],
+      [
+        79.9056,
+        32.3375
+      ],
+      [
+        79.7763,
+        32.4488
+      ],
+      [
+        79.5377,
+        32.6366
+      ]
+    ]
+  },
+  {
+    "id": "indus_pakistan_downstream",
+    "riverKey": "indus_river__indus",
+    "rootRiverKey": "indus_river__indus",
+    "riverName": "Indus (Sindhu)",
+    "segmentType": "downstream_mouth",
+    "foreignName": "Sindhu / Abasin",
+    "region": "Pakistan (KP, Punjab, Sindh)",
+    "endpointLabel": "Indus Delta, Arabian Sea (near Karachi/Keti Bandar)",
+    "borderCrossing": "Chilas / Diamer Exit",
+    "roughLengthKm": 1980,
+    "roughNotes": "Exits Gilgit-Baltistan past Nanga Parbat toward Tarbela, Attock, Mithankot (Panjnad), Sukkur, and the Arabian Sea.",
+    "coords": [
+      [
+        73.7711,
+        35.5203
+      ],
+      [
+        73.2694,
+        35.295
+      ],
+      [
+        73.0325,
+        35.13
+      ],
+      [
+        72.8925,
+        34.95
+      ],
+      [
+        72.7937,
+        34.73
+      ],
+      [
+        72.7363,
+        34.47
+      ],
+      [
+        72.6675,
+        34.2631
+      ],
+      [
+        72.5875,
+        34.1094
+      ],
+      [
+        72.4963,
+        34.0087
+      ],
+      [
+        72.3937,
+        33.9612
+      ],
+      [
+        72.2744,
+        33.8675
+      ],
+      [
+        72.1381,
+        33.7275
+      ],
+      [
+        71.985,
+        33.5412
+      ],
+      [
+        71.815,
+        33.3087
+      ],
+      [
+        71.6469,
+        33.0637
+      ],
+      [
+        71.4806,
+        32.8062
+      ],
+      [
+        71.3162,
+        32.5362
+      ],
+      [
+        71.1538,
+        32.2537
+      ],
+      [
+        71.005,
+        31.8619
+      ],
+      [
+        70.87,
+        31.3606
+      ],
+      [
+        70.7488,
+        30.75
+      ],
+      [
+        70.6412,
+        30.03
+      ],
+      [
+        70.4594,
+        29.4125
+      ],
+      [
+        70.2031,
+        28.8975
+      ],
+      [
+        69.8725,
+        28.485
+      ],
+      [
+        69.4675,
+        28.175
+      ],
+      [
+        69.1331,
+        27.7975
+      ],
+      [
+        68.8694,
+        27.3525
+      ],
+      [
+        68.6762,
+        26.84
+      ],
+      [
+        68.5538,
+        26.26
+      ],
+      [
+        68.4044,
+        25.7413
+      ],
+      [
+        68.2281,
+        25.2837
+      ],
+      [
+        67.9675,
+        24.8037
+      ],
+      [
+        67.45,
+        24.05
+      ]
+    ]
+  },
+  {
+    "id": "sutlej_tibet_upstream",
+    "riverKey": "satluj_river__indus",
+    "rootRiverKey": "indus_river__indus",
+    "riverName": "Sutlej (Satluj)",
+    "segmentType": "upstream_origin",
+    "foreignName": "Langchen Khambab (Elephant's Mouth)",
+    "region": "Tibet Autonomous Region, China",
+    "endpointLabel": "Lake Rakshastal near Mt. Kailash (~4,572 m)",
+    "borderCrossing": "Shipki La, Himachal Pradesh",
+    "roughLengthKm": 340,
+    "roughNotes": "Originates from Lake Rakshastal, carves the Zanda (Tholing) Canyon across Ngari, and enters India at Shipki La.",
+    "coords": [
+      [
+        81.23,
+        30.69
+      ],
+      [
+        80.9206,
+        30.8194
+      ],
+      [
+        80.7481,
+        30.8981
+      ],
+      [
+        80.6094,
+        30.9694
+      ],
+      [
+        80.47,
+        31.0475
+      ],
+      [
+        80.33,
+        31.1325
+      ],
+      [
+        80.1969,
+        31.21
+      ],
+      [
+        80.0706,
+        31.28
+      ],
+      [
+        79.9513,
+        31.3425
+      ],
+      [
+        79.8388,
+        31.3975
+      ],
+      [
+        79.7219,
+        31.4537
+      ],
+      [
+        79.6006,
+        31.5113
+      ],
+      [
+        79.475,
+        31.57
+      ],
+      [
+        79.345,
+        31.63
+      ],
+      [
+        79.2219,
+        31.6825
+      ],
+      [
+        79.1056,
+        31.7275
+      ],
+      [
+        78.9706,
+        31.7725
+      ],
+      [
+        78.7389,
+        31.8411
+      ]
+    ]
+  },
+  {
+    "id": "sutlej_pakistan_downstream",
+    "riverKey": "satluj_river__indus",
+    "rootRiverKey": "indus_river__indus",
+    "riverName": "Sutlej (Satluj)",
+    "segmentType": "downstream_mouth",
+    "foreignName": "Sutlej / Panjnad",
+    "region": "Punjab, Pakistan",
+    "endpointLabel": "Panjnad Confluence with Chenab & Mithankot Indus",
+    "borderCrossing": "Sulemanki / Firozpur Exit",
+    "roughLengthKm": 420,
+    "roughNotes": "Flows southwest past Bahawalpur to join the Chenab at Uch Sharif (Panjnad) before joining the Indus at Mithankot.",
+    "coords": [
+      [
+        73.9715,
+        30.4774
+      ],
+      [
+        73.6044,
+        30.3069
+      ],
+      [
+        73.3919,
+        30.2156
+      ],
+      [
+        73.2106,
+        30.1419
+      ],
+      [
+        73.02,
+        30.0675
+      ],
+      [
+        72.82,
+        29.9925
+      ],
+      [
+        72.6175,
+        29.9081
+      ],
+      [
+        72.4125,
+        29.8144
+      ],
+      [
+        72.205,
+        29.7112
+      ],
+      [
+        71.995,
+        29.5987
+      ],
+      [
+        71.7969,
+        29.5094
+      ],
+      [
+        71.6106,
+        29.4431
+      ],
+      [
+        71.4363,
+        29.4
+      ],
+      [
+        71.2738,
+        29.38
+      ],
+      [
+        71.1175,
+        29.34
+      ],
+      [
+        70.9675,
+        29.28
+      ],
+      [
+        70.7894,
+        29.175
+      ],
+      [
+        70.48,
+        28.95
+      ]
+    ]
+  },
+  {
+    "id": "chenab_pakistan_downstream",
+    "riverKey": "chenab__indus",
+    "rootRiverKey": "indus_river__indus",
+    "riverName": "Chenab",
+    "segmentType": "downstream_mouth",
+    "foreignName": "Chenab / Panjnad",
+    "region": "Punjab, Pakistan",
+    "endpointLabel": "Panjnad Confluence (Uch Sharif)",
+    "borderCrossing": "Akhnoor / Marala Exit",
+    "roughLengthKm": 520,
+    "roughNotes": "Collects the Jhelum at Trimmu and the Ravi near Ahmadpur Sial before joining the Sutlej at Panjnad.",
+    "coords": [
+      [
+        74.5247,
+        32.7417
+      ],
+      [
+        74.2725,
+        32.6194
+      ],
+      [
+        74.11,
+        32.515
+      ],
+      [
+        73.95,
+        32.4
+      ],
+      [
+        73.765,
+        32.2587
+      ],
+      [
+        73.555,
+        32.0913
+      ],
+      [
+        73.3294,
+        31.9219
+      ],
+      [
+        73.0881,
+        31.7506
+      ],
+      [
+        72.8312,
+        31.5775
+      ],
+      [
+        72.5588,
+        31.4025
+      ],
+      [
+        72.3344,
+        31.2388
+      ],
+      [
+        72.1581,
+        31.0862
+      ],
+      [
+        72.03,
+        30.945
+      ],
+      [
+        71.95,
+        30.815
+      ],
+      [
+        71.8606,
+        30.6863
+      ],
+      [
+        71.7619,
+        30.5587
+      ],
+      [
+        71.6538,
+        30.4325
+      ],
+      [
+        71.5362,
+        30.3075
+      ],
+      [
+        71.4275,
+        30.1656
+      ],
+      [
+        71.3275,
+        30.0069
+      ],
+      [
+        71.2156,
+        29.7831
+      ],
+      [
+        71.03,
+        29.35
+      ]
+    ]
+  },
+  {
+    "id": "jhelum_pakistan_downstream",
+    "riverKey": "jhelum__indus",
+    "rootRiverKey": "indus_river__indus",
+    "riverName": "Jhelum",
+    "segmentType": "downstream_mouth",
+    "foreignName": "Jhelum",
+    "region": "Azad Kashmir & Punjab, Pakistan",
+    "endpointLabel": "Trimmu Confluence with Chenab",
+    "borderCrossing": "Uri / Chakothi Exit",
+    "roughLengthKm": 430,
+    "roughNotes": "Exits Uri gorge toward Muzaffarabad, Mangla Reservoir, and joins the Chenab at Trimmu.",
+    "coords": [
+      [
+        73.4747,
+        34.2958
+      ],
+      [
+        73.4569,
+        34.2613
+      ],
+      [
+        73.4756,
+        34.16
+      ],
+      [
+        73.5019,
+        34.01
+      ],
+      [
+        73.5375,
+        33.8025
+      ],
+      [
+        73.5825,
+        33.5375
+      ],
+      [
+        73.5831,
+        33.3069
+      ],
+      [
+        73.5394,
+        33.1106
+      ],
+      [
+        73.4513,
+        32.9488
+      ],
+      [
+        73.3187,
+        32.8213
+      ],
+      [
+        73.1881,
+        32.69
+      ],
+      [
+        73.0594,
+        32.555
+      ],
+      [
+        72.9325,
+        32.4163
+      ],
+      [
+        72.8075,
+        32.2737
+      ],
+      [
+        72.6844,
+        32.1094
+      ],
+      [
+        72.5631,
+        31.9231
+      ],
+      [
+        72.4144,
+        31.6575
+      ],
+      [
+        72.15,
+        31.14
+      ]
+    ]
+  },
+  {
+    "id": "ravi_pakistan_downstream",
+    "riverKey": "ravi__indus",
+    "rootRiverKey": "indus_river__indus",
+    "riverName": "Ravi",
+    "segmentType": "downstream_mouth",
+    "foreignName": "Ravi",
+    "region": "Punjab, Pakistan",
+    "endpointLabel": "Confluence with Chenab near Ahmadpur Sial",
+    "borderCrossing": "Dera Baba Nanak / Amritsar Exit",
+    "roughLengthKm": 410,
+    "roughNotes": "Flows past Lahore, Balloki, and Sidhnai before joining the Chenab upstream of Multan.",
+    "coords": [
+      [
+        74.7477,
+        31.9377
+      ],
+      [
+        74.5025,
+        31.7488
+      ],
+      [
+        74.3644,
+        31.64
+      ],
+      [
+        74.2531,
+        31.55
+      ],
+      [
+        74.1413,
+        31.4575
+      ],
+      [
+        74.0288,
+        31.3625
+      ],
+      [
+        73.8831,
+        31.2625
+      ],
+      [
+        73.7044,
+        31.1575
+      ],
+      [
+        73.4925,
+        31.0475
+      ],
+      [
+        73.2475,
+        30.9325
+      ],
+      [
+        73.0187,
+        30.835
+      ],
+      [
+        72.8062,
+        30.755
+      ],
+      [
+        72.61,
+        30.6925
+      ],
+      [
+        72.43,
+        30.6475
+      ],
+      [
+        72.2744,
+        30.6163
+      ],
+      [
+        72.1431,
+        30.5987
+      ],
+      [
+        72.0156,
+        30.5975
+      ],
+      [
+        71.83,
+        30.62
+      ]
+    ]
+  },
+  {
+    "id": "ghaghara_tibet_nepal_upstream",
+    "riverKey": "ghaghara_river__ganga",
+    "rootRiverKey": "ganga_river__ganga",
+    "riverName": "Ghaghara",
+    "segmentType": "upstream_origin",
+    "foreignName": "Karnali (Mapchachungo)",
+    "region": "Tibet (China) & Western Nepal",
+    "endpointLabel": "Mapchachungo Glacier near Mansarovar",
+    "borderCrossing": "Chisapani / Katerniaghat (UP)",
+    "roughLengthKm": 510,
+    "roughNotes": "Rises at Mapchachungo glacier in Tibet, cuts through western Nepal as the Karnali, and enters UP near Chisapani.",
+    "coords": [
+      [
+        81,
+        30.52
+      ],
+      [
+        81.1575,
+        30.3119
+      ],
+      [
+        81.2506,
+        30.1944
+      ],
+      [
+        81.3319,
+        30.0981
+      ],
+      [
+        81.4188,
+        30
+      ],
+      [
+        81.5113,
+        29.9
+      ],
+      [
+        81.5775,
+        29.7875
+      ],
+      [
+        81.6175,
+        29.6625
+      ],
+      [
+        81.6313,
+        29.525
+      ],
+      [
+        81.6187,
+        29.375
+      ],
+      [
+        81.5894,
+        29.2312
+      ],
+      [
+        81.5431,
+        29.0937
+      ],
+      [
+        81.48,
+        28.9625
+      ],
+      [
+        81.4,
+        28.8375
+      ],
+      [
+        81.3244,
+        28.7294
+      ],
+      [
+        81.2531,
+        28.6381
+      ],
+      [
+        81.1706,
+        28.5494
+      ],
+      [
+        81.0337,
+        28.4205
+      ]
+    ]
+  },
+  {
+    "id": "kosi_tibet_nepal_upstream",
+    "riverKey": "kosi_river__ganga",
+    "rootRiverKey": "ganga_river__ganga",
+    "riverName": "Kosi",
+    "segmentType": "upstream_origin",
+    "foreignName": "Arun / Saptakoshi",
+    "region": "Tibet (China) & Eastern Nepal",
+    "endpointLabel": "Arun Headwaters North of Mt. Everest (Tibet)",
+    "borderCrossing": "Chatara / Bhimnagar (Bihar)",
+    "roughLengthKm": 460,
+    "roughNotes": "Arun headstream rises north of Everest in Tibet, traverses the Everest-Makalu gorge into Tribeni (Saptakoshi), and enters Bihar.",
+    "coords": [
+      [
+        87.15,
+        28.45
+      ],
+      [
+        87.2625,
+        28.1687
+      ],
+      [
+        87.3106,
+        28.0106
+      ],
+      [
+        87.3319,
+        27.8819
+      ],
+      [
+        87.3387,
+        27.7512
+      ],
+      [
+        87.3312,
+        27.6187
+      ],
+      [
+        87.3156,
+        27.4881
+      ],
+      [
+        87.2919,
+        27.3594
+      ],
+      [
+        87.26,
+        27.2325
+      ],
+      [
+        87.22,
+        27.1075
+      ],
+      [
+        87.1831,
+        27.0031
+      ],
+      [
+        87.1494,
+        26.9194
+      ],
+      [
+        87.1188,
+        26.8563
+      ],
+      [
+        87.0912,
+        26.8137
+      ],
+      [
+        87.0656,
+        26.7719
+      ],
+      [
+        87.0419,
+        26.7306
+      ],
+      [
+        87.015,
+        26.68
+      ],
+      [
+        86.9697,
+        26.5908
+      ]
+    ]
+  },
+  {
+    "id": "gandak_nepal_upstream",
+    "riverKey": "gandak_river__ganga",
+    "rootRiverKey": "ganga_river__ganga",
+    "riverName": "Gandak",
+    "segmentType": "upstream_origin",
+    "foreignName": "Kali Gandaki / Narayani",
+    "region": "Mustang / Central Nepal",
+    "endpointLabel": "Mustang Headwaters (Kali Gandaki Gorge)",
+    "borderCrossing": "Triveni / Valmikinagar (Bihar)",
+    "roughLengthKm": 360,
+    "roughNotes": "Rises near the Nepal-Tibet border in Mustang, flows between Dhaulagiri and Annapurna, and enters Bihar at Valmikinagar.",
+    "coords": [
+      [
+        83.95,
+        29.25
+      ],
+      [
+        83.8375,
+        28.9688
+      ],
+      [
+        83.7794,
+        28.8125
+      ],
+      [
+        83.7381,
+        28.6875
+      ],
+      [
+        83.7013,
+        28.5625
+      ],
+      [
+        83.6688,
+        28.4375
+      ],
+      [
+        83.6631,
+        28.3188
+      ],
+      [
+        83.6844,
+        28.2062
+      ],
+      [
+        83.7325,
+        28.1
+      ],
+      [
+        83.8075,
+        28
+      ],
+      [
+        83.895,
+        27.9156
+      ],
+      [
+        83.995,
+        27.8469
+      ],
+      [
+        84.1075,
+        27.7938
+      ],
+      [
+        84.2325,
+        27.7562
+      ],
+      [
+        84.2981,
+        27.6956
+      ],
+      [
+        84.3044,
+        27.6119
+      ],
+      [
+        84.2231,
+        27.4725
+      ],
+      [
+        83.9664,
+        27.1818
+      ]
+    ]
+  },
+  {
+    "id": "sharda_kalapani_upstream",
+    "riverKey": "sharda_or_kali_river__ganga",
+    "rootRiverKey": "ganga_river__ganga",
+    "riverName": "Sharda (Kali)",
+    "segmentType": "upstream_origin",
+    "foreignName": "Mahakali",
+    "region": "Uttarakhand–Nepal Border (Kalapani–Lipulekh)",
+    "endpointLabel": "Kalapani Springs near Lipulekh Pass",
+    "borderCrossing": "Kalapani–Tanakpur Border Stretch",
+    "roughLengthKm": 65,
+    "roughNotes": "Rises at Kalapani near Lipulekh along the Indo-Nepal Himalayan border before joining the Ghaghara in Uttar Pradesh.",
+    "coords": [
+      [
+        80.93,
+        30.22
+      ],
+      [
+        80.9131,
+        30.1975
+      ],
+      [
+        80.9038,
+        30.1844
+      ],
+      [
+        80.8963,
+        30.1731
+      ],
+      [
+        80.8869,
+        30.1581
+      ],
+      [
+        80.8728,
+        30.1251
+      ]
+    ]
+  },
+  {
+    "id": "ganga_padma_bangladesh_downstream",
+    "riverKey": "ganga_or_padma__ganga",
+    "rootRiverKey": "ganga_river__ganga",
+    "riverName": "Ganga (Padma)",
+    "segmentType": "downstream_mouth",
+    "foreignName": "Padma",
+    "region": "Bangladesh",
+    "endpointLabel": "Meghna Estuary, Bay of Bengal",
+    "borderCrossing": "Jalangi / Rajshahi Exit",
+    "roughLengthKm": 340,
+    "roughNotes": "Enters Bangladesh as the Padma, joins the Jamuna (Brahmaputra) at Goalundo and the Meghna at Chandpur before entering the Bay of Bengal.",
+    "coords": [
+      [
+        88.9427,
+        24.139
+      ],
+      [
+        89.21,
+        24.0331
+      ],
+      [
+        89.3531,
+        23.9775
+      ],
+      [
+        89.4594,
+        23.9375
+      ],
+      [
+        89.5588,
+        23.9013
+      ],
+      [
+        89.6513,
+        23.8687
+      ],
+      [
+        89.7512,
+        23.8231
+      ],
+      [
+        89.8587,
+        23.7644
+      ],
+      [
+        89.9737,
+        23.6925
+      ],
+      [
+        90.0962,
+        23.6075
+      ],
+      [
+        90.2106,
+        23.5275
+      ],
+      [
+        90.3169,
+        23.4525
+      ],
+      [
+        90.415,
+        23.3825
+      ],
+      [
+        90.505,
+        23.3175
+      ],
+      [
+        90.5731,
+        23.2144
+      ],
+      [
+        90.6194,
+        23.0731
+      ],
+      [
+        90.6444,
+        22.8394
+      ],
+      [
+        90.65,
+        22.35
+      ]
+    ]
+  },
+  {
+    "id": "brahmaputra_tibet_upstream",
+    "riverKey": "dihang_siang_river__brahmaputra",
+    "rootRiverKey": "brahmaputra_river__brahmaputra",
+    "riverName": "Brahmaputra (Siang / Yarlung Tsangpo)",
+    "segmentType": "upstream_origin",
+    "foreignName": "Yarlung Tsangpo",
+    "region": "Tibet Autonomous Region, China",
+    "endpointLabel": "Angsi Glacier near Mansarovar (~5,210 m)",
+    "borderCrossing": "Gelling, Arunachal Pradesh",
+    "roughLengthKm": 1680,
+    "roughNotes": "Flows 1,600+ km eastward across southern Tibet past Shigatse & Lhasa, loops around Namcha Barwa (world's deepest canyon), and enters India at Gelling.",
+    "coords": [
+      [
+        82.1,
+        30.25
+      ],
+      [
+        83.3094,
+        29.9519
+      ],
+      [
+        84.0063,
+        29.7969
+      ],
+      [
+        84.5938,
+        29.6856
+      ],
+      [
+        85.2063,
+        29.585
+      ],
+      [
+        85.8437,
+        29.495
+      ],
+      [
+        86.4519,
+        29.4244
+      ],
+      [
+        87.0306,
+        29.3731
+      ],
+      [
+        87.58,
+        29.3413
+      ],
+      [
+        88.1,
+        29.3287
+      ],
+      [
+        88.6131,
+        29.3219
+      ],
+      [
+        89.1194,
+        29.3206
+      ],
+      [
+        89.6188,
+        29.325
+      ],
+      [
+        90.1112,
+        29.335
+      ],
+      [
+        90.6025,
+        29.33
+      ],
+      [
+        91.0925,
+        29.31
+      ],
+      [
+        91.5812,
+        29.275
+      ],
+      [
+        92.0687,
+        29.225
+      ],
+      [
+        92.5313,
+        29.2019
+      ],
+      [
+        92.9688,
+        29.2056
+      ],
+      [
+        93.3812,
+        29.2362
+      ],
+      [
+        93.7687,
+        29.2937
+      ],
+      [
+        94.1031,
+        29.36
+      ],
+      [
+        94.3844,
+        29.435
+      ],
+      [
+        94.6125,
+        29.5188
+      ],
+      [
+        94.7875,
+        29.6112
+      ],
+      [
+        94.9269,
+        29.66
+      ],
+      [
+        95.0306,
+        29.665
+      ],
+      [
+        95.0987,
+        29.6262
+      ],
+      [
+        95.1312,
+        29.5438
+      ],
+      [
+        95.1456,
+        29.4638
+      ],
+      [
+        95.1419,
+        29.3863
+      ],
+      [
+        95.11,
+        29.2931
+      ],
+      [
+        95.017,
+        29.1307
+      ]
+    ]
+  },
+  {
+    "id": "brahmaputra_bangladesh_downstream",
+    "riverKey": "brahmaputra_river__brahmaputra",
+    "rootRiverKey": "brahmaputra_river__brahmaputra",
+    "riverName": "Brahmaputra (Jamuna)",
+    "segmentType": "downstream_mouth",
+    "foreignName": "Jamuna",
+    "region": "Bangladesh",
+    "endpointLabel": "Goalundo Padma Confluence & Meghna Bay of Bengal",
+    "borderCrossing": "Dhubri, Assam Exit",
+    "roughLengthKm": 390,
+    "roughNotes": "Turns south at Dhubri into Bangladesh as the Jamuna, joins the Padma at Goalundo and discharges through the Meghna Estuary.",
+    "coords": [
+      [
+        89.8459,
+        25.7158
+      ],
+      [
+        89.7713,
+        25.495
+      ],
+      [
+        89.74,
+        25.3531
+      ],
+      [
+        89.73,
+        25.2194
+      ],
+      [
+        89.7325,
+        25.0688
+      ],
+      [
+        89.7475,
+        24.9012
+      ],
+      [
+        89.76,
+        24.7237
+      ],
+      [
+        89.77,
+        24.5362
+      ],
+      [
+        89.7775,
+        24.3387
+      ],
+      [
+        89.7825,
+        24.1313
+      ],
+      [
+        89.8169,
+        23.9544
+      ],
+      [
+        89.8806,
+        23.8081
+      ],
+      [
+        89.9737,
+        23.6925
+      ],
+      [
+        90.0962,
+        23.6075
+      ],
+      [
+        90.2106,
+        23.5275
+      ],
+      [
+        90.3169,
+        23.4525
+      ],
+      [
+        90.415,
+        23.3825
+      ],
+      [
+        90.505,
+        23.3175
+      ],
+      [
+        90.5731,
+        23.2144
+      ],
+      [
+        90.6194,
+        23.0731
+      ],
+      [
+        90.6444,
+        22.8394
+      ],
+      [
+        90.65,
+        22.35
+      ]
+    ]
+  },
+  {
+    "id": "teesta_bangladesh_downstream",
+    "riverKey": "teesta__brahmaputra",
+    "rootRiverKey": "brahmaputra_river__brahmaputra",
+    "riverName": "Teesta",
+    "segmentType": "downstream_mouth",
+    "foreignName": "Teesta",
+    "region": "Rangpur Division, Bangladesh",
+    "endpointLabel": "Jamuna (Brahmaputra) Confluence near Chilmari",
+    "borderCrossing": "Mekhliganj / Haldibari Exit (WB)",
+    "roughLengthKm": 120,
+    "roughNotes": "Exits northern West Bengal into Rangpur and joins the Jamuna (Brahmaputra) south of Kurigram.",
+    "coords": [
+      [
+        88.9766,
+        26.2414
+      ],
+      [
+        89.1262,
+        26.0688
+      ],
+      [
+        89.2112,
+        25.9675
+      ],
+      [
+        89.2837,
+        25.8925
+      ],
+      [
+        89.36,
+        25.8225
+      ],
+      [
+        89.44,
+        25.7575
+      ],
+      [
+        89.5094,
+        25.7
+      ],
+      [
+        89.5681,
+        25.65
+      ],
+      [
+        89.6256,
+        25.5987
+      ],
+      [
+        89.71,
+        25.52
+      ]
+    ]
+  },
+  {
+    "id": "lohit_tibet_upstream",
+    "riverKey": "lohit_tellu__brahmaputra",
+    "rootRiverKey": "brahmaputra_river__brahmaputra",
+    "riverName": "Lohit",
+    "segmentType": "upstream_origin",
+    "foreignName": "Zayü Chu (Zayu Qu)",
+    "region": "Eastern Tibet Autonomous Region, China",
+    "endpointLabel": "Kangri Garpo Range, Zayü Valley",
+    "borderCrossing": "Kibithu, Arunachal Pradesh",
+    "roughLengthKm": 185,
+    "roughNotes": "Rises in eastern Tibet's Zayü range and crosses into Arunachal Pradesh at Kibithu.",
+    "coords": [
+      [
+        97.25,
+        29.35
+      ],
+      [
+        97.2106,
+        29.0856
+      ],
+      [
+        97.1869,
+        28.9444
+      ],
+      [
+        97.1656,
+        28.8381
+      ],
+      [
+        97.1425,
+        28.7375
+      ],
+      [
+        97.1175,
+        28.6425
+      ],
+      [
+        97.0962,
+        28.5544
+      ],
+      [
+        97.0788,
+        28.4731
+      ],
+      [
+        97.0625,
+        28.3819
+      ],
+      [
+        97.021,
+        28.3154
+      ]
+    ]
+  },
+  {
+    "id": "subansiri_tibet_upstream",
+    "riverKey": "subansiri__brahmaputra",
+    "rootRiverKey": "brahmaputra_river__brahmaputra",
+    "riverName": "Subansiri",
+    "segmentType": "upstream_origin",
+    "foreignName": "Chayul Chu / Nyê Qu",
+    "region": "Southern Tibet Autonomous Region, China",
+    "endpointLabel": "Tibetan Plateau (Lhünzê / Chayul Valley)",
+    "borderCrossing": "Upper Subansiri, Arunachal Pradesh",
+    "roughLengthKm": 160,
+    "roughNotes": "Originates on the Tibetan plateau and cuts south through the Eastern Himalayas into Arunachal Pradesh.",
+    "coords": [
+      [
+        92.45,
+        28.72
+      ],
+      [
+        92.6581,
+        28.6525
+      ],
+      [
+        92.7738,
+        28.6125
+      ],
+      [
+        92.8662,
+        28.5775
+      ],
+      [
+        92.9819,
+        28.53
+      ],
+      [
+        93.1879,
+        28.4375
+      ]
+    ]
+  },
+  {
+    "id": "manas_bhutan_upstream",
+    "riverKey": "manas__brahmaputra",
+    "rootRiverKey": "brahmaputra_river__brahmaputra",
+    "riverName": "Manas",
+    "segmentType": "upstream_origin",
+    "foreignName": "Drangme Chhu / Mangde Chhu",
+    "region": "Eastern & Central Bhutan",
+    "endpointLabel": "Eastern Bhutan Himalayan Valleys",
+    "borderCrossing": "Royal Manas / Panbang (Assam)",
+    "roughLengthKm": 240,
+    "roughNotes": "Bhutan's largest river system (Drangme, Mangde & Bumthang Chhu), entering Assam through Manas National Park.",
+    "coords": [
+      [
+        91.45,
+        27.55
+      ],
+      [
+        91.2981,
+        27.3531
+      ],
+      [
+        91.2169,
+        27.2394
+      ],
+      [
+        91.1556,
+        27.1431
+      ],
+      [
+        91.0837,
+        27.0162
+      ],
+      [
+        90.958,
+        26.784
+      ]
+    ]
+  },
+  {
+    "id": "ghaggar_hakra_paleochannel",
+    "riverKey": "ghagghar__indus",
+    "rootRiverKey": "ghagghar__indus",
+    "riverName": "Ghaggar–Hakra",
+    "segmentType": "downstream_mouth",
+    "foreignName": "Hakra / Wahinda Paleochannel",
+    "region": "Cholistan Desert, Punjab, Pakistan",
+    "endpointLabel": "Cholistan Paleochannel near Derawar Fort",
+    "borderCrossing": "Anupgarh / Fort Abbas Border",
+    "roughLengthKm": 360,
+    "roughNotes": "Seasonal/paleo-channel continuation of the Ghaggar into the Cholistan Desert as the Hakra–Wahinda course.",
+    "coords": [
+      [
+        74.6433,
+        29.5313
+      ],
+      [
+        74.0269,
+        29.3556
+      ],
+      [
+        73.6981,
+        29.2675
+      ],
+      [
+        73.4494,
+        29.2075
+      ],
+      [
+        73.2125,
+        29.1563
+      ],
+      [
+        72.9875,
+        29.1137
+      ],
+      [
+        72.7687,
+        29.0712
+      ],
+      [
+        72.5563,
+        29.0288
+      ],
+      [
+        72.35,
+        28.9863
+      ],
+      [
+        72.15,
+        28.9438
+      ],
+      [
+        71.9656,
+        28.9037
+      ],
+      [
+        71.7969,
+        28.8663
+      ],
+      [
+        71.6094,
+        28.8231
+      ],
+      [
+        71.3,
+        28.75
+      ]
+    ]
+  },
+  {
+    "id": "rapti_nepal_upstream",
+    "riverKey": "rapti_river__ganga",
+    "rootRiverKey": "ganga_river__ganga",
+    "riverName": "West Rapti",
+    "segmentType": "upstream_origin",
+    "foreignName": "West Rapti (Paschimi Rapti)",
+    "region": "Mid-Western Nepal (Rukum–Banke)",
+    "endpointLabel": "Mahabharat & Siwalik Headwaters, Rukum",
+    "borderCrossing": "Nepalgunj / Rupaidiha Border (UP)",
+    "roughLengthKm": 255,
+    "roughNotes": "Rises in mid-western Nepal near Rukum, drains Dang-Deukhuri and Banke valleys, and enters UP near Shravasti.",
+    "coords": [
+      [
+        82.82,
+        28.48
+      ],
+      [
+        82.7244,
+        28.2775
+      ],
+      [
+        82.6631,
+        28.1769
+      ],
+      [
+        82.6044,
+        28.1106
+      ],
+      [
+        82.5375,
+        28.0562
+      ],
+      [
+        82.4625,
+        28.0137
+      ],
+      [
+        82.3875,
+        27.9806
+      ],
+      [
+        82.3125,
+        27.9569
+      ],
+      [
+        82.2375,
+        27.9425
+      ],
+      [
+        82.1625,
+        27.9375
+      ],
+      [
+        82.0906,
+        27.9325
+      ],
+      [
+        82.0219,
+        27.9275
+      ],
+      [
+        81.9406,
+        27.9212
+      ],
+      [
+        81.7986,
+        27.9063
+      ]
+    ]
+  },
+  {
+    "id": "mahananda_bangladesh_downstream",
+    "riverKey": "mahananda__ganga",
+    "rootRiverKey": "ganga_river__ganga",
+    "riverName": "Mahananda",
+    "segmentType": "downstream_mouth",
+    "foreignName": "Mahananda",
+    "region": "Chapai Nawabganj, Bangladesh",
+    "endpointLabel": "Padma (Ganga) Confluence at Godagari",
+    "borderCrossing": "Malda / Chapai Nawabganj Exit (WB)",
+    "roughLengthKm": 65,
+    "roughNotes": "Exits Malda district in West Bengal through Chapai Nawabganj before joining the Padma at Godagari.",
+    "coords": [
+      [
+        88.2624,
+        24.8663
+      ],
+      [
+        88.2713,
+        24.7631
+      ],
+      [
+        88.2781,
+        24.7031
+      ],
+      [
+        88.2844,
+        24.6544
+      ],
+      [
+        88.2913,
+        24.605
+      ],
+      [
+        88.2988,
+        24.555
+      ],
+      [
+        88.3056,
+        24.5162
+      ],
+      [
+        88.3119,
+        24.4888
+      ],
+      [
+        88.3187,
+        24.4713
+      ],
+      [
+        88.33,
+        24.46
+      ]
+    ]
+  }
+]
