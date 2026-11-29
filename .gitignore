@@ -1,4 +1,7 @@
 raw_gis/
 node_modules/
+dist/
+test-results/
+playwright-report/
 .DS_Store
 *.log

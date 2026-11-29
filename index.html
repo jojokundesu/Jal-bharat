@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-theme="daylight">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f5efde" />
+    <title>Jal-Bharat · Indian Hydrology Atlas</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="mapContainer" aria-label="Interactive Hydrology Atlas Map">
+        <canvas id="baseCanvas"></canvas>
+        <canvas id="dynCanvas"></canvas>
+      </div>
+
+      <header id="topBar">
+        <div class="brand-row">
+          <div class="brand">
+            <span class="brand-title">Jal-Bharat</span>
+            <span class="brand-sub">NWIC · Survey of India</span>
+          </div>
+          <div class="mode-pills">
+            <button id="btnTheme" type="button" class="pill-btn" aria-pressed="false">
+              Dark Neon
+            </button>
+            <button id="btnVedic" type="button" class="pill-btn" aria-pressed="false">
+              Vedic
+            </button>
+            <button id="btnFullSystem" type="button" class="pill-btn active" aria-pressed="true">
+              Full System
+            </button>
+          </div>
+        </div>
+
+        <nav id="layerStrip" aria-label="Map Layers">
+          <button type="button" class="layer-chip active" data-layer="ramsar" aria-pressed="true">
+            Ramsar (103)
+          </button>
+          <button type="button" class="layer-chip" data-layer="dams" aria-pressed="false">
+            Dams (5,600)
+          </button>
+          <button type="button" class="layer-chip" data-layer="glacial" aria-pressed="false">
+            Glacial Lakes
+          </button>
+          <button type="button" class="layer-chip" data-layer="links" aria-pressed="false">
+            Links (30)
+          </button>
+          <button type="button" class="layer-chip active" data-layer="cities" aria-pressed="true">
+            Cities
+          </button>
+          <button type="button" class="layer-chip" data-layer="basins" aria-pressed="false">
+            Basins
+          </button>
+          <button
+            type="button"
+            class="layer-chip active"
+            data-layer="minorStreams"
+            aria-pressed="true"
+          >
+            Minor Streams
+          </button>
+          <button
+            type="button"
+            class="layer-chip active"
+            data-layer="transboundary"
+            aria-pressed="true"
+          >
+            Transboundary
+          </button>
+        </nav>
+      </header>
+
+      <div id="zoomControls" aria-label="Map Zoom Controls">
+        <button id="btnZoomIn" type="button" class="zoom-btn" title="Zoom in" aria-label="Zoom in">
+          +
+        </button>
+        <button id="btnZoomOut" type="button" class="zoom-btn" title="Zoom out" aria-label="Zoom out">
+          −
+        </button>
+        <button id="btnReset" type="button" class="zoom-btn zoom-reset" title="Reset view">
+          All India
+        </button>
+      </div>
+
+      <div id="loadingToast" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <div id="disambigPopup" class="popup hidden" role="dialog" aria-label="Select feature"></div>
+
+      <aside id="selectionBar" class="selection-bar hidden" aria-live="polite"></aside>
+
+      <div id="startupOverlay" class="startup-overlay" role="status" aria-live="polite">
+        <div class="startup-card">
+          <div class="startup-title">Jal-Bharat</div>
+          <div id="startupText" class="startup-text">
+            Loading official Survey of India &amp; NWIC maps...
+          </div>
+          <div class="progress-track">
+            <div id="startupProgressBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
