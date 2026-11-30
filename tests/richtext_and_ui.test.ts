@@ -132,24 +132,85 @@ describe("Jal-Bharat Stage 3C: RichText, Vedic Titles, Sanitizers, StudyStore, H
     }
   });
 
-  it("validates starter pack schemas (index, north_india rivers + POIs, glossary, spotlights) and PWA files", () => {
+  it("validates pack schemas (index, 24 North India rivers + 24 POIs, hydroKey/Ramsar bindings, depth) and PWA files", () => {
     const index = JSON.parse(
       fs.readFileSync(path.join(ROOT, "public/data/packs/index.json"), "utf8")
     ) as PacksIndexFile;
     expect(index.packs.length).toBeGreaterThanOrEqual(1);
+    expect(index.packs.some((p) => p.packId === "north_india" && p.file === "north_india.json")).toBe(true);
 
     const north = JSON.parse(
       fs.readFileSync(path.join(ROOT, "public/data/packs/north_india.json"), "utf8")
     ) as Tier1Pack;
-    expect(north.rivers.map((r) => r.id)).toEqual(["ganga", "sutlej"]);
-    expect(north.pois.map((p) => p.id)).toEqual(["wular_lake", "poi_devprayag"]);
+    expect(north.rivers.length).toBe(24);
+    expect(north.pois.length).toBe(24);
+
+    const hydroIndex = JSON.parse(
+      fs.readFileSync(path.join(ROOT, "public/data/hydro_index.json"), "utf8")
+    ) as { rivers: Record<string, unknown> };
+    const ramsarTopo = JSON.parse(
+      fs.readFileSync(path.join(ROOT, "public/maps/ramsar.topo.json"), "utf8")
+    ) as { objects: Record<string, { geometries: Array<{ properties?: { name?: string } }> }> };
+    const ramsarExtra = JSON.parse(
+      fs.readFileSync(path.join(ROOT, "public/data/ramsar_extra.json"), "utf8")
+    ) as Array<{ name: string }>;
+    const rObjKey = Object.keys(ramsarTopo.objects)[0];
+    const validRamsarNames = new Set([
+      ...ramsarTopo.objects[rObjKey].geometries.map((g) => String(g.properties?.name || "").trim().toLowerCase()),
+      ...ramsarExtra.map((e) => String(e.name || "").trim().toLowerCase()),
+    ]);
+
+    const sectionLengths: number[] = [];
+    const riverSections = [
+      "etymology",
+      "geography",
+      "spotlight",
+      "people",
+      "sacred",
+      "history",
+      "politics",
+      "biodiversity",
+      "engineering",
+      "stories",
+    ] as const;
 
     for (const r of north.rivers) {
+      expect(hydroIndex.rivers[r.hydroKey], `Missing hydroKey: ${r.hydroKey}`).toBeDefined();
       expect(r.milestones.length).toBeGreaterThanOrEqual(4);
-      expect(r.dossier.exam.oneLiners.length).toBeGreaterThanOrEqual(3);
+      expect(r.dossier.exam.oneLiners.length).toBeGreaterThanOrEqual(4);
       expect(r.dossier.exam.quiz.opts.length).toBe(4);
       expect(r.sources.length).toBeGreaterThanOrEqual(2);
+      for (const sec of riverSections) {
+        const text = (r.dossier[sec] || "").trim();
+        expect(text.length, `${r.id}.${sec} too short`).toBeGreaterThanOrEqual(120);
+        sectionLengths.push(text.length);
+      }
     }
+
+    const poiKinds = new Set(north.pois.map((p) => p.kind));
+    for (const reqKind of ["ramsar", "lake", "sacred", "dam", "glacier", "waterfall", "stepwell", "canal"]) {
+      expect(poiKinds.has(reqKind as Tier1Pack["pois"][number]["kind"])).toBe(true);
+    }
+
+    const poiSections = ["etymology", "geography", "spotlight", "people", "sacred", "history"] as const;
+    for (const p of north.pois) {
+      if (p.riverKey) {
+        expect(hydroIndex.rivers[p.riverKey], `Missing riverKey on ${p.id}: ${p.riverKey}`).toBeDefined();
+      }
+      if (p.matchRamsarName) {
+        expect(validRamsarNames.has(p.matchRamsarName.trim().toLowerCase()), `Unmatched Ramsar: ${p.matchRamsarName}`).toBe(true);
+      }
+      expect(p.dossier.exam.oneLiners.length).toBeGreaterThanOrEqual(4);
+      expect(p.dossier.exam.quiz.opts.length).toBe(4);
+      for (const sec of poiSections) {
+        const text = (p.dossier[sec] || "").trim();
+        expect(text.length, `${p.id}.${sec} too short`).toBeGreaterThanOrEqual(100);
+        sectionLengths.push(text.length);
+      }
+    }
+
+    const avgSectionLength = sectionLengths.reduce((a, b) => a + b, 0) / sectionLengths.length;
+    expect(avgSectionLength).toBeGreaterThanOrEqual(220);
 
     // PWA manifest, real PNG magic bytes, SW banned-list guard & GitHub Pages workflow
     const manifest = JSON.parse(
