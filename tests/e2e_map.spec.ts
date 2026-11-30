@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Jal-Bharat Stage 3B Mobile Map Engine (Realme 9i 360x800)", () => {
+test.describe("Jal-Bharat Stage 3B/3C Mobile Map Engine (360x800)", () => {
   test("boots cleanly with zero console/network errors, skips forbidden layers, renders non-blank canvases, and supports toggles + cascade", async ({
     page,
   }) => {
@@ -25,14 +25,12 @@ test.describe("Jal-Bharat Stage 3B Mobile Map Engine (Realme 9i 360x800)", () =>
 
     await page.goto("./");
 
-    // Wait for startup overlay to hide after initial paint
-    await expect(page.locator("#startupOverlay")).toBeHidden({ timeout: 25000 });
+    // Wait for loading toast to clear & initial data bundle to load
+    await page.waitForFunction(() => Boolean(window.__jalBharat), null, { timeout: 25000 });
 
-    // Assert zero console/page errors and zero 404/500 responses
     expect(consoleErrors).toEqual([]);
     expect(failedResponses).toEqual([]);
 
-    // Startup MUST NOT fetch archived/unoptimized raw layers
     const forbidden = [
       "rivers_lod1.topo.json",
       "river_polygons.topo.json",
@@ -43,7 +41,6 @@ test.describe("Jal-Bharat Stage 3B Mobile Map Engine (Realme 9i 360x800)", () =>
       expect(requestedUrls.some((u) => u.includes(file))).toBe(false);
     }
 
-    // Verify both #baseCanvas and #dynCanvas contain non-blank rendered pixels
     const pixelStats = await page.evaluate(() => {
       const sampleNonBlank = (id: string) => {
         const c = document.getElementById(id) as HTMLCanvasElement;
@@ -65,28 +62,27 @@ test.describe("Jal-Bharat Stage 3B Mobile Map Engine (Realme 9i 360x800)", () =>
     expect(pixelStats.base.nonZero).toBeGreaterThan(100);
     expect(pixelStats.dyn.nonZero).toBeGreaterThan(25);
 
-    // Theme toggle switches html[data-theme] cleanly
+    // Theme & Vedic & Dams toggles
     await expect(page.locator("html")).toHaveAttribute("data-theme", "daylight");
-    await page.locator("#btnTheme").click();
+    await page.locator("#themeToggleBtn").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "neon");
 
-    // Vedic toggle & Layer toggles respond cleanly
-    await page.locator("#btnVedic").click();
-    await expect(page.locator("#btnVedic")).toHaveClass(/active/);
-    await page.locator('.layer-chip[data-layer="dams"]').click();
-    await expect(page.locator('.layer-chip[data-layer="dams"]')).toHaveClass(/active/);
+    await page.locator('[data-toggle="vedicMode"]').click();
+    await expect(page.locator('[data-toggle="vedicMode"]')).toHaveClass(/is-active/);
+    await page.locator('[data-toggle="dams"]').click();
+    await expect(page.locator('[data-toggle="dams"]')).toHaveClass(/is-active/);
 
-    // Selection of Ganga & Sutlej highlights cascade and updates selection bar
+    // Selection of Ganga & Sutlej opens bottomSheet with cascade
     const gangaOk = await page.evaluate(() => window.__jalBharat?.selectRiver("Ganga River", true));
     expect(gangaOk).toBe(true);
-    await expect(page.locator("#selectionBar")).toBeVisible();
-    await expect(page.locator("#selectionBar")).toContainText("Ganga");
+    await expect(page.locator("#bottomSheet")).toHaveAttribute("data-detent", "peek");
+    await expect(page.locator("#sheetHeader")).toContainText("Ganga");
 
     const sutlejOk = await page.evaluate(() =>
       window.__jalBharat?.selectRiver("Satluj River", true)
     );
     expect(sutlejOk).toBe(true);
-    await expect(page.locator("#selectionBar")).toContainText("Langchen Khambab");
+    await expect(page.locator("#sheetBody")).toContainText("Langchen Khambab");
 
     expect(consoleErrors).toEqual([]);
     expect(failedResponses).toEqual([]);

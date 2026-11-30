@@ -29,11 +29,82 @@ const STATE_NAME_FIX: Record<string, string> = {
 
 function cleanStateName(raw: unknown, code?: string): string {
   if (code && STATE_NAME_FIX[code]) return STATE_NAME_FIX[code];
-  const s = String(raw || "").trim();
+  const s = String(raw || "").trim().replace(/\s+UT$/i, "");
   if (/^arunanchal/i.test(s)) return "Arunachal Pradesh";
   if (/havelli/i.test(s)) return "Dadra & Nagar Haveli and Daman & Diu";
   if (/andaman & nicobar island$/i.test(s)) return "Andaman & Nicobar Islands";
   return s;
+}
+
+const STATE_SUFFIX_LIST = [
+  "andhra pradesh",
+  "arunachal pradesh",
+  "himachal pradesh",
+  "madhya pradesh",
+  "uttar pradesh",
+  "jammu & kashmir",
+  "west bengal",
+  "tamil nadu",
+  "uttarakhand",
+  "maharashtra",
+  "chhattisgarh",
+  "jharkhand",
+  "karnataka",
+  "rajasthan",
+  "telangana",
+  "meghalaya",
+  "puducherry",
+  "chandigarh",
+  "lakshadweep",
+  "gujarat",
+  "haryana",
+  "manipur",
+  "mizoram",
+  "nagaland",
+  "tripura",
+  "ladakh",
+  "odisha",
+  "punjab",
+  "kerala",
+  "sikkim",
+  "bihar",
+  "assam",
+  "goa",
+];
+
+/**
+ * Fixes Bharatmaps Parivesh concatenated district-state artifacts such as:
+ * "Uttara Kannadakarnataka" -> "Uttara Kannada"
+ * "Indoremadhya Pradesh" -> "Indore"
+ * "South Goagoa" -> "South Goa"
+ * "West tripura" -> "West Tripura"
+ */
+export function sanitizeRamsarDistrict(rawDistrict: unknown, rawState?: unknown): string {
+  let d = String(rawDistrict || "").replace(/\s+/g, " ").trim();
+  if (!d) return "";
+
+  const stateClean = cleanStateName(rawState);
+  const candidates = stateClean
+    ? [stateClean.toLowerCase(), ...STATE_SUFFIX_LIST]
+    : STATE_SUFFIX_LIST;
+
+  for (const stLower of candidates) {
+    if (!stLower) continue;
+    const idx = d.toLowerCase().lastIndexOf(stLower);
+    if (idx > 0 && idx + stLower.length === d.length) {
+      const prefix = d.slice(0, idx).replace(/[-,\s]+$/g, "").trim();
+      if (!prefix) continue;
+      // Preserve directional district names like "West Tripura" or "South Goa"
+      if (/^(north|south|east|west|upper|lower|central|middle)$/i.test(prefix)) {
+        const capState = stLower.replace(/\b\w/g, (c) => c.toUpperCase());
+        d = `${prefix} ${capState}`;
+      } else {
+        d = prefix;
+      }
+      break;
+    }
+  }
+  return d;
 }
 
 function flattenRing(coords: number[][]): Float64Array {
@@ -320,7 +391,7 @@ export class HydroMapLoader {
           name: normName === "surinsar-mansar lakes" ? "Surinsar-Mansar Lakes" : rawName,
           normName,
           state: cleanStateName(props.state),
-          district: String(props.district || "").trim(),
+          district: sanitizeRamsarDistrict(props.district, props.state),
           areaHa,
           centroid: bestCentroid(rings, bbox),
           rings,

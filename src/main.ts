@@ -1,350 +1,626 @@
-import "./style.css";
 import { HydroMapLoader } from "./data/mapLoader";
-import { getDisplayRiverName } from "./data/vedic";
+import { ContentPackBundle, loadContentPacks } from "./data/packLoader";
 import { CanvasMap } from "./map/CanvasMap";
 import { InputController } from "./map/InputController";
 import {
   HitCandidate,
   LayerToggles,
-  RiverCascade,
   SelectionTarget,
   StartupDataBundle,
   ThemeId,
 } from "./types";
+import { BottomSheet } from "./ui/BottomSheet";
+import { RiverComparator } from "./ui/Comparator";
+import { DossierRenderer } from "./ui/DossierRenderer";
+import { HistoryNav } from "./ui/HistoryNav";
+import { QuizArena } from "./ui/QuizArena";
+import { GlossPopupController, RichTextEngine } from "./ui/RichText";
+import { SearchMatch, SmartSearch } from "./ui/Search";
+import { StudyStore } from "./ui/StudyStore";
+
+export interface JalBharatController {
+  map: CanvasMap;
+  loader: HydroMapLoader;
+  data: StartupDataBundle;
+  packs: ContentPackBundle;
+  study: StudyStore;
+  sheet: BottomSheet;
+  historyNav: HistoryNav;
+  search: SmartSearch;
+  comparator: RiverComparator;
+  quiz: QuizArena;
+  selectRiver: (nameOrKey: string, flyTo?: boolean) => boolean;
+  setDropProgress: (riverKey: string | null, pct: number) => void;
+  getStats: () => {
+    totalRivers: number;
+    totalRamsar: number;
+    totalCities: number;
+    totalTransboundary: number;
+    cascadeCount: number;
+    theme: ThemeId;
+    toggles: LayerToggles;
+  };
+  destroy: () => void;
+}
 
 declare global {
   interface Window {
-    __jalBharat?: {
-      map: CanvasMap;
-      data: StartupDataBundle;
-      selectRiver: (nameOrKey: string, flyTo?: boolean) => boolean;
-      setDropProgress: (riverKey: string | null, pct: number) => void;
-      getStats: () => {
-        totalRivers: number;
-        totalRamsar: number;
-        totalCities: number;
-        totalTransboundary: number;
-        theme: ThemeId;
-        toggles: LayerToggles;
-        selectedKind: string | null;
-        selectedRiverKey: string | null;
-        cascadeCount: number;
-      };
-    };
+    __jalBharat?: JalBharatController;
+    __JAL_BHARAT_NO_AUTO_BOOT__?: boolean;
   }
 }
 
-export async function bootJalBharat(): Promise<void> {
-  const mapContainer = document.getElementById("mapContainer");
-  const baseCanvas = document.getElementById("baseCanvas") as HTMLCanvasElement | null;
-  const dynCanvas = document.getElementById("dynCanvas") as HTMLCanvasElement | null;
-  const startupOverlay = document.getElementById("startupOverlay");
-  const startupText = document.getElementById("startupText");
-  const startupProgressBar = document.getElementById("startupProgressBar");
-  const loadingToast = document.getElementById("loadingToast");
-  const disambigPopup = document.getElementById("disambigPopup");
-  const selectionBar = document.getElementById("selectionBar");
+function esc(s: unknown): string {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
 
-  if (!mapContainer || !baseCanvas || !dynCanvas) {
-    throw new Error("Missing required map canvas DOM elements");
-  }
+export async function bootJalBharat(): Promise<JalBharatController> {
+  const baseCanvas = document.getElementById("baseCanvas") as HTMLCanvasElement;
+  const dynCanvas = document.getElementById("dynCanvas") as HTMLCanvasElement;
+  const mapStage = document.getElementById("mapStage") as HTMLElement;
 
-  let toastTimer: number | null = null;
+  const searchInput = document.getElementById("searchInput") as HTMLInputElement;
+  const clearSearchBtn = document.getElementById("clearSearchBtn") as HTMLButtonElement;
+  const searchDropdown = document.getElementById("searchDropdown") as HTMLElement;
+
+  const compareBtn = document.getElementById("compareBtn") as HTMLButtonElement;
+  const backupBtn = document.getElementById("backupBtn") as HTMLButtonElement;
+  const themeToggleBtn = document.getElementById("themeToggleBtn") as HTMLButtonElement;
+  const resetViewBtn = document.getElementById("resetViewBtn") as HTMLButtonElement;
+  const examModeBtn = document.getElementById("examModeBtn") as HTMLButtonElement;
+  const quizArenaBtn = document.getElementById("quizArenaBtn") as HTMLButtonElement;
+  const cascadeBar = document.getElementById("cascadeBar") as HTMLElement;
+  const quizArenaBar = document.getElementById("quizArenaBar") as HTMLElement;
+  const disambigPopup = document.getElementById("disambigPopup") as HTMLElement;
+
+  const bottomSheetEl = document.getElementById("bottomSheet") as HTMLElement;
+  const sheetHandle = document.getElementById("sheetHandle") as HTMLElement;
+  const sheetHeader = document.getElementById("sheetHeader") as HTMLElement;
+  const sheetCycleBtn = document.getElementById("sheetCycleBtn") as HTMLButtonElement;
+  const sheetCloseBtn = document.getElementById("sheetCloseBtn") as HTMLButtonElement;
+  const sheetScroll = document.getElementById("sheetScroll") as HTMLElement;
+  const sheetBody = document.getElementById("sheetBody") as HTMLElement;
+
+  const glossPopupEl = document.getElementById("glossPopup") as HTMLElement;
+  const comparatorModal = document.getElementById("comparatorModal") as HTMLElement;
+  const backupModal = document.getElementById("backupModal") as HTMLElement;
+  const loadingToast = document.getElementById("loadingToast") as HTMLElement;
+
+  let toastTimer: ReturnType<typeof setTimeout> | null = null;
   const showToast = (msg: string | null) => {
-    if (!loadingToast) return;
-    if (toastTimer !== null) {
-      window.clearTimeout(toastTimer);
+    if (toastTimer) {
+      clearTimeout(toastTimer);
       toastTimer = null;
     }
     if (!msg) {
-      loadingToast.classList.add("hidden");
+      loadingToast.hidden = true;
       loadingToast.textContent = "";
       return;
     }
     loadingToast.textContent = msg;
-    loadingToast.classList.remove("hidden");
-    toastTimer = window.setTimeout(() => {
-      loadingToast.classList.add("hidden");
-    }, 2600);
+    loadingToast.hidden = false;
+    toastTimer = setTimeout(() => {
+      loadingToast.hidden = true;
+    }, 2800);
   };
 
-  const loader = new HydroMapLoader(showToast);
-  const data = await loader.loadStartup((loaded, total, label) => {
-    const pct = Math.round((loaded / total) * 100);
-    if (startupProgressBar) startupProgressBar.style.width = `${pct}%`;
-    if (startupText) startupText.textContent = `Loading official Survey of India & NWIC maps... (${label})`;
+  showToast("Loading official India hydrology atlas...");
+
+  const loader = new HydroMapLoader((msg) => showToast(msg));
+  const [data, packs] = await Promise.all([loader.loadStartup(), loadContentPacks()]);
+  showToast(null);
+
+  const historyNav = new HistoryNav();
+  const study = new StudyStore();
+  const richText = new RichTextEngine(packs.glossary, packs.spotlights);
+
+  let currentTheme: ThemeId = "daylight";
+  let examMode = false;
+  let vedicMode = false;
+  let currentSelection: SelectionTarget | null = null;
+
+  const hideDisambig = () => {
+    disambigPopup.hidden = true;
+    disambigPopup.innerHTML = "";
+  };
+
+  const sheet = new BottomSheet({
+    sheetEl: bottomSheetEl,
+    handleEl: sheetHandle,
+    cycleBtn: sheetCycleBtn,
+    scrollEl: sheetScroll,
+    historyNav,
   });
 
-  const renderSelectionBar = (target: SelectionTarget | null, cascade: RiverCascade | null) => {
-    if (!selectionBar) return;
-    if (!target) {
-      selectionBar.classList.add("hidden");
-      selectionBar.innerHTML = "";
+  const renderCascadeBreadcrumb = (riverKey: string | null) => {
+    if (!riverKey || !data.hydroIndex.rivers[riverKey]) {
+      cascadeBar.hidden = true;
+      cascadeBar.innerHTML = "";
       return;
     }
-
-    const vedic = map.getToggles().vedicMode;
-    let title = "";
-    let badge = "";
-    let meta = "";
-    let tbNote = "";
-
-    if (target.kind === "river") {
-      const r = target.river;
-      title = getDisplayRiverName(r.name, vedic, r.basin);
-      badge = `${r.basin} · ${Math.round(r.totalLengthKm)} km`;
-      const upCnt = cascade ? cascade.upstream.size : 0;
-      const downChain = cascade
-        ? [...cascade.downstream]
-            .map((k) => data.hydroIndex.rivers[k]?.name)
-            .filter(Boolean)
-            .join(" → ")
-        : "";
-      const downPart = downChain ? `Downstream: ${downChain}` : "Terminal stem to sea/sink";
-      meta = `${r.states.join(", ")} · ${r.districts.length} districts · ${upCnt} upstream tributaries · ${downPart}`;
-      if (target.transboundaryHits.length > 0) {
-        tbNote = target.transboundaryHits
-          .map(
-            (tb) =>
-              `Transboundary ${tb.segmentType === "upstream_origin" ? "Origin" : "Mouth"}: ${tb.foreignName} (${tb.endpointLabel})`
-          )
-          .join(" | ");
-      }
-    } else if (target.kind === "transboundary") {
-      const ext = target.ext;
-      title = `${ext.foreignName} (${ext.riverName})`;
-      badge = ext.segmentType === "upstream_origin" ? "Upstream Origin" : "Downstream Mouth";
-      meta = `${ext.region} · Crossing: ${ext.borderCrossing} · ~${ext.roughLengthKm} km`;
-      tbNote = `${ext.endpointLabel} — ${ext.roughNotes}`;
-    } else if (target.kind === "minor_stream") {
-      const st = target.stream;
-      title = st.name;
-      badge = `LOD1 Stream · ${st.lengthKm} km`;
-      meta = `${st.subBasin || st.basin}${st.confluence ? ` · Joins ${st.confluence}` : ""}`;
-    } else if (target.kind === "dam") {
-      const d = target.dam;
-      title = d.n;
-      badge = `CWC Dam · ${d.st}`;
-      meta = `District: ${d.dt}${d.h ? ` · Height ${d.h}m` : ""}${d.yr ? ` · Built ${d.yr}` : ""}${d.ag ? ` · ${d.ag}` : ""}`;
-    } else if (target.kind === "ramsar") {
-      const s = target.site;
-      title = s.name;
-      badge = s.isRecentAddition ? "Ramsar Site (2024–26)" : "Ramsar Wetland";
-      meta = `${s.state}${s.district ? `, ${s.district}` : ""}${s.areaHa ? ` · ${s.areaHa.toLocaleString()} ha` : ""}`;
-    } else if (target.kind === "glacial_lake") {
-      const g = target.lake;
-      title = g.name;
-      badge = `Glacial Lake · ${g.basin}`;
-      meta = `${g.state}${g.elevationM ? ` · ${g.elevationM} m` : ""}${g.areaHa ? ` · ${g.areaHa} ha` : ""}`;
-    } else if (target.kind === "interbasin_link") {
-      const l = target.link;
-      title = l.name;
-      badge = `NWDA Link · ${l.lengthKm} km`;
-      meta = l.component;
-    } else if (target.kind === "basin") {
-      const b = target.basin;
-      title = `${b.name} Basin`;
-      badge = `CWC Basin #${b.bacode}`;
-      meta = `${b.areaSqKm ? `${b.areaSqKm.toLocaleString()} sq km · ` : ""}${b.statesText || ""}`;
-    } else if (target.kind === "poi") {
-      const p = target.poi;
-      title = p.name;
-      badge = p.category.toUpperCase();
-      meta = `${p.state} · ${p.riverHint} — ${p.subtitle}`;
-    } else if (target.kind === "city") {
-      const c = target.city;
-      title = c.name;
-      badge = `Tier ${c.tier} City`;
-      meta = `${c.state} · River: ${c.riverHint}`;
+    const chain: string[] = [];
+    const seen = new Set<string>();
+    let curr: string | null = riverKey;
+    while (curr && !seen.has(curr) && chain.length < 8) {
+      seen.add(curr);
+      chain.push(curr);
+      curr = data.hydroIndex.rivers[curr]?.parentKey || null;
     }
 
-    selectionBar.innerHTML = "";
-    const header = document.createElement("div");
-    header.className = "sel-header";
-    const titleEl = document.createElement("div");
-    titleEl.className = "sel-title";
-    titleEl.textContent = title;
-    const rightWrap = document.createElement("div");
-    rightWrap.style.display = "flex";
-    rightWrap.style.alignItems = "center";
-    rightWrap.style.gap = "6px";
-    const badgeEl = document.createElement("span");
-    badgeEl.className = "sel-badge";
-    badgeEl.textContent = badge;
-    const closeBtn = document.createElement("button");
-    closeBtn.className = "sel-close";
-    closeBtn.type = "button";
-    closeBtn.setAttribute("aria-label", "Clear selection");
-    closeBtn.textContent = "×";
-    closeBtn.addEventListener("click", () => map.selectTarget(null));
-    rightWrap.append(badgeEl, closeBtn);
-    header.append(titleEl, rightWrap);
-
-    const metaEl = document.createElement("div");
-    metaEl.className = "sel-meta";
-    metaEl.textContent = meta;
-
-    selectionBar.append(header, metaEl);
-    if (tbNote) {
-      const tbEl = document.createElement("div");
-      tbEl.className = "sel-tb";
-      tbEl.textContent = tbNote;
-      selectionBar.append(tbEl);
+    if (chain.length <= 1) {
+      const r = data.hydroIndex.rivers[chain[0]];
+      cascadeBar.innerHTML = `<button type="button" class="crumb-btn is-current" data-crumb-key="${esc(
+        r.key
+      )}">${esc(r.name)} (Mainstem)</button>`;
+      cascadeBar.hidden = false;
+    } else {
+      cascadeBar.innerHTML = chain
+        .map((k, idx) => {
+          const r = data.hydroIndex.rivers[k];
+          if (!r) return "";
+          const cls = idx === 0 ? "crumb-btn is-current" : "crumb-btn";
+          return `<button type="button" class="${cls}" data-crumb-key="${esc(r.key)}">${esc(
+            r.name
+          )}</button>`;
+        })
+        .filter(Boolean)
+        .join(`<span class="crumb-arrow">→</span>`);
+      cascadeBar.hidden = false;
     }
-    selectionBar.classList.remove("hidden");
-  };
 
-  const hideDisambigPopup = () => {
-    if (!disambigPopup) return;
-    disambigPopup.classList.add("hidden");
-    disambigPopup.innerHTML = "";
-  };
-
-  const showDisambigPopup = (sx: number, sy: number, candidates: HitCandidate[]) => {
-    if (!disambigPopup) return;
-    disambigPopup.innerHTML = "";
-    const heading = document.createElement("div");
-    heading.className = "popup-title";
-    heading.textContent = "Confluence / Nearby Features";
-    disambigPopup.append(heading);
-
-    for (const c of candidates) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "popup-item";
-      const strong = document.createElement("strong");
-      strong.textContent = c.label;
-      const sub = document.createElement("span");
-      sub.textContent = c.sublabel;
-      btn.append(strong, sub);
+    cascadeBar.querySelectorAll<HTMLButtonElement>("[data-crumb-key]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        hideDisambigPopup();
-        map.selectTarget(c.target);
+        const key = btn.dataset.crumbKey;
+        if (key) selectRiverByKey(key, true);
       });
-      disambigPopup.append(btn);
-    }
-
-    const { width, height } = map.getSize();
-    const left = Math.max(8, Math.min(width - 230, sx - 90));
-    const top = Math.max(104, Math.min(height - 190, sy - 20));
-    disambigPopup.style.left = `${left}px`;
-    disambigPopup.style.top = `${top}px`;
-    disambigPopup.classList.remove("hidden");
+    });
   };
 
   const map = new CanvasMap(baseCanvas, dynCanvas, data, loader, {
-    onSelect: (target, cascade) => renderSelectionBar(target, cascade),
     onLoadingToast: showToast,
-  });
-
-  const input = new InputController(dynCanvas, map, {
-    onDisambiguate: showDisambigPopup,
-    onDismissPopup: hideDisambigPopup,
-  });
-
-  // ResizeObserver for crisp layout across orientation / mobile URL bar changes
-  if (typeof ResizeObserver !== "undefined") {
-    const ro = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        map.resize(entry.contentRect.width, entry.contentRect.height);
+    onSelect: (sel) => {
+      currentSelection = sel;
+      if (!sel) {
+        sheet.setDetent("closed");
+        renderCascadeBreadcrumb(null);
+        return;
       }
-    });
-    ro.observe(mapContainer);
-  }
-
-  // Wire Theme, Vedic, Full System, Zoom & Layer Toggles
-  const btnTheme = document.getElementById("btnTheme");
-  const btnVedic = document.getElementById("btnVedic");
-  const btnFullSystem = document.getElementById("btnFullSystem");
-  const btnZoomIn = document.getElementById("btnZoomIn");
-  const btnZoomOut = document.getElementById("btnZoomOut");
-  const btnReset = document.getElementById("btnReset");
-
-  btnTheme?.addEventListener("click", () => {
-    const next: ThemeId = map.getTheme() === "daylight" ? "neon" : "daylight";
-    document.documentElement.setAttribute("data-theme", next);
-    map.setTheme(next);
-    btnTheme.textContent = next === "neon" ? "Daylight" : "Dark Neon";
-    btnTheme.classList.toggle("active", next === "neon");
-    btnTheme.setAttribute("aria-pressed", String(next === "neon"));
-  });
-
-  btnVedic?.addEventListener("click", () => {
-    const next = !map.getToggles().vedicMode;
-    map.setToggle("vedicMode", next);
-    btnVedic.classList.toggle("active", next);
-    btnVedic.setAttribute("aria-pressed", String(next));
-    const { target, cascade } = map.getSelection();
-    renderSelectionBar(target, cascade);
-  });
-
-  btnFullSystem?.addEventListener("click", () => {
-    const next = !map.getToggles().fullSystem;
-    map.setToggle("fullSystem", next);
-    btnFullSystem.classList.toggle("active", next);
-    btnFullSystem.setAttribute("aria-pressed", String(next));
-    const { target, cascade } = map.getSelection();
-    renderSelectionBar(target, cascade);
-  });
-
-  btnZoomIn?.addEventListener("click", () => {
-    const { width, height } = map.getSize();
-    map.zoomAt(1.5, width * 0.5, height * 0.5);
-  });
-  btnZoomOut?.addEventListener("click", () => {
-    const { width, height } = map.getSize();
-    map.zoomAt(1 / 1.5, width * 0.5, height * 0.5);
-  });
-  btnReset?.addEventListener("click", () => map.resetView(true));
-
-  document.querySelectorAll<HTMLButtonElement>(".layer-chip[data-layer]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const layer = btn.dataset.layer as keyof LayerToggles;
-      const next = !map.getToggles()[layer];
-      map.setToggle(layer, next);
-      btn.classList.toggle("active", next);
-      btn.setAttribute("aria-pressed", String(next));
-    });
-  });
-
-  // Expose debug/E2E hook
-  window.__jalBharat = {
-    map,
-    data,
-    selectRiver: (nameOrKey: string, flyTo = true) => {
-      if (data.hydroIndex.rivers[nameOrKey]) {
-        return Boolean(map.selectRiverByKey(nameOrKey, flyTo));
-      }
-      const lower = nameOrKey.toLowerCase();
-      const hits = Object.values(data.hydroIndex.rivers).filter(
-        (r) => r.name.toLowerCase() === lower || r.name.toLowerCase().includes(lower)
-      );
-      hits.sort((a, b) => b.totalLengthKm - a.totalLengthKm);
-      if (!hits.length) return false;
-      return Boolean(map.selectRiverByKey(hits[0].key, flyTo));
+      renderActiveDossier(sel);
     },
-    setDropProgress: (riverKey: string | null, pct: number) => map.setDropProgress(riverKey, pct),
-    getStats: () => {
-      const { target, cascade } = map.getSelection();
-      return {
-        totalRivers: data.hydroIndex.totalRivers,
-        totalRamsar: data.ramsarSites.length,
-        totalCities: data.cities.length,
-        totalTransboundary: data.transboundary.length,
-        theme: map.getTheme(),
-        toggles: map.getToggles(),
-        selectedKind: target?.kind || null,
-        selectedRiverKey: cascade?.selectedKey || null,
-        cascadeCount: cascade ? cascade.allActive.size : 0,
-      };
+  });
+
+  const dossierRenderer = new DossierRenderer({
+    startup: data,
+    packs,
+    richText,
+    study,
+    actions: {
+      onSelectRiverKey: (key) => selectRiverByKey(key, true),
+      onSelectRamsarId: (id) => selectRamsarById(id, true),
+      onSelectPoiId: (id) => selectPoiById(id, true),
+      onCompareRiver: (key) => comparator.open(key),
+      onDropScrub: (riverKey, pct) => map.setDropProgress(riverKey, pct),
+      onToast: (msg) => showToast(msg),
     },
+  });
+
+  const renderActiveDossier = (sel: SelectionTarget) => {
+    dossierRenderer.render(sel, { examMode, vedicMode }, sheetHeader, sheetBody);
+    if (sheet.getDetent() === "closed") {
+      sheet.setDetent("peek");
+    }
+    if (sel.kind === "river") {
+      renderCascadeBreadcrumb(sel.river.key);
+    } else if (sel.kind === "transboundary" && sel.river) {
+      renderCascadeBreadcrumb(sel.river.key);
+    } else if (sel.kind === "minor_stream" && sel.linkedParent) {
+      renderCascadeBreadcrumb(sel.linkedParent.key);
+    } else if (sel.kind === "poi" && sel.river) {
+      renderCascadeBreadcrumb(sel.river.key);
+    } else {
+      renderCascadeBreadcrumb(null);
+    }
   };
 
+  const selectRiverByKey = (riverKey: string, expandHalf = false) => {
+    const river = map.selectRiverByKey(riverKey, true);
+    if (!river) return false;
+    if (expandHalf) sheet.setDetent("half");
+    return true;
+  };
+
+  const selectRiverByNameOrKey = (nameOrKey: string, flyTo = true): boolean => {
+    const exactKey = data.hydroIndex.rivers[nameOrKey];
+    if (exactKey) {
+      map.selectRiverByKey(exactKey.key, flyTo);
+      return true;
+    }
+    const low = nameOrKey.trim().toLowerCase();
+    const allRivers = Object.values(data.hydroIndex.rivers);
+    const exactMatch = allRivers.find((r) => r.name.toLowerCase() === low);
+    const match =
+      exactMatch ||
+      allRivers.find((r) => r.name.toLowerCase().startsWith(low)) ||
+      allRivers.find((r) => r.name.toLowerCase().includes(low));
+    if (!match) return false;
+    map.selectRiverByKey(match.key, flyTo);
+    return true;
+  };
+
+  const selectRamsarById = (ramsarId: string, expandHalf = false) => {
+    const site = data.ramsarSites.find((s) => s.id === ramsarId);
+    if (!site) return;
+    map.selectTarget({ kind: "ramsar", site });
+    map.flyToPoint(site.centroid[0], site.centroid[1], 75);
+    if (expandHalf) sheet.setDetent("half");
+  };
+
+  const selectPoiById = (poiId: string, expandHalf = false) => {
+    const poi = data.pois.find((p) => p.id === poiId);
+    if (poi) {
+      const river = poi.riverKey ? data.hydroIndex.rivers[poi.riverKey] || null : null;
+      map.selectTarget({ kind: "poi", poi, river });
+      map.flyToPoint(poi.lon, poi.lat, 85);
+      if (expandHalf) sheet.setDetent("half");
+      return;
+    }
+    const t1Poi = packs.poiById.get(poiId);
+    if (t1Poi?.matchRamsarName) {
+      const rSite = data.ramsarSites.find(
+        (r) => r.name.toLowerCase() === t1Poi.matchRamsarName!.toLowerCase()
+      );
+      if (rSite) {
+        selectRamsarById(rSite.id, expandHalf);
+      }
+    }
+  };
+
+  const glossPopup = new GlossPopupController({
+    popupEl: glossPopupEl,
+    richText,
+    historyNav,
+    onViewOnMap: (targetId) => {
+      if (data.hydroIndex.rivers[targetId]) {
+        selectRiverByKey(targetId, false);
+        sheet.setDetent("peek");
+      } else {
+        selectPoiById(targetId, false);
+        sheet.setDetent("peek");
+      }
+    },
+  });
+
+  const comparator = new RiverComparator({
+    modalEl: comparatorModal,
+    startup: data,
+    packs,
+    historyNav,
+    onJumpRiver: (key) => selectRiverByKey(key, true),
+  });
+
+  const quiz = new QuizArena({
+    barEl: quizArenaBar,
+    startup: data,
+    historyNav,
+    study,
+    onToggleLabels: (hidden) => map.setLabelsHidden(hidden),
+    onRevealTarget: (q) => {
+      if (q.kind === "river" && q.targetKey && data.hydroIndex.rivers[q.targetKey]) {
+        map.selectRiverByKey(q.targetKey, true);
+      } else if (q.kind === "ramsar" && q.targetRamsarId) {
+        const s = data.ramsarSites.find((x) => x.id === q.targetRamsarId);
+        if (s) {
+          map.selectTarget({ kind: "ramsar", site: s });
+          map.flyToPoint(s.centroid[0], s.centroid[1], 65);
+        }
+      }
+    },
+    onExitQuiz: () => {
+      quizArenaBtn.classList.remove("is-active");
+      quizArenaBtn.setAttribute("aria-pressed", "false");
+    },
+  });
+
+  const handleSearchPick = (match: SearchMatch) => {
+    const p = match.payload;
+    if (p.type === "river") {
+      selectRiverByKey(p.riverKey, true);
+    } else if (p.type === "transboundary") {
+      const river = data.hydroIndex.rivers[p.ext.riverKey] || null;
+      map.selectTarget({ kind: "transboundary", ext: p.ext, river });
+      map.flyToBounds(p.ext.bbox, 55, 0.14);
+      sheet.setDetent("half");
+    } else if (p.type === "ramsar") {
+      selectRamsarById(p.site.id, true);
+    } else if (p.type === "poi") {
+      selectPoiById(p.poiId, true);
+    } else if (p.type === "dam") {
+      map.setToggle("dams", true);
+      document.querySelector('[data-toggle="dams"]')?.classList.add("is-active");
+      map.selectTarget({ kind: "dam", dam: p.dam });
+      map.flyToPoint(p.dam.lon, p.dam.lat, 85);
+      sheet.setDetent("half");
+    } else if (p.type === "glacial") {
+      map.setToggle("glacial", true);
+      document.querySelector('[data-toggle="glacial"]')?.classList.add("is-active");
+      map.selectTarget({ kind: "glacial_lake", lake: p.lake });
+      map.flyToPoint(p.lake.centroid[0], p.lake.centroid[1], 85);
+      sheet.setDetent("half");
+    } else if (p.type === "link") {
+      map.setToggle("links", true);
+      document.querySelector('[data-toggle="links"]')?.classList.add("is-active");
+      map.selectTarget({ kind: "interbasin_link", link: p.link });
+      map.flyToBounds(p.link.bbox, 55, 0.14);
+      sheet.setDetent("half");
+    } else if (p.type === "city") {
+      map.selectTarget({ kind: "city", city: p.city });
+      map.flyToPoint(p.city.lon, p.city.lat, 75);
+      sheet.setDetent("half");
+    } else if (p.type === "spotlight") {
+      glossPopup.openSpotlight(p.key);
+    }
+  };
+
+  const search = new SmartSearch({
+    inputEl: searchInput,
+    clearBtn: clearSearchBtn,
+    dropdownEl: searchDropdown,
+    startup: data,
+    packs,
+    historyNav,
+    getDams: () => map.getDams(),
+    getGlacial: () => map.getGlacialLakes(),
+    onPick: handleSearchPick,
+  });
+
+  // ResizeObserver for crisp Canvas sizing
+  const resize = () => {
+    const rect = mapStage.getBoundingClientRect();
+    map.resize(rect.width || window.innerWidth || 360, rect.height || window.innerHeight || 800);
+  };
+  resize();
+  map.resetView(false);
   map.renderNow();
-  startupOverlay?.classList.add("hidden");
-  void input;
+
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
+  ro?.observe(mapStage);
+  window.addEventListener("resize", resize);
+
+  const showDisambiguation = (sx: number, sy: number, candidates: HitCandidate[]) => {
+    disambigPopup.innerHTML = `<div class="disambig-title">Nearby Features</div>`;
+    for (const c of candidates) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "disambig-item";
+      btn.innerHTML = `<strong>${esc(c.label)}</strong><span>${esc(c.sublabel)}</span>`;
+      btn.addEventListener("click", () => {
+        hideDisambig();
+        map.selectTarget(c.target);
+        if (c.target.kind === "river") map.flyToBounds(c.target.river.bbox, 52, 0.14);
+      });
+      disambigPopup.appendChild(btn);
+    }
+    const maxW = mapStage.clientWidth || 360;
+    const maxH = mapStage.clientHeight || 800;
+    const left = Math.max(10, Math.min(maxW - 246, sx - 110));
+    const top = Math.max(106, Math.min(maxH - 220, sy + 12));
+    disambigPopup.style.left = `${left}px`;
+    disambigPopup.style.top = `${top}px`;
+    disambigPopup.hidden = false;
+  };
+
+  const inputCtrl = new InputController(dynCanvas, map, {
+    onDismissPopup: hideDisambig,
+    onDisambiguate: (sx, sy, candidates) => showDisambiguation(sx, sy, candidates),
+    onTapIntercept: (sx, sy, candidates) => {
+      if (!quiz.isActive()) return false;
+      const lonLat = map.unproject(sx, sy);
+      return quiz.handleMapTap(candidates, lonLat);
+    },
+  });
+
+  // Top HUD controls
+  resetViewBtn.addEventListener("click", () => {
+    hideDisambig();
+    map.resetView(true);
+  });
+
+  themeToggleBtn.addEventListener("click", () => {
+    currentTheme = currentTheme === "daylight" ? "neon" : "daylight";
+    document.documentElement.setAttribute("data-theme", currentTheme);
+    themeToggleBtn.textContent = currentTheme === "daylight" ? "☾" : "☀";
+    map.setTheme(currentTheme);
+  });
+
+  compareBtn.addEventListener("click", () => {
+    const activeKey =
+      currentSelection?.kind === "river" ? currentSelection.river.key : undefined;
+    comparator.open(activeKey);
+  });
+
+  examModeBtn.addEventListener("click", () => {
+    examMode = !examMode;
+    examModeBtn.classList.toggle("is-active", examMode);
+    examModeBtn.setAttribute("aria-pressed", String(examMode));
+    if (currentSelection) renderActiveDossier(currentSelection);
+    showToast(examMode ? "Exam Mode ON: Exam Vault pinned" : "Storytelling Mode restored");
+  });
+
+  quizArenaBtn.addEventListener("click", () => {
+    if (quiz.isActive()) {
+      quiz.stop(true);
+    } else {
+      sheet.setDetent("closed");
+      quizArenaBtn.classList.add("is-active");
+      quizArenaBtn.setAttribute("aria-pressed", "true");
+      quiz.start();
+    }
+  });
+
+  sheetCloseBtn.addEventListener("click", () => {
+    map.selectTarget(null);
+    sheet.setDetent("closed");
+  });
+
+  // Layer Toggle Pills
+  const toggleBtns = document.querySelectorAll<HTMLButtonElement>("[data-toggle]");
+  toggleBtns.forEach((btn) => {
+    const key = btn.dataset.toggle as keyof LayerToggles;
+    btn.addEventListener("click", () => {
+      const next = !btn.classList.contains("is-active");
+      btn.classList.toggle("is-active", next);
+      btn.setAttribute("aria-pressed", String(next));
+      map.setToggle(key, next);
+      if (key === "vedicMode") {
+        vedicMode = next;
+        if (currentSelection) renderActiveDossier(currentSelection);
+      }
+    });
+  });
+
+  // Study Progress & JSON Backup Modal
+  const openBackupModal = () => {
+    const stats = study.getQuizStats();
+    const masteredCount = study.getMasteredCount();
+    const acc = stats.played ? Math.round((stats.correct / stats.played) * 100) : 0;
+    backupModal.innerHTML = `
+      <div class="cmp-dialog" role="dialog" aria-label="Study progress and backup">
+        <div class="cmp-head">
+          <h2>📚 Study Progress & Backup</h2>
+          <button type="button" class="cmp-close" data-bk-close>×</button>
+        </div>
+        <div class="stat-strip" style="margin-bottom:10px">
+          <div class="stat-pill"><span class="st-k">Mastered Topics</span><span class="st-v">${masteredCount}</span></div>
+          <div class="stat-pill"><span class="st-k">Quiz Accuracy</span><span class="st-v">${acc}% (${stats.correct}/${stats.played})</span></div>
+          <div class="stat-pill"><span class="st-k">Best Streak</span><span class="st-v">${stats.bestStreak}</span></div>
+          <div class="stat-pill"><span class="st-k">Storage</span><span class="st-v">Offline LocalStorage</span></div>
+        </div>
+        <div class="action-row" style="margin-bottom:10px">
+          <button type="button" class="act-btn is-on" data-bk-download>⬇ Export Backup JSON</button>
+          <button type="button" class="act-btn" data-bk-copy>📋 Copy Backup JSON</button>
+        </div>
+        <label class="cmp-pick">
+          <span>Restore from Backup JSON:</span>
+          <textarea id="bkPasteBox" class="study-note-input" rows="4" placeholder='Paste Jal-Bharat backup JSON here...'></textarea>
+        </label>
+        <div class="cmp-footer">
+          <button type="button" class="cmp-jump" data-bk-restore>Import & Restore</button>
+        </div>
+      </div>
+    `;
+    const closeBk = (fromUi = true) => {
+      backupModal.hidden = true;
+      if (fromUi) historyNav.removeLayer("backupModal");
+    };
+    backupModal.hidden = false;
+    historyNav.pushLayer("backupModal", () => closeBk(false));
+    backupModal.querySelector("[data-bk-close]")?.addEventListener("click", () => closeBk(true));
+    backupModal.querySelector("[data-bk-copy]")?.addEventListener("click", () => {
+      const json = study.exportBackup();
+      if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(json);
+      showToast("Backup JSON copied!");
+    });
+    backupModal.querySelector("[data-bk-download]")?.addEventListener("click", () => {
+      const blob = new Blob([study.exportBackup()], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `jal-bharat-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+    backupModal.querySelector("[data-bk-restore]")?.addEventListener("click", () => {
+      const raw = (backupModal.querySelector("#bkPasteBox") as HTMLTextAreaElement)?.value || "";
+      const res = study.importBackup(raw);
+      if (res.ok) {
+        closeBk(true);
+        if (currentSelection) renderActiveDossier(currentSelection);
+        showToast(`Restored ${res.importedCount} study entries!`);
+      } else {
+        showToast(res.error || "Invalid backup JSON");
+      }
+    });
+  };
+  backupBtn.addEventListener("click", openBackupModal);
+
+  const controller: JalBharatController = {
+    map,
+    loader,
+    data,
+    packs,
+    study,
+    sheet,
+    historyNav,
+    search,
+    comparator,
+    quiz,
+    selectRiver: selectRiverByNameOrKey,
+    setDropProgress: (k, p) => map.setDropProgress(k, p),
+    getStats: () => ({
+      totalRivers: Object.keys(data.hydroIndex.rivers).length,
+      totalRamsar: data.ramsarSites.length,
+      totalCities: data.cities.length,
+      totalTransboundary: data.transboundary.length,
+      cascadeCount: map.getSelection().cascade?.allActive.size || 0,
+      theme: map.getTheme(),
+      toggles: map.getToggles(),
+    }),
+    destroy: () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", resize);
+      inputCtrl.destroy();
+      map.destroy();
+      glossPopup.destroy();
+      historyNav.destroy();
+    },
+  };
+  window.__jalBharat = controller;
+  return controller;
 }
 
-if (typeof window !== "undefined" && !("__JAL_BHARAT_NO_AUTO_BOOT__" in window)) {
+// Offline PWA Service Worker Registration with User-Controlled Update Toast
+function registerServiceWorker(): void {
+  if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("./sw.js")
+      .then((reg) => {
+        const showUpdate = (worker: ServiceWorker) => {
+          const banner = document.getElementById("swUpdateBanner");
+          if (!banner) return;
+          banner.hidden = false;
+          banner.addEventListener(
+            "click",
+            () => {
+              worker.postMessage({ type: "SKIP_WAITING" });
+              window.location.reload();
+            },
+            { once: true }
+          );
+        };
+
+        if (reg.waiting) showUpdate(reg.waiting);
+        reg.addEventListener("updatefound", () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener("statechange", () => {
+            if (nw.state === "installed" && navigator.serviceWorker.controller) {
+              showUpdate(nw);
+            }
+          });
+        });
+      })
+      .catch(() => {
+        // Ignore SW errors in restricted HTTP contexts
+      });
+  });
+}
+
+if (typeof window !== "undefined" && !window.__JAL_BHARAT_NO_AUTO_BOOT__) {
+  registerServiceWorker();
   void bootJalBharat();
 }

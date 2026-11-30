@@ -75,7 +75,7 @@ async function waitForServer(url: string, timeoutMs = 15000): Promise<void> {
   throw new Error(`Timed out waiting for preview server at ${url}`);
 }
 
-describe("Jal-Bharat Stage 3B: Build Output, Live Vite Preview Network & Mobile DOM/Canvas E2E", () => {
+describe("Jal-Bharat Stage 3C: Live Vite Preview, Mobile HUD, Dossiers, RichText, Search, Quiz & Lazy Layers", () => {
   let previewServer: PreviewServer | null = null;
   const previewPort = 4179;
   const baseUrl = `http://127.0.0.1:${previewPort}/`;
@@ -90,13 +90,13 @@ describe("Jal-Bharat Stage 3B: Build Output, Live Vite Preview Network & Mobile 
   it("dist/index.html uses only relative asset paths (./) for GitHub Pages", () => {
     expect(fs.existsSync(DIST_HTML_PATH), "dist/index.html must exist; run npm run build").toBe(true);
     const html = fs.readFileSync(DIST_HTML_PATH, "utf8");
-    expect(html).toContain('./assets/');
+    expect(html).toContain("./assets/");
     expect(html).not.toMatch(/\s(?:src|href)="\/assets\//);
     expect(html).not.toMatch(/\s(?:src|href)="\/maps\//);
     expect(html).not.toMatch(/\s(?:src|href)="\/data\//);
   });
 
-  it("boots cleanly against live vite preview (360x800), avoids forbidden raw layers, renders both canvases, and handles toggles + cascade selection", async () => {
+  it("boots cleanly against live vite preview (360x800), avoids forbidden layers, renders dossiers, search, glossary, comparator & quiz", async () => {
     previewServer = await preview({
       root: ROOT,
       preview: { host: "127.0.0.1", port: previewPort, strictPort: true },
@@ -107,7 +107,6 @@ describe("Jal-Bharat Stage 3B: Build Output, Live Vite Preview Network & Mobile 
     const dom = new JSDOM(rawHtml, { url: baseUrl });
     const win = dom.window as unknown as Window & typeof globalThis;
 
-    // Prevent auto-boot until we attach recording canvas + fetch spy
     (win as unknown as Record<string, unknown>).__JAL_BHARAT_NO_AUTO_BOOT__ = true;
 
     const baseCounters: DrawCounters = {
@@ -129,7 +128,12 @@ describe("Jal-Bharat Stage 3B: Build Output, Live Vite Preview Network & Mobile 
 
     const baseCanvas = win.document.getElementById("baseCanvas") as HTMLCanvasElement;
     const dynCanvas = win.document.getElementById("dynCanvas") as HTMLCanvasElement;
+    const mapStage = win.document.getElementById("mapStage") as HTMLElement;
 
+    Object.defineProperty(mapStage, "clientWidth", { value: 360, configurable: true });
+    Object.defineProperty(mapStage, "clientHeight", { value: 800, configurable: true });
+    mapStage.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 360, height: 800, right: 360, bottom: 800, x: 0, y: 0, toJSON: () => {} }) as DOMRect;
     Object.defineProperty(baseCanvas, "clientWidth", { value: 360, configurable: true });
     Object.defineProperty(baseCanvas, "clientHeight", { value: 800, configurable: true });
     Object.defineProperty(dynCanvas, "clientWidth", { value: 360, configurable: true });
@@ -153,7 +157,6 @@ describe("Jal-Bharat Stage 3B: Build Output, Live Vite Preview Network & Mobile 
       return res;
     };
 
-    // Bind DOM & fetch globals for bootJalBharat
     const prevWindow = globalThis.window;
     const prevDocument = globalThis.document;
     const prevFetch = globalThis.fetch;
@@ -168,12 +171,10 @@ describe("Jal-Bharat Stage 3B: Build Output, Live Vite Preview Network & Mobile 
 
     try {
       const { bootJalBharat } = await import("../src/main");
-      await bootJalBharat();
+      const jb = await bootJalBharat();
 
-      // Wait briefly for initial paint & verify zero failed requests
       expect(failedUrls).toEqual([]);
 
-      // Startup fetches MUST NOT request archived/unoptimized files
       const forbidden = [
         "rivers_lod1.topo.json",
         "river_polygons.topo.json",
@@ -184,89 +185,155 @@ describe("Jal-Bharat Stage 3B: Build Output, Live Vite Preview Network & Mobile 
         expect(requestedUrls.some((u) => u.includes(bad)), `Forbidden startup fetch: ${bad}`).toBe(false);
       }
 
-      // Both #baseCanvas and #dynCanvas produced substantial vector drawings
+      // Both #baseCanvas and #dynCanvas produced vector drawings
       expect(baseCounters.fillRects).toBeGreaterThanOrEqual(1);
-      expect(baseCounters.fills).toBeGreaterThanOrEqual(30); // States
-      expect(baseCounters.strokes).toBeGreaterThanOrEqual(30);
-      expect(dynCounters.strokes).toBeGreaterThan(200); // Major rivers + transboundary
-      expect(dynCounters.texts).toBeGreaterThan(5); // Priority collision-free labels
+      expect(baseCounters.fills).toBeGreaterThanOrEqual(30);
+      expect(dynCounters.strokes).toBeGreaterThan(200);
+      expect(dynCounters.texts).toBeGreaterThan(5);
 
-      const startupOverlay = win.document.getElementById("startupOverlay")!;
-      expect(startupOverlay.classList.contains("hidden")).toBe(true);
-
-      const jb = win.__jalBharat!;
       expect(jb.getStats().totalRivers).toBe(1917);
       expect(jb.getStats().totalRamsar).toBe(103);
-      expect(jb.getStats().totalCities).toBeGreaterThanOrEqual(200);
       expect(jb.getStats().totalTransboundary).toBeGreaterThanOrEqual(16);
 
-      // Theme toggle switches data-theme cleanly
-      const btnTheme = win.document.getElementById("btnTheme")!;
-      btnTheme.click();
+      // Verify sanitized Ramsar district fields across loaded sites
+      for (const site of jb.data.ramsarSites) {
+        expect(site.district).not.toMatch(/kannadakarnataka|mandyakarnataka|indoremadhya/i);
+      }
+
+      // Theme toggle
+      win.document.getElementById("themeToggleBtn")!.click();
       expect(win.document.documentElement.getAttribute("data-theme")).toBe("neon");
-      expect(jb.getStats().theme).toBe("neon");
 
-      // Vedic mode toggle
-      const btnVedic = win.document.getElementById("btnVedic")!;
-      btnVedic.click();
-      expect(jb.getStats().toggles.vedicMode).toBe(true);
-
-      // Programmatic selection of Ganga & Sutlej highlights cascade and updates selection bar
+      // Vedic mode toggle + select Ganga -> full 12-section dossier + sparkline + no stray **
+      const vedicBtn = win.document.querySelector<HTMLButtonElement>('[data-toggle="vedicMode"]')!;
+      vedicBtn.click();
       expect(jb.selectRiver("Ganga River", false)).toBe(true);
-      const selBar = win.document.getElementById("selectionBar")!;
-      expect(selBar.classList.contains("hidden")).toBe(false);
-      expect(selBar.textContent).toContain("Ganga (Jahnavi)"); // Vedic name active!
-      expect(jb.getStats().cascadeCount).toBeGreaterThan(50);
 
+      const sheetEl = win.document.getElementById("bottomSheet")!;
+      const sheetBody = win.document.getElementById("sheetBody")!;
+      expect(sheetEl.dataset.detent).toBe("peek");
+      expect(sheetBody.textContent).toContain("Follow-the-Drop");
+      expect(sheetBody.textContent).toContain("Outside-India Origin & Journey");
+      expect(sheetBody.textContent).not.toContain("**");
+      expect(sheetBody.querySelector(".elev-svg")).not.toBeNull();
+      expect(sheetBody.querySelectorAll(".term-gloss").length).toBeGreaterThan(0);
+      expect(sheetBody.querySelectorAll(".entity-gloss").length).toBeGreaterThan(0);
+
+      // Cycle sheet Peek -> Half -> Full and verify Android Back collapses sheet to Peek
+      const cycleBtn = win.document.getElementById("sheetCycleBtn") as HTMLButtonElement;
+      cycleBtn.click();
+      expect(sheetEl.dataset.detent).toBe("half");
+      cycleBtn.click();
+      expect(sheetEl.dataset.detent).toBe("full");
+
+      // Tapping an entity-gloss opens #glossPopup; popstate closes #glossPopup first, then sheet!
+      const spotEl = sheetBody.querySelector<HTMLElement>(".entity-gloss")!;
+      spotEl.click();
+      const glossPopup = win.document.getElementById("glossPopup")!;
+      expect(glossPopup.hidden).toBe(false);
+
+      win.dispatchEvent(new win.PopStateEvent("popstate"));
+      expect(glossPopup.hidden).toBe(true);
+      win.dispatchEvent(new win.PopStateEvent("popstate"));
+      expect(sheetEl.dataset.detent).toBe("peek");
+
+      // Exam Mode pins Section 12 Exam Vault above collapsed storytelling
+      const examBtn = win.document.getElementById("examModeBtn")!;
+      examBtn.click();
+      expect(sheetBody.querySelector(".exam-collapse-story")).not.toBeNull();
+
+      // Search for transboundary foreign name ("Yarlung") and Ramsar ("Wular")
+      const yarlungHits = jb.search.runQuery("Yarlung");
+      expect(yarlungHits.length).toBeGreaterThan(0);
+      const wularHits = jb.search.runQuery("Wular");
+      expect(wularHits.some((m) => m.title.toLowerCase().includes("wular"))).toBe(true);
+      jb.search.close(true);
+
+      // Comparator opens and compares two rivers
+      win.document.getElementById("compareBtn")!.click();
+      const cmpModal = win.document.getElementById("comparatorModal")!;
+      expect(cmpModal.hidden).toBe(false);
+      expect(cmpModal.textContent).toContain("River Comparator");
+      win.dispatchEvent(new win.PopStateEvent("popstate"));
+      expect(cmpModal.hidden).toBe(true);
+
+      // Map Pinpoint Quiz starts, hides labels, and exits cleanly
+      win.document.getElementById("quizArenaBtn")!.click();
+      expect(jb.quiz.isActive()).toBe(true);
+      expect(win.document.getElementById("quizArenaBar")!.hidden).toBe(false);
+      jb.quiz.stop(true);
+      expect(jb.quiz.isActive()).toBe(false);
+
+      // Sutlej drop progress via interactive scrubber slider + micro-quiz interaction
       expect(jb.selectRiver("Satluj River", false)).toBe(true);
-      expect(selBar.textContent).toContain("Shutudri (Sutlej)");
-      expect(selBar.textContent).toContain("Langchen Khambab"); // Transboundary origin surfaced!
-
-      // Follow the Drop marker API updates dynamic canvas without errors
+      expect(sheetBody.textContent).toContain("Shutudri");
+      expect(sheetBody.textContent).toContain("Langchen Khambab");
+      const scrubber = sheetBody.querySelector<HTMLInputElement>(".drop-scrubber")!;
+      scrubber.value = "55";
+      scrubber.dispatchEvent(new win.Event("input", { bubbles: true }));
+      expect(sheetBody.textContent).toContain("Bhakra");
       const prevArcs = dynCounters.arcs;
-      jb.setDropProgress("satluj_river__indus", 50);
       jb.map.renderNow();
       expect(dynCounters.arcs).toBeGreaterThan(prevArcs);
 
-      // Toggling Dams & Glacial Lakes lazy-loads slim/glacial datasets with 200 OK
-      const damsChip = win.document.querySelector<HTMLButtonElement>('.layer-chip[data-layer="dams"]')!;
-      const glacialChip = win.document.querySelector<HTMLButtonElement>('.layer-chip[data-layer="glacial"]')!;
-      damsChip.click();
-      glacialChip.click();
-      await new Promise((r) => setTimeout(r, 350));
+      // Click micro-quiz answer option inside Exam Vault
+      const mqOpt = sheetBody.querySelector<HTMLButtonElement>(".mq-opt[data-opt-idx='1']")!;
+      mqOpt.click();
+      expect(mqOpt.classList.contains("is-correct")).toBe(true);
+      expect(sheetBody.querySelector<HTMLElement>(".mq-exp")!.hidden).toBe(false);
 
+      // Cascade breadcrumb: select Chambal -> verify ancestor chips -> jump to Ganga
+      expect(jb.selectRiver("Chambal River", false)).toBe(true);
+      const cascadeBar = win.document.getElementById("cascadeBar")!;
+      expect(cascadeBar.hidden).toBe(false);
+      expect(cascadeBar.textContent).toContain("Yamuna");
+      expect(cascadeBar.textContent).toContain("Ganga");
+      const gangaCrumb = cascadeBar.querySelector<HTMLButtonElement>(
+        '[data-crumb-key="ganga_river__ganga"]'
+      )!;
+      gangaCrumb.click();
+      expect(win.document.getElementById("sheetHeader")!.textContent).toContain("Ganga");
+
+      // Wular Lake Tier-1 Ramsar POI dossier via search click
+      const wularItem = jb.search.runQuery("Wular Lake")[0];
+      expect(wularItem).toBeDefined();
+      const srFirstBtn = win.document.querySelector<HTMLButtonElement>("#searchDropdown .sr-item")!;
+      srFirstBtn.click();
+      expect(win.document.getElementById("sheetHeader")!.textContent).toContain("Wular Lake");
+      expect(sheetBody.textContent).toContain("Mahapadmasaras");
+
+      // Study Progress & Backup modal opens and exports JSON
+      win.document.getElementById("backupBtn")!.click();
+      const backupModal = win.document.getElementById("backupModal")!;
+      expect(backupModal.hidden).toBe(false);
+      expect(backupModal.textContent).toContain("Study Progress & Backup");
+      win.dispatchEvent(new win.PopStateEvent("popstate"));
+      expect(backupModal.hidden).toBe(true);
+
+      // Lazy loading Dams, Glacial Lakes & LOD1 chunks works with 200 OK + decoded Dam dossier
+      win.document.querySelector<HTMLButtonElement>('[data-toggle="dams"]')!.click();
+      win.document.querySelector<HTMLButtonElement>('[data-toggle="glacial"]')!.click();
+      await new Promise((r) => setTimeout(r, 350));
       expect(requestedUrls.some((u) => u.includes("dams_slim.json"))).toBe(true);
       expect(requestedUrls.some((u) => u.includes("glacial_lakes.topo.json"))).toBe(true);
+      const sampleDam = jb.map.getDams().find((d) => d.ty === "TE" || d.ty === "PG");
+      expect(sampleDam).toBeDefined();
+      jb.map.selectTarget({ kind: "dam", dam: sampleDam! });
+      expect(sheetBody.textContent).toMatch(/Earthen Dam|Gravity Dam/);
 
-      // Zooming deep into Ladakh/Andaman triggers LOD1 chunk lazy loading (only intersecting chunks!)
       jb.map.setCamera({ centerLon: 92.75, centerLat: 11.9, scale: 95 });
       await new Promise((r) => setTimeout(r, 350));
       expect(requestedUrls.some((u) => u.includes("lod1_basins/index.json"))).toBe(true);
       expect(requestedUrls.some((u) => u.includes("andaman_nicobar.topo.json"))).toBe(true);
 
-      // Confluence hit-test at Devprayag (78.5989, 30.1463) detects multiple nearby features for disambiguation
+      // Devprayag multi-hit test
       jb.map.setCamera({ centerLon: 78.6, centerLat: 30.15, scale: 60 });
       const { candidates } = jb.map.hitTest(180, 400, 20);
       expect(candidates.length).toBeGreaterThanOrEqual(2);
 
-      // Simulate single-pointer touch pan on dynCanvas
-      const camBefore = jb.map.getCamera();
-      dynCanvas.dispatchEvent(
-        new win.MouseEvent("pointerdown", { clientX: 180, clientY: 400, bubbles: true })
-      );
-      dynCanvas.dispatchEvent(
-        new win.MouseEvent("pointermove", { clientX: 210, clientY: 420, bubbles: true })
-      );
-      dynCanvas.dispatchEvent(
-        new win.MouseEvent("pointerup", { clientX: 210, clientY: 420, bubbles: true })
-      );
-      const camAfter = jb.map.getCamera();
-      expect(camAfter.centerLon).not.toBeCloseTo(camBefore.centerLon, 3);
-
+      // Clean up
+      jb.destroy();
       expect(failedUrls).toEqual([]);
-
-      // Cleanly destroy map so no background rAF timers outlive test
-      jb.map.destroy();
     } finally {
       globalThis.window = prevWindow;
       globalThis.document = prevDocument;

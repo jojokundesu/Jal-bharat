@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "packs": [
+    {
+      "packId": "north_india",
+      "title": "North & Northwest India Priority Atlas",
+      "file": "north_india.json"
+    }
+  ]
+}

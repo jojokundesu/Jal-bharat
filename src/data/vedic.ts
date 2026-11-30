@@ -62,6 +62,34 @@ export function getDisplayRiverName(
 }
 
 /**
+ * Formats a clean Vedic / Classical river heading without nested or duplicated parentheticals.
+ * e.g. ("Indus River", "Sindhu") -> "Sindhu (Indus)"
+ *      ("Jhelum", "Vitasta (Jhelum)") -> "Vitasta (Jhelum)"
+ *      ("Ganga River", "Ganga (Jahnavi)") -> "Ganga (Jahnavi)"
+ */
+export function formatVedicTitle(modernName: string, ancientOrVedic?: string): string {
+  const baseModern = modernName
+    .replace(/\s*\([^)]*\)\s*/g, " ")
+    .replace(/\s+River$/i, "")
+    .trim();
+  const rawAncient = (ancientOrVedic || "").trim();
+  if (!rawAncient) return modernName;
+
+  // Pick the primary classical term (before any slash or parenthetical)
+  const cleanAncient = rawAncient.replace(/\s*\([^)]*\)/g, "").trim();
+  if (!cleanAncient) return modernName;
+
+  if (cleanAncient.toLowerCase().includes(baseModern.toLowerCase())) {
+    // Already contains the modern name (e.g. "Ganga / Jahnavi" or "Vitasta (Jhelum)")
+    return rawAncient.includes("(") ? rawAncient : cleanAncient;
+  }
+  if (rawAncient.includes("(")) {
+    return `${cleanAncient} (${baseModern})`;
+  }
+  return `${cleanAncient} (${baseModern})`;
+}
+
+/**
  * Rigvedic Sarasvati–Ghaggar–Hakra–Nara paleochannel path
  * (Adi Badri / Siwaliks -> Kurukshetra -> Kalibangan -> Cholistan -> Nara / Rann of Kutch)
  */

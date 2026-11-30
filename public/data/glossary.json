@@ -1,0 +1,94 @@
+{
+  "terms": {
+    "alluvial": {
+      "title": "Alluvial Plain / Soil",
+      "simple": "Fertile silt, sand, and clay deposited by flowing rivers across floodplains and deltas over thousands of years.",
+      "example": "The Indo-Gangetic plain and Sundarbans delta are among the most productive alluvial belts on Earth."
+    },
+    "antecedent river": {
+      "title": "Antecedent River",
+      "simple": "A river that existed BEFORE a mountain range rose, cutting deep gorges at the same pace as tectonic uplift.",
+      "example": "Indus, Sutlej, and Brahmaputra carved deep trans-Himalayan canyons as the Himalayas rose beneath them."
+    },
+    "barrage": {
+      "title": "Barrage",
+      "simple": "A gated low dam across a river built mainly to raise water level slightly and divert water into canals rather than store massive volume.",
+      "example": "Farakka Barrage on the Ganga and Harike Barrage on the Beas–Sutlej confluence."
+    },
+    "braided river": {
+      "title": "Braided River",
+      "simple": "A wide, shallow river split into multiple shifting channels separated by temporary sandbars and gravel islands (chars).",
+      "example": "The Brahmaputra in Assam (forming Majuli Island) and the Kosi alluvial megafan in Bihar."
+    },
+    "confluence": {
+      "title": "Confluence (Sangam)",
+      "simple": "The exact point where two or more rivers meet and flow forward as one stream.",
+      "example": "Devprayag (Bhagirathi + Alaknanda) and Triveni Sangam at Prayagraj (Ganga + Yamuna)."
+    },
+    "delta": {
+      "title": "River Delta",
+      "simple": "A fan-shaped wetland landform created where a slow river drops its sediment upon entering a sea or lake.",
+      "example": "The Ganga–Brahmaputra Sundarbans delta — the largest river delta in the world."
+    },
+    "distributary": {
+      "title": "Distributary",
+      "simple": "A river branch that splits AWAY from a mainstem river and flows toward the sea without rejoining it.",
+      "example": "The Bhagirathi–Hooghly and Padma branch out of the Ganga downstream of Farakka."
+    },
+    "doab": {
+      "title": "Doab",
+      "simple": "A fertile tract of land lying between two converging rivers (from Persian 'do' = two, 'ab' = water).",
+      "example": "Ganga–Yamuna Doab in Uttar Pradesh and Bari Doab (between Beas and Ravi) in Punjab."
+    },
+    "ecotone": {
+      "title": "Ecotone",
+      "simple": "A rich biological transition zone where two distinct ecosystems (such as freshwater river and tidal sea) overlap.",
+      "example": "Mangrove wetlands of the Sundarbans and Chilika Lake."
+    },
+    "endorheic": {
+      "title": "Endorheic Basin",
+      "simple": "A closed inland drainage basin whose rivers never reach an ocean, ending instead in lakes, marshes, or desert sands.",
+      "example": "Luni (Rann of Kutch) and Ghaggar–Hakra inland basins."
+    },
+    "glacier": {
+      "title": "Glacier",
+      "simple": "A slow-moving river of compacted mountain snow and ice that melts at its snout to feed perennial rivers year-round.",
+      "example": "Gangotri Glacier (Gaumukh snout) feeding the Bhagirathi–Ganga."
+    },
+    "inter-basin transfer": {
+      "title": "Inter-Basin Transfer",
+      "simple": "Engineering canals or tunnels moving surplus river water from one watershed across a divide to a water-scarce basin.",
+      "example": "NWDA's Ken–Betwa Link and the Beas–Sutlej Link in Himachal Pradesh."
+    },
+    "oxbow lake": {
+      "title": "Oxbow Lake",
+      "simple": "A U-shaped lake formed when a wide river meander loops so tightly that the river cuts straight across and isolates the bend.",
+      "example": "Kabartal (Kanwar Jheel) in Begusarai, Bihar — formed by an abandoned Burhi Gandak channel."
+    },
+    "prayag": {
+      "title": "Prayag",
+      "simple": "A Sanskrit term meaning 'sacred place of confluence', especially revered in Himalayan Uttarakhand.",
+      "example": "The five Panch Prayags along the Alaknanda ending at Devprayag."
+    },
+    "ramsar wetland": {
+      "title": "Ramsar Wetland",
+      "simple": "A wetland designated under the 1971 Ramsar Convention (Iran) as globally significant for biodiversity and water security.",
+      "example": "India has 103 Ramsar sites (as of Oct 2026), including Wular, Chilika, Harike, and Sukhna."
+    },
+    "spillway": {
+      "title": "Spillway",
+      "simple": "The engineered safety channel over or beside a dam built to safely release excess monsoon floodwater without overtopping the dam.",
+      "example": "Bhakra Dam's central overflow spillway discharging surplus Sutlej snowmelt."
+    },
+    "tributary": {
+      "title": "Tributary",
+      "simple": "A smaller river or stream that flows INTO a larger parent river (opposite of a distributary).",
+      "example": "Yamuna, Chambal, Ghaghara, and Son are major tributaries of the Ganga."
+    },
+    "watershed": {
+      "title": "Watershed / Drainage Basin",
+      "simple": "The entire land area bounded by ridges (water divides) from which every raindrop drains into one common river outlet.",
+      "example": "The Ganga Basin covers 26.3% of India's total geographical area."
+    }
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "packId": "north_india",
+  "title": "North & Northwest India Priority Atlas",
+  "lastVerified": "2026-11-29",
+  "rivers": [
+    {
+      "id": "ganga",
+      "hydroKey": "ganga_river__ganga",
+      "matchNames": ["Ganga River", "Ganga", "Ganges"],
+      "name": "Ganga",
+      "ancient": "Jahnavi / Bhagirathi–Ganga",
+      "basin": "Ganga Basin",
+      "type": "Perennial Glacial-Fed & Monsoon Himalayan River",
+      "lengthKm": 2525,
+      "lengthDisplay": "2,525 km (NWIC stem + Bhagirathi headstream)",
+      "basinAreaDisplay": "8,61,452 sq km in India (26.3% of India)",
+      "origin": "Devprayag (Bhagirathi from Gaumukh + Alaknanda from Satopanth)",
+      "mouth": "Bay of Bengal via Padma–Meghna & Hooghly Delta",
+      "transboundarySummary": "After Farakka Barrage in West Bengal, the main flow enters Bangladesh as the Padma, unites with the Jamuna (Brahmaputra) at Goalundo and the Meghna at Chandpur before meeting the Bay of Bengal across the Sundarbans delta.",
+      "tags": ["National River", "Transboundary", "Himalayan", "Alluvial Plain", "Ganga Basin"],
+      "milestones": [
+        { "p": 0, "elev": 3892, "title": "Gaumukh & Devprayag", "desc": "Bhagirathi leaves Gaumukh ice cave (~3,892 m) and joins Alaknanda at Devprayag (475 m) to become Ganga." },
+        { "p": 18, "elev": 314, "title": "Haridwar (Har Ki Pauri)", "desc": "Breaks through the Shivalik foothills onto the Gangetic alluvial plain; feeds the Upper Ganga Canal." },
+        { "p": 45, "elev": 98, "title": "Triveni Sangam (Prayagraj)", "desc": "Receives the Yamuna (bringing Chambal, Betwa, Ken) at the world's largest sacred confluence." },
+        { "p": 68, "elev": 62, "title": "Varanasi & Patna", "desc": "Curves northward as Uttaravahini Ganga at Kashi, then collects Ghaghara, Son, Gandak & Kosi across Bihar." },
+        { "p": 100, "elev": 14, "title": "Farakka & Sundarbans Delta", "desc": "Splits into the Bhagirathi–Hooghly distributary in West Bengal and the Padma entering Bangladesh." }
+      ],
+      "dossier": {
+        "etymology": "Named **Ganga** from the Sanskrit root *gam* ('to go swiftly'). Known in the Rigveda's Nadistuti Sukta and revered in Puranic tradition as **Jahnavi** (after sage Jahnu) and **Tripathaga** ('flowing through heaven, earth, and netherworld').",
+        "geography": "Formed officially at Devprayag where the Bhagirathi meets the Alaknanda, the Ganga descends past Rishikesh and Haridwar into a colossal **alluvial** **doab** and floodplain spanning Uttarakhand, Uttar Pradesh, Bihar, Jharkhand, and West Bengal before forming the world's largest **delta** at the Sundarbans.",
+        "spotlight": "While the **National River of India** (declared 2008) drains more than a quarter of India's landmass, its hydrological lifeline depends heavily on its right-bank **tributary** Yamuna and Himalayan left-bank giants Ghaghara, Gandak, and Kosi. Above Patna, Bihar's flatter gradient produces sweeping meanders and shifting **oxbow lake** belts.",
+        "people": "Supports over 450 million residents across the Indo-Gangetic plain, sustaining wheat-rice double cropping via the Upper, Middle, and Lower Ganga Canals, alluvial groundwater recharge, and inland waterway NW-1 from Prayagraj to Haldia.",
+        "sacred": "Anchors **Panch Prayag**, **Har Ki Pauri**, **Triveni Sangam**, and Varanasi's crescent ghats, hosting **Kumbh Mela** rotations at Haridwar and Prayagraj alongside Gangasagar at the Hooghly estuary.",
+        "history": "Anchored the Magadha empires at Pataliputra (Patna), Ashokan riverine trade corridors, Kannauj, and the Mughal-era river ports of Agra–Prayagraj–Murshidabad–Calcutta.",
+        "politics": "Governed domestically by **Namami Gange** (succeeding the 1985 **Ganga Action Plan**) and internationally under the 1996 Indo–Bangladesh **Ganga Water Sharing Treaty** regulating dry-season releases at **Farakka Barrage**.",
+        "biodiversity": "Home to India's National Aquatic Animal, the endangered **Gangetic River Dolphin** (*Platanista gangetica*), alongside the critically endangered **Gharial**, Smooth-coated Otter, and Sundarbans mangrove tigers.",
+        "engineering": "Regulated by **Tehri Dam** on the Bhagirathi (India's tallest dam at 260.5 m), **Haridwar** Bhimgoda headworks, Narora & Kanpur barrages, and **Farakka Barrage** (1975) diverting water into the **Hooghly** to flush Kolkata Port silt.",
+        "stories": "Legend tells that King **Bhagiratha** performed centuries of penance to bring Ganga from heaven to purify his ancestors; Lord Shiva caught her torrent in his matted locks at Gangotri so the earth would not shatter.",
+        "exam": {
+          "oneLiners": [
+            "Official origin of the name Ganga: Devprayag (confluence of Bhagirathi + Alaknanda).",
+            "Longest tributary of Ganga: Yamuna (right bank); highest water-volume tributary: Ghaghara (left bank).",
+            "Only major Ganga tributary originating in the Plains (Gomat Taal, Pilibhit): Gomti.",
+            "Farakka Barrage (1975, Murshidabad) splits Ganga into Bhagirathi–Hooghly (India) & Padma (Bangladesh)."
+          ],
+          "mnemonic": "Left-bank West-to-East tributaries: R-G-G-B-G-K-M -> Ramganga, Gomti, Ghaghara, Burhi Gandak, Gandak, Kosi, Mahananda.",
+          "trap": "UPSC Trap: Do NOT confuse Himalayan Bhagirathi (Uttarakhand) with the Bhagirathi–Hooghly distributary in West Bengal — one is the headstream, the other is a deltaic distributary after Farakka!",
+          "quiz": {
+            "q": "Which left-bank tributary of the Ganga originates in the Gangetic plains (Pilibhit) rather than the Himalayas or Peninsular plateau?",
+            "opts": ["Ramganga", "Gomti", "Ghaghara", "Gandak"],
+            "ans": 1,
+            "exp": "The Gomti originates at Gomat Taal (Fulhaar Jheel) in Pilibhit district, Uttar Pradesh, whereas Ramganga, Ghaghara, and Gandak have Himalayan origins."
+          }
+        }
+      },
+      "links": {
+        "lat": 25.4292,
+        "lng": 81.8842,
+        "ytQuery": "Ganga River system origin tributaries geography UPSC"
+      },
+      "sources": ["NWIC River Network", "CWC Ganga Basin Report", "NMCG Namami Gange", "Survey of India"]
+    },
+    {
+      "id": "sutlej",
+      "hydroKey": "satluj_river__indus",
+      "matchNames": ["Satluj River", "Sutlej", "Satluj"],
+      "name": "Sutlej",
+      "ancient": "Shutudri",
+      "basin": "Indus Basin",
+      "type": "Antecedent Himalayan River",
+      "lengthKm": 1450,
+      "lengthDisplay": "~1,450 km total (670 km mainstem in India NWIC)",
+      "basinAreaDisplay": "~3,95,000 sq km total (~56,874 sq km in India)",
+      "origin": "Lake Rakshastal near Mt. Kailash, Tibet (~4,572 m)",
+      "mouth": "Joins Chenab at Panjnad (Uch Sharif, Pakistan) -> Indus",
+      "transboundarySummary": "Rises in Tibet as Langchen Khambab ('Elephant's Mouth') from Lake Rakshastal, carves the Zanda Canyon, enters India through Shipki La Pass (Kinnaur, HP), and exits Punjab past Firozpur/Sulemanki into Pakistan to join the Chenab at Panjnad.",
+      "tags": ["Transboundary", "Antecedent", "Indus System", "Panjnad", "Bhakra"],
+      "milestones": [
+        { "p": 0, "elev": 4572, "title": "Lake Rakshastal (Tibet)", "desc": "Emerges as Langchen Khambab west of Lake Mansarovar on the Tibetan Plateau." },
+        { "p": 25, "elev": 2550, "title": "Shipki La & Spiti Confluence", "desc": "Slices straight through the Great Himalayas into Kinnaur and meets the Spiti River at Khab." },
+        { "p": 55, "elev": 514, "title": "Bhakra–Nangal Gorge", "desc": "Impounded by India's iconic 226 m concrete gravity dam forming Gobind Sagar Reservoir." },
+        { "p": 75, "elev": 210, "title": "Harike Wetland (Beas Confluence)", "desc": "Unites with the Beas in Punjab; feeds the massive Indira Gandhi Canal into the Thar Desert." },
+        { "p": 100, "elev": 152, "title": "Sulemanki Exit -> Panjnad", "desc": "Crosses into Pakistan Punjab to join the Chenab near Uch Sharif and merge with the Indus." }
+      ],
+      "dossier": {
+        "etymology": "Celebrated in the Rigveda as **Shutudri** ('she who runs in a hundred channels') and in classical Greek accounts as *Hesidrus* or *Zaradros*. In Tibet, it is revered as **Langchen Khambab** — the 'Elephant's Mouth' among the four sacred rivers around Mount Kailash.",
+        "geography": "One of India's classic **antecedent river** systems—older than the Himalayan uplift itself—cutting towering gorges through Kinnaur and Shimla before descending onto the Punjab **alluvial** plain. Its principal right-bank **tributary** inside India is the Beas at Harike.",
+        "spotlight": "Sutlej is the ONLY one of the five Punjab rivers (Panjnad) that rises outside the Greater Himalayas in Tibet rather than on the southern slopes of Himachal or Kashmir. Its waters power both **Bhakra-Nangal** and green the Thar Desert via the **Indira Gandhi Canal**.",
+        "people": "Transforms arid northern Rajasthan (Sri Ganganagar, Hanumangarh, Bikaner, Jaisalmer) and southern Punjab (Malwa belt) via the **Sirhind Canal** and **Indira Gandhi Canal**, making Punjab and Ganganagar India's granaries.",
+        "sacred": "Passes sacred Himalayan valleys in Kinnaur (Kalpa–Kinnar Kailash), flows past **Ropar** (Rupnagar), and is revered in Sikh history around Anandpur Sahib and Chamkaur.",
+        "history": "Witnessed the ancient **Ropar** Harappan settlement on its left terrace, marked the 1809 Treaty of Amritsar boundary between Maharaja Ranjit Singh and the British East India Company, and saw the 19th-century Sirhind Canal engineering marvel (1882).",
+        "politics": "Allocated exclusively to India for unrestricted use under the 1960 **Indus Waters Treaty** (Eastern Rivers: Ravi, Beas, Sutlej), brokered by the World Bank between India and Pakistan.",
+        "biodiversity": "**Harike Wetland** (a Ramsar site at the Beas–Sutlej **confluence**) hosts migratory winter waterfowl and India's sole isolated population of the endangered **Indus River Dolphin**.",
+        "engineering": "Features the landmark 226 m **Bhakra-Nangal** project (**Gobind Sagar** reservoir), **Nathpa Jhakri** (1,500 MW underground hydro), Karcham Wangtoo, Kol Dam, and the **Beas–Sutlej Link** (Pandoh–Slapper tunnel).",
+        "stories": "During the 1950s construction of Bhakra Dam, Prime Minister Jawaharlal Nehru famously hailed the massive **spillway** and powerhouse as 'the New Temple of Resurgent India.'",
+        "exam": {
+          "oneLiners": [
+            "Enters India at Shipki La Pass (Kinnaur, Himachal Pradesh) from Lake Rakshastal (Tibet).",
+            "Eastern River under Indus Waters Treaty (1960) — waters allocated exclusively to India.",
+            "Meets Beas at Harike (Punjab), origin of the Indira Gandhi (Rajasthan) Canal.",
+            "Feeds India's highest straight concrete gravity dam at Bhakra (Gobind Sagar, Bilaspur HP)."
+          ],
+          "mnemonic": "Sutlej = S-S-S: Source RakShastal, enters via Shipki La, feeds Sirhind & Indira Gandhi Canals!",
+          "trap": "UPSC Trap: Among the three Eastern Rivers (Ravi, Beas, Sutlej), ONLY Sutlej originates in Tibet; Beas (Rohtang/Beas Kund) and Ravi (Kullu/Chamba) originate wholly inside Himachal Pradesh!",
+          "quiz": {
+            "q": "Through which Himalayan mountain pass does the Sutlej River enter India from Tibet?",
+            "opts": ["Nathu La", "Shipki La", "Lipulekh", "Zoji La"],
+            "ans": 1,
+            "exp": "The Sutlej enters Kinnaur district, Himachal Pradesh from Tibet via Shipki La pass after carving the Zanda Canyon."
+          }
+        }
+      },
+      "links": {
+        "lat": 31.411,
+        "lng": 76.433,
+        "ytQuery": "Sutlej River Bhakra Dam Shipki La Indus Waters Treaty UPSC"
+      },
+      "sources": ["NWIC River Network", "CWC Indus Basin", "BBMB Bhakra-Nangal", "Indus Waters Treaty 1960"]
+    }
+  ],
+  "pois": [
+    {
+      "id": "wular_lake",
+      "matchRamsarName": "Wular Lake",
+      "kind": "ramsar",
+      "name": "Wular Lake",
+      "ancient": "Mahapadmasaras",
+      "riverKey": "jhelum__indus",
+      "state": "Jammu & Kashmir",
+      "coords": [74.58, 34.34],
+      "badge": "Largest Freshwater Lake in India · Ramsar Site",
+      "scaleDisplay": "30–260 sq km seasonal spread · 1,580 m elevation",
+      "origin": "Tectonic basin in Kashmir Valley fed & drained by the Jhelum (Vitasta)",
+      "summary": "India's largest freshwater lake by seasonal water spread, acting as a natural flood-absorption sponge for the Jhelum River across Bandipora and Baramulla.",
+      "dossier": {
+        "etymology": "Recorded in ancient Kashmiri chronicles including the *Nilamata Purana* and Kalhana's *Rajatarangini* as **Mahapadmasaras**; later named *Ullola* ('turbulent waves') which evolved into Wular.",
+        "geography": "Formed by tectonic uplift in the Kashmir Valley at 1,580 m, **Wular Lake** expands dramatically during spring snowmelt and acts as a colossal flood buffer along the **Jhelum** mainstem.",
+        "spotlight": "Designated a **Ramsar Wetland** of International Importance in 1990. Its central artificial island, **Zaina Lank**, was constructed in 1444 by Sultan Zain-ul-Abidin as a storm shelter for boatmen.",
+        "people": "Supports thousands of Hanji boatmen and fisherfolk harvesting native Schizothorax snow trout and *Singhara* (water chestnut) along Bandipora's reed marshes.",
+        "sacred": "Revered in Kashmiri Shaiva lore as the dwelling of Naga King Mahapadma; historic shrines overlook its northern shores near Watlab (Baba Shukur-ud-Din).",
+        "history": "Site of the disputed **Tulbul Navigation Project** (called Wular Barrage by Pakistan) initiated in 1984 at Sopore outlet to maintain winter draft along the Jhelum—frozen over Indus Waters Treaty objections.",
+        "exam": {
+          "oneLiners": [
+            "Largest natural freshwater lake in India (tectonic origin, Bandipora/Baramulla, J&K).",
+            "Fed and drained directly by the Jhelum (Vitasta) River.",
+            "Ramsar site since 1990; central island Zaina Lank built by Sultan Zain-ul-Abidin."
+          ],
+          "mnemonic": "Wular = Water-sponge of Jhelum (Vitasta) + Zaina Lank + Tulbul Navigation.",
+          "trap": "UPSC Trap: Wular (J&K) is tectonic & freshwater; Chilika (Odisha) is brackish coastal lagoon; Sambhar (Rajasthan) is inland saline!",
+          "quiz": {
+            "q": "Which river flows directly into and out of Wular Lake in Jammu & Kashmir?",
+            "opts": ["Chenab", "Jhelum", "Ravi", "Indus"],
+            "ans": 1,
+            "exp": "The Jhelum (Vitasta) flows into Wular Lake near Banyari and exits near Sopore, where Wular regulates Valley floods."
+          }
+        }
+      },
+      "links": {
+        "lat": 34.34,
+        "lng": 74.58,
+        "ytQuery": "Wular Lake Jhelum Ramsar Kashmir geography UPSC"
+      },
+      "sources": ["RSIS Ramsar Sheet #461", "Wular Conservation Authority (WUCMA)", "NWIC"]
+    },
+    {
+      "id": "poi_devprayag",
+      "kind": "sacred",
+      "name": "Devprayag Sangam",
+      "ancient": "Sudarshan Kshetra (Panch Prayag)",
+      "riverKey": "ganga_river__ganga",
+      "state": "Uttarakhand",
+      "coords": [78.5989, 30.1463],
+      "badge": "Panch Prayag #5 · Official Origin of Ganga",
+      "scaleDisplay": "475 m elevation · Tehri Garhwal",
+      "origin": "Confluence of Bhagirathi (Gaumukh) & Alaknanda (Satopanth)",
+      "summary": "The dramatic emerald-meets-silty confluence in Tehri Garhwal where the swift Bhagirathi and broader Alaknanda unite to officially take the name Ganga.",
+      "dossier": {
+        "etymology": "Means 'Godly Confluence' (*Deva* + **Prayag**); traditionally hailed as *Sudarshan Kshetra* and associated with sage Devsharma.",
+        "geography": "Perched on a steep quartzite spur at 475 m elevation in Garhwal, **Devprayag** is the fifth and final **confluence** of the sacred **Panch Prayag** sequence (Vishnuprayag → Nandaprayag → Karnaprayag → Rudraprayag → Devprayag).",
+        "spotlight": "Look closely at the meeting of waters: the Bhagirathi arrives turbid-emerald and roaring, while the Alaknanda enters calmer and broader—a classic color line visible miles downstream before the Rishikesh gorge.",
+        "people": "Serves as the winter seat of Badrinath's Pandas (priestly custodians) and anchors mountain pilgrimage logistics along NH-7 toward Badrinath and Kedarnath.",
+        "sacred": "Houses the ancient **Raghunathji Temple** overlooking the Sangam steps, where devotees bathe at the exact point where the Ganga formally begins.",
+        "history": "Preserves inscriptions from Katyuri and Garhwal Panwar rulers; damaged in the 1803 Garhwal earthquake and restored under Gorkha and British patronage.",
+        "exam": {
+          "oneLiners": [
+            "Devprayag = Bhagirathi + Alaknanda -> officially forms the Ganga.",
+            "Final & southernmost confluence of Uttarakhand's Panch Prayag chain.",
+            "Situated at ~475 m in Tehri Garhwal district."
+          ],
+          "mnemonic": "Panch Prayag North-to-South: V-N-K-R-D -> Vishnu (Dhauliganga), Nanda (Nandakini), Karna (Pindar), Rudra (Mandakini), Dev (Bhagirathi) — all meet Alaknanda!",
+          "trap": "Exam Trap: Rudraprayag is Alaknanda + Mandakini (from Kedarnath); Devprayag is Alaknanda + Bhagirathi (from Gangotri/Gaumukh)!",
+          "quiz": {
+            "q": "Which two rivers unite at Devprayag to officially form the Ganga River?",
+            "opts": [
+              "Alaknanda and Mandakini",
+              "Alaknanda and Bhagirathi",
+              "Bhagirathi and Yamuna",
+              "Alaknanda and Pindar"
+            ],
+            "ans": 1,
+            "exp": "At Devprayag in Tehri Garhwal, the Bhagirathi joins the Alaknanda to officially become the Ganga."
+          }
+        }
+      },
+      "links": {
+        "lat": 30.1463,
+        "lng": 78.5989,
+        "ytQuery": "Devprayag Panch Prayag Bhagirathi Alaknanda Sangam"
+      },
+      "sources": ["Survey of India", "Uttarakhand Tourism / Irrigation Dept", "NWIC"]
+    }
+  ]
+}

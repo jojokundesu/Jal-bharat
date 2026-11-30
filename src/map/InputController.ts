@@ -4,6 +4,7 @@ import { HitCandidate } from "../types";
 export interface InputControllerCallbacks {
   onDisambiguate?: (sx: number, sy: number, candidates: HitCandidate[]) => void;
   onDismissPopup?: () => void;
+  onTapIntercept?: (sx: number, sy: number, candidates: HitCandidate[]) => boolean;
 }
 
 interface ActivePointer {
@@ -202,6 +203,9 @@ export class InputController {
   private handleTap(sx: number, sy: number): void {
     this.callbacks.onDismissPopup?.();
     const res = this.map.hitTest(sx, sy, 20);
+    if (this.callbacks.onTapIntercept?.(sx, sy, res.candidates)) {
+      return;
+    }
     if (res.zoomCluster) {
       this.map.flyToBounds(res.zoomCluster.bbox, 52, 0.04);
       return;

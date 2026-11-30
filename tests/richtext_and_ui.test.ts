@@ -1,0 +1,184 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { JSDOM } from "jsdom";
+import { RichTextEngine } from "../src/ui/RichText";
+import { formatVedicTitle } from "../src/data/vedic";
+import { sanitizeRamsarDistrict } from "../src/data/mapLoader";
+import { decodeDamType } from "../src/ui/DossierRenderer";
+import { StudyStore } from "../src/ui/StudyStore";
+import { HistoryNav } from "../src/ui/HistoryNav";
+import type { GlossaryFile, PacksIndexFile, SpotlightsFile, Tier1Pack } from "../src/types";
+
+const ROOT = process.cwd();
+
+describe("Jal-Bharat Stage 3C: RichText, Vedic Titles, Sanitizers, StudyStore, HistoryNav & PWA Integrity", () => {
+  const glossary = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "public/data/glossary.json"), "utf8")
+  ) as GlossaryFile;
+  const spotlights = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "public/data/spotlights.json"), "utf8")
+  ) as SpotlightsFile;
+
+  it("converts **bold** cleanly, escapes raw HTML, and highlights terms & spotlights without nested tags", () => {
+    const engine = new RichTextEngine(glossary, spotlights);
+    const input =
+      "Powered by **Bhakra–Nangal** across the **alluvial** doab & Ken-Betwa <script>alert(1)</script> tributary.";
+    const out = engine.render(input);
+
+    // Zero stray ** markers and no unescaped script tag
+    expect(out).not.toContain("**");
+    expect(out).not.toContain("<script>");
+    expect(out).toContain("&lt;script&gt;");
+    expect(out).toContain("<strong>");
+
+    // Hyphen/en-dash matching for both Bhakra-Nangal and Ken-Betwa
+    expect(out).toContain('class="entity-gloss" data-spot-key="Bhakra-Nangal"');
+    expect(out).toContain('class="entity-gloss" data-spot-key="Ken-Betwa"');
+    expect(out).toContain('class="term-gloss" data-gloss-key="alluvial"');
+    expect(out).toContain('class="term-gloss" data-gloss-key="doab"');
+
+    // Parse with JSDOM to verify zero nested gloss tags inside gloss tags
+    const dom = new JSDOM(`<div>${out}</div>`);
+    const nested = dom.window.document.querySelectorAll(
+      ".term-gloss .term-gloss, .term-gloss .entity-gloss, .entity-gloss .term-gloss, .entity-gloss .entity-gloss"
+    );
+    expect(nested.length).toBe(0);
+  });
+
+  it("formats Vedic river headings cleanly with zero duplicated parentheticals", () => {
+    expect(formatVedicTitle("Indus River", "Sindhu")).toBe("Sindhu (Indus)");
+    expect(formatVedicTitle("Satluj River", "Shutudri")).toBe("Shutudri (Satluj)");
+    expect(formatVedicTitle("Jhelum", "Vitasta (Jhelum)")).toBe("Vitasta (Jhelum)");
+    expect(formatVedicTitle("Ganga", "Jahnavi / Bhagirathi–Ganga")).toBe(
+      "Jahnavi / Bhagirathi–Ganga"
+    );
+    // Ensure zero double parentheses ever occur
+    expect(formatVedicTitle("Indus River", "Sindhu (Indus)")).toBe("Sindhu (Indus)");
+    expect(formatVedicTitle("Indus River", "Sindhu (Indus)")).not.toContain("((");
+  });
+
+  it("sanitizes concatenated Bharatmaps Ramsar district-state artifacts cleanly", () => {
+    expect(sanitizeRamsarDistrict("Uttara Kannadakarnataka", "Karnataka")).toBe("Uttara Kannada");
+    expect(sanitizeRamsarDistrict("Mandyakarnataka", "Karnataka")).toBe("Mandya");
+    expect(sanitizeRamsarDistrict("Indoremadhya Pradesh", "Madhya Pradesh")).toBe("Indore");
+    expect(sanitizeRamsarDistrict("South 24 Parganaswest Bengal", "West Bengal")).toBe(
+      "South 24 Parganas"
+    );
+    expect(sanitizeRamsarDistrict("West tripura", "Tripura")).toBe("West Tripura");
+    expect(sanitizeRamsarDistrict("South Goagoa", "Goa")).toBe("South Goa");
+    expect(sanitizeRamsarDistrict("Leh Ladakhladakh", "Ladakh")).toBe("Leh Ladakh");
+  });
+
+  it("decodes CWC NRLD dam type codes into human-readable engineering terms", () => {
+    expect(decodeDamType("TE")).toContain("Earthen Dam");
+    expect(decodeDamType("PG")).toContain("Concrete / Masonry Gravity Dam");
+    expect(decodeDamType("ER")).toContain("Rockfill Dam");
+    expect(decodeDamType("TE/PG")).toContain("Composite Earth & Gravity Dam");
+  });
+
+  it("persists study progress in localStorage and round-trips export/import JSON backup", () => {
+    const dom = new JSDOM("<!doctype html><html><body></body></html>", {
+      url: "https://example.org/",
+    });
+    const prevWin = globalThis.window;
+    globalThis.window = dom.window as unknown as typeof globalThis.window;
+    try {
+      const store = new StudyStore();
+      expect(store.toggleMastered("river:ganga_river__ganga")).toBe(true);
+      expect(store.toggleBookmark("ramsar:wular_lake")).toBe(true);
+      store.setNote("river:ganga_river__ganga", "Devprayag = Bhagirathi + Alaknanda");
+      store.recordQuizAttempt(true, 3);
+
+      const backupJson = store.exportBackup();
+      const store2 = new StudyStore();
+      store2.toggleMastered("river:ganga_river__ganga"); // clear it
+      expect(store2.isMastered("river:ganga_river__ganga")).toBe(false);
+
+      const res = store2.importBackup(backupJson);
+      expect(res.ok).toBe(true);
+      expect(store2.isMastered("river:ganga_river__ganga")).toBe(true);
+      expect(store2.isBookmarked("ramsar:wular_lake")).toBe(true);
+      expect(store2.getNote("river:ganga_river__ganga")).toContain("Devprayag");
+      expect(store2.getQuizStats().bestStreak).toBe(3);
+    } finally {
+      globalThis.window = prevWin;
+    }
+  });
+
+  it("closes overlay layers in strict LIFO order via HistoryNav on Android Back (popstate)", () => {
+    const dom = new JSDOM("<!doctype html><html><body></body></html>", {
+      url: "https://example.org/",
+    });
+    const prevWin = globalThis.window;
+    globalThis.window = dom.window as unknown as typeof globalThis.window;
+    try {
+      const nav = new HistoryNav();
+      const closed: string[] = [];
+      nav.pushLayer("sheetExpanded", () => closed.push("sheet"));
+      nav.pushLayer("comparatorModal", () => closed.push("comparator"));
+      nav.pushLayer("glossPopup", () => closed.push("gloss"));
+
+      expect(nav.getDepth()).toBe(3);
+      dom.window.dispatchEvent(new dom.window.PopStateEvent("popstate"));
+      expect(closed).toEqual(["gloss"]);
+      dom.window.dispatchEvent(new dom.window.PopStateEvent("popstate"));
+      expect(closed).toEqual(["gloss", "comparator"]);
+      dom.window.dispatchEvent(new dom.window.PopStateEvent("popstate"));
+      expect(closed).toEqual(["gloss", "comparator", "sheet"]);
+      nav.destroy();
+    } finally {
+      globalThis.window = prevWin;
+    }
+  });
+
+  it("validates starter pack schemas (index, north_india rivers + POIs, glossary, spotlights) and PWA files", () => {
+    const index = JSON.parse(
+      fs.readFileSync(path.join(ROOT, "public/data/packs/index.json"), "utf8")
+    ) as PacksIndexFile;
+    expect(index.packs.length).toBeGreaterThanOrEqual(1);
+
+    const north = JSON.parse(
+      fs.readFileSync(path.join(ROOT, "public/data/packs/north_india.json"), "utf8")
+    ) as Tier1Pack;
+    expect(north.rivers.map((r) => r.id)).toEqual(["ganga", "sutlej"]);
+    expect(north.pois.map((p) => p.id)).toEqual(["wular_lake", "poi_devprayag"]);
+
+    for (const r of north.rivers) {
+      expect(r.milestones.length).toBeGreaterThanOrEqual(4);
+      expect(r.dossier.exam.oneLiners.length).toBeGreaterThanOrEqual(3);
+      expect(r.dossier.exam.quiz.opts.length).toBe(4);
+      expect(r.sources.length).toBeGreaterThanOrEqual(2);
+    }
+
+    // PWA manifest, real PNG magic bytes, SW banned-list guard & GitHub Pages workflow
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(ROOT, "public/manifest.webmanifest"), "utf8")
+    );
+    expect(manifest.start_url).toBe("./");
+    expect(manifest.scope).toBe("./");
+
+    const png192 = fs.readFileSync(path.join(ROOT, "public/icons/icon-192.png"));
+    const png512 = fs.readFileSync(path.join(ROOT, "public/icons/icon-512.png"));
+    expect(png192.subarray(0, 4).toString("hex")).toBe("89504e47");
+    expect(png512.subarray(0, 4).toString("hex")).toBe("89504e47");
+
+    const swText = fs.readFileSync(path.join(ROOT, "public/sw.js"), "utf8");
+    for (const banned of [
+      "rivers_lod1.topo.json",
+      "river_polygons.topo.json",
+      "dams.geo.json",
+      "districts_lgd_districts.topo.json",
+    ]) {
+      expect(swText).not.toContain(banned);
+    }
+
+    const deployYml = fs.readFileSync(
+      path.join(ROOT, ".github/workflows/deploy.yml"),
+      "utf8"
+    );
+    expect(deployYml).toContain("actions/configure-pages@v5");
+    expect(deployYml).toContain("actions/upload-pages-artifact@v3");
+    expect(deployYml).toContain("actions/deploy-pages@v4");
+  });
+});

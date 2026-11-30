@@ -1,0 +1,205 @@
+{
+  "entries": {
+    "Gaumukh": {
+      "cat": "Glacier Origin",
+      "title": "Gaumukh (Gangotri Glacier Snout)",
+      "summary": "The ice cavern at ~3,892 m in Uttarkashi, Uttarakhand from which the Bhagirathi emerges.",
+      "fact": "Named for its cow-mouth silhouette in glacier ice; retreating steadily due to Himalayan warming.",
+      "mapQuery": "Gaumukh Gangotri Uttarakhand",
+      "mapTarget": "poi_gaumukh"
+    },
+    "Devprayag": {
+      "cat": "Sacred Confluence",
+      "title": "Devprayag Sangam",
+      "summary": "Confluence in Tehri Garhwal where the emerald Bhagirathi and calmer Alaknanda unite to form the Ganga.",
+      "fact": "Fifth and terminal confluence of Uttarakhand's sacred Panch Prayag chain.",
+      "mapQuery": "Devprayag Uttarakhand",
+      "mapTarget": "poi_devprayag"
+    },
+    "Panch Prayag": {
+      "cat": "Sacred Chain",
+      "title": "Panch Prayag (Five Confluences)",
+      "summary": "Five Himalayan junctions along the Alaknanda: Vishnuprayag, Nandaprayag, Karnaprayag, Rudraprayag, and Devprayag.",
+      "fact": "Remember North-to-South order: V-N-K-R-D before the Ganga reaches Rishikesh.",
+      "mapQuery": "Panch Prayag Uttarakhand",
+      "mapTarget": "alaknanda__ganga"
+    },
+    "Har Ki Pauri": {
+      "cat": "Sacred Ghat",
+      "title": "Har Ki Pauri (Haridwar)",
+      "summary": "Historic Ganga ghat where the river exits the Shivalik hills onto the plains of northern India.",
+      "fact": "Hosts the 12-year Kumbh Mela rotation and the Bhimgoda Barrage feeding the Upper Ganga Canal.",
+      "mapQuery": "Har Ki Pauri Haridwar",
+      "mapTarget": "poi_haridwar"
+    },
+    "Triveni Sangam": {
+      "cat": "Sacred Confluence",
+      "title": "Triveni Sangam (Prayagraj)",
+      "summary": "The iconic union of the Ganga, the clearer blue-green Yamuna, and the mythical subterranean Sarasvati.",
+      "fact": "Venue of the world's largest religious gathering, the Maha Kumbh Mela.",
+      "mapQuery": "Triveni Sangam Prayagraj",
+      "mapTarget": "poi_triveni_sangam"
+    },
+    "Kumbh Mela": {
+      "cat": "Heritage Festival",
+      "title": "Kumbh Mela",
+      "summary": "UNESCO Intangible Cultural Heritage pilgrimage rotating among four sacred riverfronts: Haridwar (Ganga), Prayagraj (Sangam), Ujjain (Shipra), and Nashik (Godavari).",
+      "fact": "Notice all four venues sit directly beside major Indian river shrines.",
+      "mapQuery": "Prayagraj Sangam India",
+      "mapTarget": "ganga_river__ganga"
+    },
+    "Farakka Barrage": {
+      "cat": "Major Barrage",
+      "title": "Farakka Barrage (Murshidabad)",
+      "summary": "2.24 km barrage built across the Ganga in 1975 to divert 40,000 cusecs into a feeder canal flushing silt from Kolkata Port.",
+      "fact": "Central pivot of the 1996 India–Bangladesh Ganga Water Sharing Treaty.",
+      "mapQuery": "Farakka Barrage West Bengal",
+      "mapTarget": "ganga_river__ganga"
+    },
+    "Tehri Dam": {
+      "cat": "Mega Dam",
+      "title": "Tehri Dam (Bhagirathi)",
+      "summary": "At 260.5 m, India's tallest rockfill-and-earth embankment dam built at Old Tehri (Bhagirathi–Bhilangana confluence).",
+      "fact": "Generates 1,000 MW+ peaking power and supplies drinking water to Delhi & UP.",
+      "mapQuery": "Tehri Dam Uttarakhand",
+      "mapTarget": "bhagirathi__ganga"
+    },
+    "Bhakra-Nangal": {
+      "cat": "Mega Dam",
+      "title": "Bhakra–Nangal Multipurpose Project",
+      "summary": "Iconic 226 m straight concrete gravity dam across the Sutlej in Bilaspur (HP) creating Gobind Sagar Reservoir.",
+      "fact": "Powered India's Green Revolution across Punjab, Haryana, and Rajasthan.",
+      "mapQuery": "Bhakra Dam Himachal Pradesh",
+      "mapTarget": "satluj_river__indus"
+    },
+    "Gobind Sagar": {
+      "cat": "Reservoir",
+      "title": "Gobind Sagar Reservoir",
+      "summary": "90 km long reservoir impounded behind Bhakra Dam in Bilaspur & Una districts of Himachal Pradesh.",
+      "fact": "Named after the tenth Sikh Guru, Guru Gobind Singh Ji.",
+      "mapQuery": "Gobind Sagar Bilaspur",
+      "mapTarget": "satluj_river__indus"
+    },
+    "Lake Rakshastal": {
+      "cat": "Tibetan Origin",
+      "title": "Lake Rakshastal (Tibet)",
+      "summary": "Crescent-shaped saltwater lake in Tibet immediately west of Lake Mansarovar (~4,572 m), source of the Sutlej.",
+      "fact": "While Mansarovar is freshwater and round, adjacent Rakshastal is saline and crescent-shaped.",
+      "mapQuery": "Lake Rakshastal Tibet",
+      "mapTarget": "satluj_river__indus"
+    },
+    "Shipki La": {
+      "cat": "Mountain Pass",
+      "title": "Shipki La Pass (Kinnaur)",
+      "summary": "High Indo-Tibetan mountain pass (~3,930 m) where the Sutlej enters India in Kinnaur, Himachal Pradesh.",
+      "fact": "Also one of the historic Indo-Tibetan border trade routes along the Hindustan–Tibet Road.",
+      "mapQuery": "Shipki La Kinnaur",
+      "mapTarget": "satluj_river__indus"
+    },
+    "Indus Waters Treaty": {
+      "cat": "Water Treaty",
+      "title": "Indus Waters Treaty (1960)",
+      "summary": "Landmark World Bank-brokered treaty allocating Eastern Rivers (Ravi, Beas, Sutlej) to India and Western Rivers (Indus, Jhelum, Chenab) primarily to Pakistan with run-of-the-river rights for India.",
+      "fact": "Signed in Karachi on 19 September 1960 by PM Jawaharlal Nehru and President Ayub Khan.",
+      "mapQuery": null,
+      "mapTarget": "indus_river__indus"
+    },
+    "Indira Gandhi Canal": {
+      "cat": "Mega Canal",
+      "title": "Indira Gandhi Canal (Rajasthan Canal)",
+      "summary": "649 km longest canal system in India carrying Sutlej–Beas water from Harike Barrage deep into the Thar Desert.",
+      "fact": "Transformed Sri Ganganagar, Hanumangarh, and Bikaner into major cotton & wheat zones.",
+      "mapQuery": "Harike Barrage Punjab",
+      "mapTarget": "satluj_river__indus"
+    },
+    "Sirhind Canal": {
+      "cat": "Historic Canal",
+      "title": "Sirhind Canal (1882)",
+      "summary": "Classic 19th-century irrigation canal taking off from the Sutlej at Rupnagar (Ropar) across Punjab's Malwa plains.",
+      "fact": "One of the oldest large-scale perennial canal networks in the Indus Basin.",
+      "mapQuery": "Ropar Headworks Punjab",
+      "mapTarget": "satluj_river__indus"
+    },
+    "Harike Wetland": {
+      "cat": "Ramsar Wetland",
+      "title": "Harike Wetland (Punjab)",
+      "summary": "Ramsar site formed at the confluence of the Beas and Sutlej rivers across Tarn Taran, Firozpur, and Kapurthala.",
+      "fact": "Important wintering habitat for migratory birds and home to India's tiny Indus River Dolphin population.",
+      "mapQuery": "Harike Wetland Punjab",
+      "mapTarget": "poi_harike"
+    },
+    "Gangetic River Dolphin": {
+      "cat": "Flagship Species",
+      "title": "Gangetic River Dolphin (Susu)",
+      "summary": "Blind echolocating freshwater dolphin (*Platanista gangetica*) inhabiting deep turbid eddies of the Ganga–Brahmaputra system.",
+      "fact": "Declared India's National Aquatic Animal in 2009; Vikramshila Sanctuary (Bhagalpur) protects its prime stretch.",
+      "mapQuery": "Vikramshila Dolphin Sanctuary Bhagalpur",
+      "mapTarget": "ganga_river__ganga"
+    },
+    "Indus River Dolphin": {
+      "cat": "Flagship Species",
+      "title": "Indus River Dolphin (Bhulan)",
+      "summary": "Endangered freshwater dolphin closely related to the Gangetic Susu; in India confined to the Beas–Harike stretch.",
+      "fact": "Declared the State Aquatic Animal of Punjab.",
+      "mapQuery": "Beas River Harike Punjab",
+      "mapTarget": "beas_river__indus"
+    },
+    "Gharial": {
+      "cat": "Flagship Species",
+      "title": "Gharial (Gavialis gangeticus)",
+      "summary": "Fish-eating crocodilian recognized by its slender snout and bulbous 'ghara' (pot) tip on adult males.",
+      "fact": "Thrives in clear sandbank stretches of the Chambal, Girwa (Ghaghara), Gandak, and Ganga.",
+      "mapQuery": "National Chambal Sanctuary",
+      "mapTarget": "chambal_river__ganga"
+    },
+    "Namami Gange": {
+      "cat": "National Mission",
+      "title": "Namami Gange Programme (2014)",
+      "summary": "Flagship Integrated Conservation Mission of the Ministry of Jal Shakti (NMCG) for sewage abatement, riverfront renewal, and ecological flow.",
+      "fact": "Succeeded the 1985 Ganga Action Plan (GAP) with basin-wide wastewater & biodiversity targets.",
+      "mapQuery": null,
+      "mapTarget": "ganga_river__ganga"
+    },
+    "Ganga Action Plan": {
+      "cat": "Policy History",
+      "title": "Ganga Action Plan (GAP, 1985)",
+      "summary": "India's first large-scale river pollution abatement programme launched in 1985 to intercept and treat municipal sewage.",
+      "fact": "Paved the institutional foundation for the National Ganga River Basin Authority and Namami Gange.",
+      "mapQuery": null,
+      "mapTarget": "ganga_river__ganga"
+    },
+    "Wular Lake": {
+      "cat": "Ramsar Wetland",
+      "title": "Wular Lake (Mahapadmasaras)",
+      "summary": "India's largest natural freshwater lake in Bandipora/Baramulla, J&K, regulating Jhelum River floods.",
+      "fact": "Designated Ramsar site #461 in 1990.",
+      "mapQuery": "Wular Lake Jammu Kashmir",
+      "mapTarget": "wular_lake"
+    },
+    "Tulbul Navigation Project": {
+      "cat": "Water Project",
+      "title": "Tulbul Navigation Project",
+      "summary": "Proposed navigation lock-cum-control structure at the Sopore outlet of Wular Lake to maintain minimum Jhelum depth in winter.",
+      "fact": "Work has been suspended since 1987 amid Indus Waters Treaty disputes.",
+      "mapQuery": "Sopore Wular Lake",
+      "mapTarget": "jhelum__indus"
+    },
+    "Ken-Betwa": {
+      "cat": "River Link",
+      "title": "Ken–Betwa Interlinking Project",
+      "summary": "First project under India's National Perspective Plan transferring surplus monsoon water from Ken to water-deficit Betwa across Bundelkhand.",
+      "fact": "Includes the Daudhan Dam inside Panna Tiger Reserve.",
+      "mapQuery": "Panna Ken Betwa Madhya Pradesh",
+      "mapTarget": "ken__ganga"
+    }
+  },
+  "aliases": {
+    "Bhakra Dam": "Bhakra-Nangal",
+    "Bhakra–Nangal": "Bhakra-Nangal",
+    "Rakshastal": "Lake Rakshastal",
+    "Ken–Betwa": "Ken-Betwa",
+    "Harike": "Harike Wetland",
+    "Farakka": "Farakka Barrage",
+    "Susu": "Gangetic River Dolphin"
+  }
+}

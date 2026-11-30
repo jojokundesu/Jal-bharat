@@ -2,106 +2,109 @@
 <html lang="en" data-theme="daylight">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b6e8f" />
     <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+      name="description"
+      content="Jal-Bharat — Interactive offline-capable Indian River & Water Atlas built on official CWC–NWIC, Survey of India, ISRO–NRSC, and Ramsar data."
     />
-    <meta name="theme-color" content="#f5efde" />
-    <title>Jal-Bharat · Indian Hydrology Atlas</title>
+    <title>Jal-Bharat — River Atlas of India</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
-    <div id="app">
-      <div id="mapContainer" aria-label="Interactive Hydrology Atlas Map">
-        <canvas id="baseCanvas"></canvas>
-        <canvas id="dynCanvas"></canvas>
+    <div id="app" class="app-shell">
+      <div id="mapStage" class="map-stage">
+        <canvas id="baseCanvas" class="map-canvas" aria-label="India Hydrological Base Map"></canvas>
+        <canvas id="dynCanvas" class="map-canvas map-canvas-dyn" aria-label="Interactive Rivers and Water Overlay"></canvas>
       </div>
 
-      <header id="topBar">
-        <div class="brand-row">
-          <div class="brand">
-            <span class="brand-title">Jal-Bharat</span>
-            <span class="brand-sub">NWIC · Survey of India</span>
+      <!-- Mobile-first 3-row Floating Top HUD -->
+      <header class="hud-top" aria-label="Map Controls">
+        <div class="hud-row1">
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input
+              id="searchInput"
+              type="search"
+              class="search-input"
+              placeholder="Search rivers, Ramsar, dams, Yarlung..."
+              autocomplete="off"
+              aria-label="Search rivers, wetlands, dams, cities, or transboundary names"
+            />
+            <button id="clearSearchBtn" type="button" class="search-clear" hidden aria-label="Clear search">×</button>
           </div>
-          <div class="mode-pills">
-            <button id="btnTheme" type="button" class="pill-btn" aria-pressed="false">
-              Dark Neon
-            </button>
-            <button id="btnVedic" type="button" class="pill-btn" aria-pressed="false">
-              Vedic
-            </button>
-            <button id="btnFullSystem" type="button" class="pill-btn active" aria-pressed="true">
-              Full System
-            </button>
-          </div>
+          <button id="compareBtn" type="button" class="hud-icon-btn" title="Compare Rivers" aria-label="Compare two rivers">⇄</button>
+          <button id="backupBtn" type="button" class="hud-icon-btn" title="Study Progress & Backup" aria-label="Study progress and backup">⤓</button>
+          <button id="themeToggleBtn" type="button" class="hud-icon-btn" title="Switch Theme" aria-label="Toggle Daylight or Dark Neon theme">☾</button>
+          <button id="resetViewBtn" type="button" class="hud-icon-btn" title="Reset Map to All India" aria-label="Reset map view">⟲</button>
         </div>
 
-        <nav id="layerStrip" aria-label="Map Layers">
-          <button type="button" class="layer-chip active" data-layer="ramsar" aria-pressed="true">
-            Ramsar (103)
-          </button>
-          <button type="button" class="layer-chip" data-layer="dams" aria-pressed="false">
-            Dams (5,600)
-          </button>
-          <button type="button" class="layer-chip" data-layer="glacial" aria-pressed="false">
-            Glacial Lakes
-          </button>
-          <button type="button" class="layer-chip" data-layer="links" aria-pressed="false">
-            Links (30)
-          </button>
-          <button type="button" class="layer-chip active" data-layer="cities" aria-pressed="true">
-            Cities
-          </button>
-          <button type="button" class="layer-chip" data-layer="basins" aria-pressed="false">
-            Basins
-          </button>
-          <button
-            type="button"
-            class="layer-chip active"
-            data-layer="minorStreams"
-            aria-pressed="true"
-          >
-            Minor Streams
-          </button>
-          <button
-            type="button"
-            class="layer-chip active"
-            data-layer="transboundary"
-            aria-pressed="true"
-          >
-            Transboundary
-          </button>
-        </nav>
+        <div class="hud-row2-wrap">
+          <nav class="hud-row2" aria-label="Map Layers and Study Modes">
+            <button id="examModeBtn" type="button" class="hud-pill hud-pill--study" aria-pressed="false">Exam Mode</button>
+            <button type="button" class="hud-pill" data-toggle="vedicMode" aria-pressed="false">Vedic / Ancient</button>
+            <button id="quizArenaBtn" type="button" class="hud-pill hud-pill--study" aria-pressed="false">Map Quiz</button>
+            <button type="button" class="hud-pill is-active" data-toggle="fullSystem" aria-pressed="true">Full System</button>
+            <button type="button" class="hud-pill is-active" data-toggle="ramsar" aria-pressed="true">Ramsar (103)</button>
+            <button type="button" class="hud-pill" data-toggle="dams" aria-pressed="false">Dams (5.6k)</button>
+            <button type="button" class="hud-pill" data-toggle="glacial" aria-pressed="false">Glacial</button>
+            <button type="button" class="hud-pill" data-toggle="links" aria-pressed="false">Links (30)</button>
+            <button type="button" class="hud-pill is-active" data-toggle="cities" aria-pressed="true">Cities</button>
+            <button type="button" class="hud-pill" data-toggle="basins" aria-pressed="false">Basins</button>
+            <button type="button" class="hud-pill is-active" data-toggle="transboundary" aria-pressed="true">Transboundary</button>
+            <button type="button" class="hud-pill is-active" data-toggle="minorStreams" aria-pressed="true">Minor Streams</button>
+          </nav>
+          <div class="hud-fade-right" aria-hidden="true"></div>
+        </div>
+
+        <div id="cascadeBar" class="cascade-bar" hidden aria-label="River Cascade Breadcrumb"></div>
       </header>
 
-      <div id="zoomControls" aria-label="Map Zoom Controls">
-        <button id="btnZoomIn" type="button" class="zoom-btn" title="Zoom in" aria-label="Zoom in">
-          +
-        </button>
-        <button id="btnZoomOut" type="button" class="zoom-btn" title="Zoom out" aria-label="Zoom out">
-          −
-        </button>
-        <button id="btnReset" type="button" class="zoom-btn zoom-reset" title="Reset view">
-          All India
-        </button>
-      </div>
+      <!-- Smart Search Dropdown -->
+      <div id="searchDropdown" class="search-dropdown" hidden role="listbox" aria-label="Search suggestions"></div>
 
-      <div id="loadingToast" class="toast hidden" role="status" aria-live="polite"></div>
+      <!-- Map Pinpoint Quiz Arena Bar -->
+      <div id="quizArenaBar" class="quiz-arena-bar" hidden></div>
 
-      <div id="disambigPopup" class="popup hidden" role="dialog" aria-label="Select feature"></div>
+      <!-- Confluence / Tap Disambiguation Popup -->
+      <div id="disambigPopup" class="disambig-popup" hidden role="dialog" aria-label="Select feature"></div>
 
-      <aside id="selectionBar" class="selection-bar hidden" aria-live="polite"></aside>
-
-      <div id="startupOverlay" class="startup-overlay" role="status" aria-live="polite">
-        <div class="startup-card">
-          <div class="startup-title">Jal-Bharat</div>
-          <div id="startupText" class="startup-text">
-            Loading official Survey of India &amp; NWIC maps...
-          </div>
-          <div class="progress-track">
-            <div id="startupProgressBar" class="progress-fill" style="width: 0%"></div>
+      <!-- 3-Detent Draggable Bottom Sheet -->
+      <aside id="bottomSheet" class="bottom-sheet" data-detent="closed" aria-hidden="true">
+        <div id="sheetHandle" class="sheet-handle">
+          <div class="sheet-pill-grip" aria-hidden="true"></div>
+          <div class="sheet-top-bar">
+            <div id="sheetHeader" class="sheet-header"></div>
+            <div class="sheet-ctrl-btns">
+              <button id="sheetCycleBtn" type="button" class="sheet-cycle-btn">Read ↑</button>
+              <button id="sheetCloseBtn" type="button" class="sheet-close-btn" aria-label="Close dossier">×</button>
+            </div>
           </div>
         </div>
-      </div>
+        <div id="sheetScroll" class="sheet-scroll">
+          <div id="sheetBody" class="sheet-body"></div>
+        </div>
+      </aside>
+
+      <!-- Tappable Glossary & Spotlight Popup -->
+      <div id="glossPopup" class="gloss-popup" hidden></div>
+
+      <!-- Side-by-Side River Comparator Modal -->
+      <div id="comparatorModal" class="modal-backdrop" hidden></div>
+
+      <!-- Study Progress & Backup Modal -->
+      <div id="backupModal" class="modal-backdrop" hidden></div>
+
+      <!-- PWA Update Toast -->
+      <button id="swUpdateBanner" type="button" class="sw-update-banner" hidden>
+        ✨ New atlas update ready — Tap to refresh
+      </button>
+
+      <!-- Status / Loading Toast -->
+      <div id="loadingToast" class="loading-toast" hidden role="status" aria-live="polite"></div>
     </div>
 
     <script type="module" src="./src/main.ts"></script>

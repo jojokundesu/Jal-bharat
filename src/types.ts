@@ -279,3 +279,147 @@ export interface HitCandidate {
   distPx: number;
   target: SelectionTarget;
 }
+
+// ============================================================================
+// Stage 3C Locked Tier-1 Pack, Glossary, Spotlight & Study Contracts
+// (Stages 3D-1 & 3D-2 follow these exact schemas)
+// ============================================================================
+
+export interface ExamVault {
+  oneLiners: string[];
+  mnemonic: string;
+  trap: string;
+  quiz: {
+    q: string;
+    opts: string[];
+    ans: number;
+    exp: string;
+  };
+}
+
+export interface RiverDossierSections {
+  etymology: string;
+  geography: string;
+  spotlight: string;
+  people: string;
+  sacred: string;
+  history: string;
+  politics: string;
+  biodiversity: string;
+  engineering: string;
+  stories: string;
+  exam: ExamVault;
+}
+
+export interface RiverMilestone {
+  p: number;
+  elev: number;
+  title: string;
+  desc: string;
+}
+
+export interface Tier1River {
+  id: string;
+  hydroKey: string;
+  matchNames: string[];
+  name: string;
+  ancient: string;
+  basin: string;
+  type: string;
+  lengthKm: number;
+  lengthDisplay: string;
+  basinAreaDisplay: string;
+  origin: string;
+  mouth: string;
+  transboundarySummary?: string;
+  tags: string[];
+  milestones: RiverMilestone[];
+  dossier: RiverDossierSections;
+  links: {
+    lat: number;
+    lng: number;
+    ytQuery: string;
+  };
+  sources: string[];
+}
+
+export type PoiKind =
+  | "lake"
+  | "ramsar"
+  | "sacred"
+  | "dam"
+  | "glacier"
+  | "waterfall"
+  | "stepwell"
+  | "canal";
+
+export interface Tier1Poi {
+  id: string;
+  matchRamsarName?: string;
+  kind: PoiKind;
+  name: string;
+  ancient: string;
+  riverKey?: string;
+  state: string;
+  coords: [number, number];
+  badge: string;
+  scaleDisplay: string;
+  origin: string;
+  summary: string;
+  dossier: {
+    etymology: string;
+    geography: string;
+    spotlight: string;
+    people: string;
+    sacred: string;
+    history: string;
+    exam: ExamVault;
+  };
+  links: {
+    lat: number;
+    lng: number;
+    ytQuery: string;
+  };
+  sources: string[];
+}
+
+export interface Tier1Pack {
+  packId: string;
+  title: string;
+  lastVerified: string;
+  rivers: Tier1River[];
+  pois: Tier1Poi[];
+}
+
+export interface PacksIndexFile {
+  version: string;
+  packs: Array<{
+    packId: string;
+    title: string;
+    file: string;
+  }>;
+}
+
+export interface GlossaryTerm {
+  title: string;
+  simple: string;
+  example: string;
+}
+
+export interface GlossaryFile {
+  terms: Record<string, GlossaryTerm>;
+}
+
+export interface SpotlightEntry {
+  cat: string;
+  title: string;
+  summary: string;
+  fact: string;
+  mapQuery: string | null;
+  mapTarget?: string | null;
+}
+
+export interface SpotlightsFile {
+  entries: Record<string, SpotlightEntry>;
+  aliases: Record<string, string>;
+}

@@ -122,6 +122,7 @@ export class CanvasMap {
   private destroyed = false;
   private flowPhase = 0;
   private lastFrameMs = 0;
+  private labelsHidden = false;
 
   // Reusable projection buffers for zero GC per vertex
   private readonly tmpOccupied: LabelBox[] = [];
@@ -235,6 +236,21 @@ export class CanvasMap {
     this.scheduleRender();
   }
 
+  setLabelsHidden(hidden: boolean): void {
+    if (this.labelsHidden === hidden) return;
+    this.labelsHidden = hidden;
+    this.dynDirty = true;
+    this.scheduleRender();
+  }
+
+  getDams(): DamSlim[] {
+    return this.dams;
+  }
+
+  getGlacialLakes(): GlacialLake[] {
+    return this.glacialLakes;
+  }
+
   setToggle<K extends keyof LayerToggles>(key: K, value: LayerToggles[K]): void {
     this.toggles[key] = value;
     if (key === "basins" || key === "vedicMode") {
@@ -324,6 +340,10 @@ export class CanvasMap {
       durationMs,
     };
     this.scheduleRender();
+  }
+
+  unproject(sx: number, sy: number): [number, number] {
+    return unprojectScreen(sx, sy, this.cam, this.viewW, this.viewH);
   }
 
   setDropProgress(riverKey: string | null, pct: number): void {
@@ -767,6 +787,7 @@ export class CanvasMap {
 
   private scheduleRender(): void {
     if (this.destroyed || this.rafId !== null) return;
+    if (typeof requestAnimationFrame !== "function") return;
     this.rafId = requestAnimationFrame(this.onFrame);
   }
 
@@ -1403,6 +1424,7 @@ export class CanvasMap {
   }
 
   private drawLabels(ctx: CanvasRenderingContext2D, pal: ThemePalette, viewBox: BBox): void {
+    if (this.labelsHidden) return;
     const occupied = this.tmpOccupied;
     occupied.length = 0;
     const w = this.viewW;
