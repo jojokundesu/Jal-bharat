@@ -302,6 +302,41 @@ describe("Jal-Bharat Stage 3C: Live Vite Preview, Mobile HUD, Dossiers, RichText
       expect(win.document.getElementById("sheetHeader")!.textContent).toContain("Wular Lake");
       expect(sheetBody.textContent).toContain("Mahapadmasaras");
 
+      // Stage 3D-2 verification across 3 North India dossiers (Ganga, Sutlej, Ghaggar-Hakra) + Chand Baori POI
+      // Turn Exam Mode off so full 12-section dossier renders inline
+      examBtn.click();
+      for (const riverKey of ["ganga_river__ganga", "satluj_river__indus", "ghagghar__indus"]) {
+        expect(jb.selectRiver(riverKey, false)).toBe(true);
+        expect(sheetBody.textContent).not.toContain("**");
+        const entities = sheetBody.querySelectorAll<HTMLElement>(".entity-gloss");
+        const terms = sheetBody.querySelectorAll<HTMLElement>(".term-gloss");
+        expect(entities.length).toBeGreaterThanOrEqual(8);
+        expect(terms.length).toBeGreaterThanOrEqual(8);
+
+        entities[0].click();
+        expect(glossPopup.hidden).toBe(false);
+        expect(glossPopup.querySelector(".gloss-title")!.textContent!.trim().length).toBeGreaterThan(2);
+        expect(glossPopup.querySelector(".gloss-body")!.textContent!.trim().length).toBeGreaterThan(25);
+        expect(glossPopup.textContent).not.toContain("**");
+        win.dispatchEvent(new win.PopStateEvent("popstate"));
+        expect(glossPopup.hidden).toBe(true);
+
+        terms[0].click();
+        expect(glossPopup.hidden).toBe(false);
+        expect(glossPopup.querySelector(".gloss-title")!.textContent!.trim().length).toBeGreaterThan(2);
+        expect(glossPopup.querySelector(".gloss-body")!.textContent!.trim().length).toBeGreaterThan(25);
+        expect(glossPopup.textContent).toContain("Indian Example:");
+        win.dispatchEvent(new win.PopStateEvent("popstate"));
+        expect(glossPopup.hidden).toBe(true);
+      }
+
+      // Non-Ramsar Tier-1 POI search & selection ("Chand Baori")
+      const baoriMatches = jb.search.runQuery("Chand Baori");
+      expect(baoriMatches.length).toBeGreaterThan(0);
+      win.document.querySelector<HTMLButtonElement>("#searchDropdown .sr-item")!.click();
+      expect(win.document.getElementById("sheetHeader")!.textContent).toContain("Chand Baori");
+      expect(sheetBody.querySelectorAll(".entity-gloss, .term-gloss").length).toBeGreaterThanOrEqual(10);
+
       // Study Progress & Backup modal opens and exports JSON
       win.document.getElementById("backupBtn")!.click();
       const backupModal = win.document.getElementById("backupModal")!;

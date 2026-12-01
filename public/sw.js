@@ -1,6 +1,6 @@
-const CACHE_SHELL = "jal-bharat-shell-v3c1";
-const CACHE_STATIC = "jal-bharat-data-v3c1";
-const CACHE_RUNTIME = "jal-bharat-runtime-v3c1";
+const CACHE_SHELL = "jal-bharat-v2-shell";
+const CACHE_STATIC = "jal-bharat-v2-data";
+const CACHE_RUNTIME = "jal-bharat-v2-runtime";
 
 const SHELL_ASSETS = [
   "./",

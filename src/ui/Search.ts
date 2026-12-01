@@ -193,8 +193,10 @@ export class SmartSearch {
       }
     }
 
-    // 4. Curated POIs
+    // 4. Curated POIs & Tier-1 Pack POIs
+    const seenPoiIds = new Set<string>();
     for (const poi of this.startup.pois) {
+      seenPoiIds.add(poi.id);
       const hay = `${poi.name} ${poi.riverHint} ${poi.state} ${poi.subtitle}`.toLowerCase();
       if (hay.includes(q)) {
         matches.push({
@@ -205,6 +207,22 @@ export class SmartSearch {
           badge: poi.category,
           score: poi.name.toLowerCase().startsWith(q) ? 102 : 70,
           payload: { type: "poi", poiId: poi.id },
+        });
+      }
+    }
+
+    for (const t1Poi of this.packs.pois) {
+      if (seenPoiIds.has(t1Poi.id) || t1Poi.matchRamsarName) continue;
+      const hay = `${t1Poi.name} ${t1Poi.ancient} ${t1Poi.state} ${t1Poi.badge}`.toLowerCase();
+      if (hay.includes(q)) {
+        matches.push({
+          id: `st1poi_${t1Poi.id}`,
+          kind: "poi",
+          title: t1Poi.name,
+          subtitle: `TIER-1 ${t1Poi.kind.toUpperCase()} · ${t1Poi.state}`,
+          badge: t1Poi.kind,
+          score: t1Poi.name.toLowerCase().startsWith(q) ? 106 : 76,
+          payload: { type: "poi", poiId: t1Poi.id },
         });
       }
     }

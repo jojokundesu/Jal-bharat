@@ -1,94 +1,394 @@
 {
   "terms": {
-    "alluvial": {
-      "title": "Alluvial Plain / Soil",
-      "simple": "Fertile silt, sand, and clay deposited by flowing rivers across floodplains and deltas over thousands of years.",
-      "example": "The Indo-Gangetic plain and Sundarbans delta are among the most productive alluvial belts on Earth."
-    },
-    "antecedent river": {
+    "antecedent": {
       "title": "Antecedent River",
-      "simple": "A river that existed BEFORE a mountain range rose, cutting deep gorges at the same pace as tectonic uplift.",
-      "example": "Indus, Sutlej, and Brahmaputra carved deep trans-Himalayan canyons as the Himalayas rose beneath them."
+      "simple": "A river that was already flowing BEFORE a mountain range pushed up beneath it. Instead of being blocked or turned aside, the river sawed downward through the rising rock at the exact same speed, leaving behind impossibly deep gorges.",
+      "example": "The Indus, Sutlej (at Shipki La), Kali Gandaki, Arun (Kosi), and Brahmaputra are classic trans-Himalayan antecedent rivers."
     },
-    "barrage": {
-      "title": "Barrage",
-      "simple": "A gated low dam across a river built mainly to raise water level slightly and divert water into canals rather than store massive volume.",
-      "example": "Farakka Barrage on the Ganga and Harike Barrage on the Beas–Sutlej confluence."
+    "endorheic": {
+      "title": "Endorheic (Closed Inland Drainage)",
+      "simple": "A closed water basin with no outlet to any sea or ocean. Every drop of rain or snowmelt stays trapped inside the basin, ending in desert sands, salt marshes, or high-altitude lakes where water leaves only by evaporation.",
+      "example": "Rajasthan's Luni River (vanishing in the Rann of Kutch), Sambhar Salt Lake, and Ladakh's Tso Moriri and Pangong Tso."
     },
-    "braided river": {
-      "title": "Braided River",
-      "simple": "A wide, shallow river split into multiple shifting channels separated by temporary sandbars and gravel islands (chars).",
-      "example": "The Brahmaputra in Assam (forming Majuli Island) and the Kosi alluvial megafan in Bihar."
+    "ephemeral": {
+      "title": "Ephemeral Stream",
+      "simple": "A short-lived desert or dryland river that flows only for days or weeks right after heavy monsoon rain bursts, spending most of the year as a dry bed of sand and pebbles.",
+      "example": "Rajasthan's Luni tributaries and the seasonal Shivalik choes feeding the Ghaggar."
+    },
+    "tectonic": {
+      "title": "Tectonic Activity / Basin",
+      "simple": "Movements of giant slabs (plates) of Earth's crust colliding, folding, faulting, or sinking. When crust drops between faults, water pools in deep natural tectonic depressions.",
+      "example": "Kashmir's Wular Lake sits in a sunken tectonic trough carved by Jhelum silt and Himalayan uplift."
+    },
+    "Karewas": {
+      "title": "Karewas (Lacustrine Terraces)",
+      "simple": "Thick, flat-topped tablelands of ancient glacial clay, silt, and sand left behind when prehistoric Lake Satisaras drained out of the Kashmir Valley.",
+      "example": "Pampore's Karewa terraces along the Jhelum grow world-famous GI-tagged Kashmir Saffron (Zafran), almonds, and apples."
+    },
+    "alluvial": {
+      "title": "Alluvial Soil / Plain",
+      "simple": "Soft, mineral-rich silt, sand, and clay carried down from mountains by rivers and spread across flat plains during floods over thousands of years, creating extraordinarily fertile farmland.",
+      "example": "The vast Indo-Gangetic Plain across Punjab, Haryana, UP, Bihar, and West Bengal."
     },
     "confluence": {
       "title": "Confluence (Sangam)",
-      "simple": "The exact point where two or more rivers meet and flow forward as one stream.",
-      "example": "Devprayag (Bhagirathi + Alaknanda) and Triveni Sangam at Prayagraj (Ganga + Yamuna)."
-    },
-    "delta": {
-      "title": "River Delta",
-      "simple": "A fan-shaped wetland landform created where a slow river drops its sediment upon entering a sea or lake.",
-      "example": "The Ganga–Brahmaputra Sundarbans delta — the largest river delta in the world."
-    },
-    "distributary": {
-      "title": "Distributary",
-      "simple": "A river branch that splits AWAY from a mainstem river and flows toward the sea without rejoining it.",
-      "example": "The Bhagirathi–Hooghly and Padma branch out of the Ganga downstream of Farakka."
-    },
-    "doab": {
-      "title": "Doab",
-      "simple": "A fertile tract of land lying between two converging rivers (from Persian 'do' = two, 'ab' = water).",
-      "example": "Ganga–Yamuna Doab in Uttar Pradesh and Bari Doab (between Beas and Ravi) in Punjab."
-    },
-    "ecotone": {
-      "title": "Ecotone",
-      "simple": "A rich biological transition zone where two distinct ecosystems (such as freshwater river and tidal sea) overlap.",
-      "example": "Mangrove wetlands of the Sundarbans and Chilika Lake."
-    },
-    "endorheic": {
-      "title": "Endorheic Basin",
-      "simple": "A closed inland drainage basin whose rivers never reach an ocean, ending instead in lakes, marshes, or desert sands.",
-      "example": "Luni (Rann of Kutch) and Ghaggar–Hakra inland basins."
-    },
-    "glacier": {
-      "title": "Glacier",
-      "simple": "A slow-moving river of compacted mountain snow and ice that melts at its snout to feed perennial rivers year-round.",
-      "example": "Gangotri Glacier (Gaumukh snout) feeding the Bhagirathi–Ganga."
-    },
-    "inter-basin transfer": {
-      "title": "Inter-Basin Transfer",
-      "simple": "Engineering canals or tunnels moving surplus river water from one watershed across a divide to a water-scarce basin.",
-      "example": "NWDA's Ken–Betwa Link and the Beas–Sutlej Link in Himachal Pradesh."
-    },
-    "oxbow lake": {
-      "title": "Oxbow Lake",
-      "simple": "A U-shaped lake formed when a wide river meander loops so tightly that the river cuts straight across and isolates the bend.",
-      "example": "Kabartal (Kanwar Jheel) in Begusarai, Bihar — formed by an abandoned Burhi Gandak channel."
-    },
-    "prayag": {
-      "title": "Prayag",
-      "simple": "A Sanskrit term meaning 'sacred place of confluence', especially revered in Himalayan Uttarakhand.",
-      "example": "The five Panch Prayags along the Alaknanda ending at Devprayag."
-    },
-    "ramsar wetland": {
-      "title": "Ramsar Wetland",
-      "simple": "A wetland designated under the 1971 Ramsar Convention (Iran) as globally significant for biodiversity and water security.",
-      "example": "India has 103 Ramsar sites (as of Oct 2026), including Wular, Chilika, Harike, and Sukhna."
-    },
-    "spillway": {
-      "title": "Spillway",
-      "simple": "The engineered safety channel over or beside a dam built to safely release excess monsoon floodwater without overtopping the dam.",
-      "example": "Bhakra Dam's central overflow spillway discharging surplus Sutlej snowmelt."
+      "simple": "The exact meeting point where two or more rivers join together and continue onward as a single combined channel.",
+      "example": "Devprayag (where Bhagirathi and Alaknanda form the Ganga) and Triveni Sangam at Prayagraj."
     },
     "tributary": {
       "title": "Tributary",
-      "simple": "A smaller river or stream that flows INTO a larger parent river (opposite of a distributary).",
-      "example": "Yamuna, Chambal, Ghaghara, and Son are major tributaries of the Ganga."
+      "simple": "A smaller river or stream that never reaches the sea on its own—instead, it pours its water into a larger parent river along the way.",
+      "example": "Yamuna, Chambal, Ghaghara, Gandak, Kosi, and Son are major tributaries of the Ganga."
+    },
+    "distributary": {
+      "title": "Distributary",
+      "simple": "The exact opposite of a tributary: a river branch that peels AWAY from a main river near a delta or flat plain and flows away on its own without coming back.",
+      "example": "Below Farakka, the Ganga splits into two great distributaries—the Bhagirathi–Hooghly (India) and the Padma (Bangladesh)."
+    },
+    "delta": {
+      "title": "River Delta",
+      "simple": "A wide, fan-shaped web of wetlands, islands, and splitting channels formed where a slow-moving river drops millions of tonnes of mud and sand as it meets the sea.",
+      "example": "The Ganga–Brahmaputra Sundarbans Delta, the largest river delta on Earth."
+    },
+    "estuary": {
+      "title": "Estuary",
+      "simple": "A funnel-shaped river mouth where a fast river plunges directly into a tidal sea without building a delta, mixing fresh river water with salty ocean tides.",
+      "example": "West-flowing Narmada and Tapi rivers form deep tidal estuaries into the Gulf of Khambhat."
+    },
+    "Ramsar": {
+      "title": "Ramsar Wetland",
+      "simple": "A lake, marsh, river stretch, or lagoon officially recognized under the 1971 Ramsar Convention (signed in Ramsar, Iran) as an ecosystem of global importance for water birds and human livelihoods.",
+      "example": "As of October 2026 (with Chandigarh's Sukhna Wetland), India protects 103 Ramsar Sites—the highest tally in South Asia."
+    },
+    "Montreux Record": {
+      "title": "Montreux Record",
+      "simple": "A special priority 'watch-list' under the Ramsar Convention highlighting wetlands where pollution, siltation, or water loss has caused—or threatens to cause—serious ecological change.",
+      "example": "Only TWO Indian Ramsar sites sit on the Montreux Record today: Keoladeo National Park (Rajasthan) and Loktak Lake (Manipur); Chilika Lake graduated off it in 2002."
+    },
+    "paleochannel": {
+      "title": "Paleochannel (Lost Riverbed)",
+      "simple": "The buried, ancient sand-and-gravel bed of a mighty river that shifted course or dried up thousands of years ago, often still holding sweet underground water beneath dry desert dunes.",
+      "example": "Satellite radar traced a 6-to-12-km wide Rigvedic Sarasvati paleochannel buried beneath the Ghaggar–Hakra belt in Haryana and Rajasthan."
+    },
+    "badland": {
+      "title": "Badland Topography (Ravines)",
+      "simple": "Soft, dry soil carved by sudden monsoon downpours into a tangled maze of steep, bare gullies and ridges (locally called beehads) where ordinary farming becomes impossible.",
+      "example": "The famous Chambal beehad ravines across Morena, Bhind, Dholpur, and Etawah."
+    },
+    "barrage": {
+      "title": "Barrage",
+      "simple": "A low gated structure built right across a wide river with dozens of steel gates—designed not to store a deep mountain reservoir, but to gently raise water levels and steer flow into canals.",
+      "example": "Farakka Barrage on the Ganga, Harike Barrage in Punjab, and Hathnikund Barrage on the Yamuna."
+    },
+    "GLOF": {
+      "title": "GLOF (Glacial Lake Outburst Flood)",
+      "simple": "A sudden, catastrophic flash flood unleashed when a natural wall of loose ice and rock (moraine) holding back a high-mountain glacial lake cracks or overflows after an avalanche or cloudburst.",
+      "example": "The 2013 Chorabari (Kedarnath) outburst in the Mandakini–Alaknanda valley and the 2023 South Lhonak GLOF in Sikkim."
+    },
+    "oxbow": {
+      "title": "Oxbow Lake",
+      "simple": "A crescent- or U-shaped lake left stranded beside a river when an extra-tight river bend gets bypassed during a flood and sealed off by fresh silt.",
+      "example": "Oxbow cutoffs (mauns and chaurs) dotting the meandering Gandak, Gomti, Jhelum, and Ganga plains."
+    },
+    "doab": {
+      "title": "Doab ('Land of Two Waters')",
+      "simple": "A fertile wedge of farmland tucked between two converging rivers (from Persian 'do' = two and 'ab' = water).",
+      "example": "The Ganga–Yamuna Doab in Uttar Pradesh and Punjab's five classic Doabs such as Bist Doab (Beas + Sutlej) and Bari Doab (Beas + Ravi)."
     },
     "watershed": {
-      "title": "Watershed / Drainage Basin",
-      "simple": "The entire land area bounded by ridges (water divides) from which every raindrop drains into one common river outlet.",
-      "example": "The Ganga Basin covers 26.3% of India's total geographical area."
+      "title": "Watershed",
+      "simple": "Both the high ridge separating neighboring river systems AND the entire bowl of land from which every raindrop Trickles down into a single shared stream or lake.",
+      "example": "The Aravalli–Delhi Ridge acts as the historic watershed separating the Indus Basin to the west from the Ganga Basin to the east."
+    },
+    "catchment": {
+      "title": "Catchment Area",
+      "simple": "The total land surface that 'catches' rain and snowmelt and funnels it downhill into a specific river, reservoir, or wetland.",
+      "example": "Sukhna Wetland's wooded Shivalik catchment in Chandigarh was healed using famous Sukhomajri check-dams."
+    },
+    "karst": {
+      "title": "Karst (Limestone Underground Drainage)",
+      "simple": "A landscape of soluble limestone or dolomite rock honeycombed by rainwater into underground caves, sinkholes, and hidden rock tunnels that burst out as crystal-clear springs.",
+      "example": "Kashmir's Verinag Spring—source of the Jhelum River—gushes directly from a Pir Panjal limestone karst cliff."
+    },
+    "aquifer": {
+      "title": "Aquifer",
+      "simple": "An underground layer of porous sand, gravel, or fractured rock that acts like a giant natural sponge, storing groundwater that feeds wells, springs, and dry-season rivers.",
+      "example": "Gomat Taal in Pilibhit feeds the Gomti River directly from shallow Terai alluvial aquifers."
+    },
+    "meander": {
+      "title": "Meander",
+      "simple": "Wide, lazy S-shaped snake loops carved by a mature river as it slows down across a flat plain, eroding the outer bank of each curve while dropping sandbars on the inner bank.",
+      "example": "The Jhelum winding across Srinagar (inspiring the Kashmiri paisley 'badam' motif!) and the Gomti looping through Lucknow."
+    },
+    "gorge": {
+      "title": "Gorge",
+      "simple": "A narrow, steep-walled mountain passage sliced through hard rock by a fast-moving river.",
+      "example": "The Kali Gandaki Gorge in Nepal, the Baramulla–Uri gorge of the Jhelum, and the Marble/Granite gorges of Central India."
+    },
+    "braided": {
+      "title": "Braided River",
+      "simple": "A wide, sediment-heavy river that splits into a shifting web of interwoven channels wrapped around temporary sandbars and gravel islands.",
+      "example": "The Kosi across north Bihar and the Zanskar–Indus gravel flats in Ladakh."
+    },
+    "perennial": {
+      "title": "Perennial River",
+      "simple": "A river that flows continuously all twelve months of the year—fed by monsoon rains in summer, groundwater in autumn, and melting mountain snow and glaciers in spring.",
+      "example": "The Ganga, Yamuna, Indus, Chenab, and groundwater-rich Chambal are perennial rivers."
+    },
+    "inland drainage": {
+      "title": "Inland Drainage",
+      "simple": "Rivers that drain inward into desert basins, salt flats, or landlocked lakes inside a continent rather than ever reaching an ocean.",
+      "example": "The Ghaggar–Hakra vanishing near Fort Abbas and the Mendha–Rupangarh streams feeding Sambhar Salt Lake."
+    },
+    "basin": {
+      "title": "River Basin",
+      "simple": "The complete geographical family of a main river plus every single tributary, stream, glacier, and wetland whose water eventually drains into it.",
+      "example": "The Ganga Basin is India's largest river basin, covering over 8.6 lakh sq km across 11 states and UTs."
+    },
+    "water divide": {
+      "title": "Water Divide",
+      "simple": "An elevated mountain crest, plateau, or subtle upland ridge that parts rainfall into two opposite river basins.",
+      "example": "Ambala sits right atop the low water divide separating the Indus system (Sutlej/Ghaggar) from the Ganga system (Yamuna)."
+    },
+    "runoff": {
+      "title": "Surface Runoff",
+      "simple": "Rainwater or melted snow that flows overland across slopes into streams and rivers instead of soaking into the soil.",
+      "example": "Monsoon runoff off the Vindhyan scarps swells the Ken, Betwa, and Son rivers rapidly every July–August."
+    },
+    "megafan": {
+      "title": "Alluvial Megafan",
+      "simple": "An enormous, low-sloping cone of sand and silt—spanning tens of thousands of square kilometers—built where a sediment-packed Himalayan river bursts onto flat plains and sweeps back and forth.",
+      "example": "Bihar's Kosi Megafan (~15,000 sq km), across which the Kosi shifted 120 km westward in just 250 years."
+    },
+    "playa": {
+      "title": "Playa (Salt Pan Lake)",
+      "simple": "A flat-bottomed, shallow desert basin that fills into a shimmering sheet of water during monsoon rains and dries into a dazzling white crust of salt in summer.",
+      "example": "Rajasthan's Sambhar Salt Lake and Ladakh's salt-rimmed Tso Kar ('White Lake')."
+    },
+    "siltation": {
+      "title": "Siltation",
+      "simple": "The gradual choking of a lake, river channel, harbour, or dam reservoir as flowing water slows down and drops suspended mud and sand on the bottom.",
+      "example": "Wular Lake and Kolkata–Haldia Port both require continuous desilting and catchment care to fight heavy siltation."
+    },
+    "cusec": {
+      "title": "Cusec (Cubic Foot per Second)",
+      "simple": "A classic water-flow unit measuring how much water passes a point every second—1 cusec equals roughly 28.3 liters rushing past every single second.",
+      "example": "Farakka Barrage diverts up to 40,000 cusecs of Ganga water into the Bhagirathi–Hooghly feeder canal."
+    },
+    "run-of-the-river": {
+      "title": "Run-of-the-River Hydroelectric Project",
+      "simple": "A hydropower station that spins turbines using the river's natural daily flow with little or no long-term water storage, returning the water straight back into the river downstream.",
+      "example": "Nathpa Jhakri on the Sutlej and Kishanganga, Uri, Salal, and Baglihar in Jammu & Kashmir under IWT design rules."
+    },
+    "gravity dam": {
+      "title": "Concrete Gravity Dam",
+      "simple": "A massive stone or concrete dam engineered so its own sheer weight pushing straight down onto solid bedrock resists the horizontal push of billions of tonnes of reservoir water.",
+      "example": "Bhakra Dam (226 m) on the Sutlej in Himachal Pradesh—Asia's second-tallest concrete gravity dam."
+    },
+    "rockfill dam": {
+      "title": "Earth & Rockfill Embankment Dam",
+      "simple": "A giant, broad-sloped mountain dam built from compacted boulders, gravel, and an impermeable clay core—flexible enough to absorb strong Himalayan earthquakes safely.",
+      "example": "Tehri Dam (260.5 m, India's tallest dam) on the Bhagirathi and Pong Dam on the Beas."
+    },
+    "headstream": {
+      "title": "Headstream",
+      "simple": "One of the main mountain source branches at the very top of a river system that join together to give birth to a major named river.",
+      "example": "Bhagirathi and Alaknanda are the twin headstreams of the Ganga; Chandra and Bhaga are the headstreams of the Chenab."
+    },
+    "radial drainage": {
+      "title": "Radial Drainage Pattern",
+      "simple": "A wheel-spoke river pattern where streams flow outward in all directions from a single central dome, volcano, or high plateau.",
+      "example": "Amarkantak Plateau in Central India radiates the Narmada westward, the Son northward, and the Johilla/Mahanadi headwaters outward."
+    },
+    "dendritic": {
+      "title": "Dendritic Drainage Pattern",
+      "simple": "A tree-branch river network where smaller twigs and streams join larger branches smoothly at gentle angles across uniform flat rock or plains.",
+      "example": "The Ganga and its plains tributaries across Uttar Pradesh and Bihar trace a classic dendritic tree pattern."
+    },
+    "floodplain": {
+      "title": "Floodplain",
+      "simple": "The wide, flat valley floor bordering a river that naturally floods during peak monsoon weeks, receiving a fresh coat of fertile silt and recharging wetlands.",
+      "example": "The broad Ganga, Ghaghara, and Kosi floodplains supporting millions of rice, wheat, and makhana farmers."
+    },
+    "terai": {
+      "title": "Terai (Marshy Foothill Belt)",
+      "simple": "A lush, emerald-green belt of springs, tall wet grasslands, and sal forests just south of the Bhabar pebbles, where underground mountain streams bubble back up to the surface.",
+      "example": "Pilibhit (source of the Gomti), Dudhwa, Katerniaghat, and Valmiki Tiger Reserve sit along the Himalayan Terai."
+    },
+    "bhabar": {
+      "title": "Bhabar (Pebble Fan Belt)",
+      "simple": "A porous 8-to-16-km strip of boulders and coarse gravel right at the foot of the Shivalik hills where smaller mountain streams literally sink out of sight underground.",
+      "example": "Streams exiting Jim Corbett and Haridwar–Haldwani foothills cross the Bhabar boulder belt before re-emerging in the Terai."
+    },
+    "khadar": {
+      "title": "Khadar (New Alluvium)",
+      "simple": "Low-lying riverside floodplains renewed almost every monsoon with fresh, fine, pale silt—making Khadar the most naturally fertile cropland in North India.",
+      "example": "Riverbank Khadar flats along the Ganga, Ghaghara, Gandak, and Sutlej."
+    },
+    "bangar": {
+      "title": "Bangar (Old Alluvium)",
+      "simple": "Slightly higher, older river terraces lying safely above normal annual flood levels, often containing chalky calcium nodules locally called kankar.",
+      "example": "Upland Bangar plains of Haryana and western Uttar Pradesh irrigated by the Yamuna and Ganga canal networks."
+    },
+    "canyon": {
+      "title": "Canyon",
+      "simple": "A deep, dramatic chasm with sheer vertical rock cliffs—often wider at the rim than a narrow slot gorge—carved by river erosion across uplifted plateaus or mountains.",
+      "example": "Raneh Falls granite canyon on the Ken, Garadia Mahadev canyon on the Chambal, and Ladakh's Zanskar Canyon."
+    },
+    "escarpment": {
+      "title": "Escarpment (Scarp)",
+      "simple": "A long, steep cliff edge marking where a flat plateau suddenly drops down to a lower plain—often creating spectacular waterfalls where rivers leap off the rim.",
+      "example": "The Kaimur limestone escarpment flanking the Son Valley and the Panna–Vindhyan scarp along the Ken."
+    },
+    "saline": {
+      "title": "Saline Water",
+      "simple": "Salty water loaded with dissolved minerals (especially sodium chloride) washed out of desert soils or rocks and concentrated by intense sunshine evaporation.",
+      "example": "Below Balotra in Barmer, the Luni River turns saline as desert salt crusts dissolve into its lower bed."
+    },
+    "brackish": {
+      "title": "Brackish Water",
+      "simple": "Water that is noticeably saltier than fresh drinking water, yet less salty than seawater—found in desert lakes, closed mountain basins, and coastal lagoons.",
+      "example": "Ladakh's high-altitude Pangong Tso and Tso Moriri hold cold, clear oligotrophic brackish water."
+    },
+    "wetland": {
+      "title": "Wetland",
+      "simple": "Nature's living water sponge—marshes, jheels, floodplains, peatlands, and shallow lakes that soak up monsoon floods, filter pollution, recharge wells, and shelter migratory birds.",
+      "example": "Harike Wetland, Keoladeo Ghana, Wular Lake, Bhindawas, Sultanpur, and Sukhna Wetland."
+    },
+    "biodiversity": {
+      "title": "Biodiversity",
+      "simple": "The full web of living variety—fish, birds, mammals, reptiles, insects, and aquatic plants—thriving together inside a healthy river or wetland habitat.",
+      "example": "The National Chambal Sanctuary protects Gharials, Gangetic Dolphins, Indian Skimmers, and Red-crowned Roofed Turtles together."
+    },
+    "transboundary": {
+      "title": "Transboundary River / Lake",
+      "simple": "A river or lake whose waters cross one or more international borders, requiring cooperative treaties and hydro-data sharing between neighboring countries.",
+      "example": "The Indus, Sutlej, Ghaghara (Karnali), Gandak, Kosi, Ganga–Padma, and Pangong Tso are transboundary waters."
+    },
+    "glacier snout": {
+      "title": "Glacier Snout (Terminus)",
+      "simple": "The lowest, melting nose or ice cave at the front tip of a mountain glacier where sub-glacial meltwater bursts out into daylight as a newborn river.",
+      "example": "Gaumukh ('Cow's Mouth') at ~3,892 m is the famous glacier snout of the 30-km Gangotri Glacier."
+    },
+    "alluvial fan": {
+      "title": "Alluvial Fan",
+      "simple": "A cone-shaped apron of gravel, sand, and silt dropped right where a fast mountain stream exits a narrow canyon onto a flat valley floor.",
+      "example": "Mountain streams pouring off the Ladakh and Zanskar ranges build crisp triangular alluvial fans across the Indus valley."
+    },
+    "stepwell": {
+      "title": "Stepwell (Baori / Vav)",
+      "simple": "India's genius subterranean water-harvesting architecture: a deep stone-lined well reached by flights of symmetrical steps so communities could reach cool water even as dry-season levels dropped.",
+      "example": "9th-century Chand Baori at Abhaneri (Dausa, Rajasthan), plunging 13 stories via 3,500 stone steps."
+    },
+    "glacier": {
+      "title": "Glacier",
+      "simple": "A slow-moving river of dense, centuries-old mountain ice pressed from heavy snowfall, storing frozen freshwater all winter and releasing steady meltwater all summer.",
+      "example": "Gangotri, Satopanth, Yamunotri, Drang-Drung, and Bokhar Chu glaciers sustain North India's perennial rivers."
+    },
+    "prayag": {
+      "title": "Prayag (Sacred Confluence)",
+      "simple": "A Sanskrit word meaning 'place of supreme offering and union', honoring river junctions where two sacred streams merge.",
+      "example": "Uttarakhand's five Panch Prayags along the Alaknanda—Vishnuprayag, Nandaprayag, Karnaprayag, Rudraprayag, and Devprayag—plus Prayagraj."
+    },
+    "ecotone": {
+      "title": "Ecotone",
+      "simple": "A super-productive transition zone where two distinct ecosystems—such as land and water, or sweet river water and salty sea tides—meet and overlap.",
+      "example": "The Sundarbans mangrove ecotone where the Ganga–Brahmaputra freshwater delta meets the Bay of Bengal."
+    },
+    "spillway": {
+      "title": "Spillway",
+      "simple": "The engineered safety chute built into a dam with giant radial gates to release excess monsoon floodwater safely downstream so water never overtops the dam crest.",
+      "example": "Bhakra Dam and Tehri Dam chute spillways roaring open during peak August Himalayan snowmelt and monsoon surges."
+    },
+    "inter-basin transfer": {
+      "title": "Inter-Basin Water Transfer",
+      "simple": "Moving surplus monsoon water through engineered canals or mountain tunnels from one river basin across a watershed into a drought-prone neighboring basin.",
+      "example": "The Ken–Betwa Link in Bundelkhand and the Beas–Sutlej Tunnel Link (Pandoh to Slapper) in Himachal Pradesh."
+    },
+    "weir": {
+      "title": "Weir",
+      "simple": "A low overflow barrier built across a river to raise upstream water height slightly so water can spill smoothly into irrigation canals or maintain steady pool depth.",
+      "example": "Ottu Weir on the Ghaggar at Sirsa and historic Bariyarpur & Gangau weirs on the Ken."
+    },
+    "anicut": {
+      "title": "Anicut",
+      "simple": "Classic Indian irrigation term for a masonry diversion dam or weir built across a wide, sandy river to feed twin bankside agricultural canals.",
+      "example": "The historic 1874 Dehri Anicut across the Son River in Bihar, later upgraded into the Indrapuri Barrage."
+    },
+    "headworks": {
+      "title": "Canal Headworks",
+      "simple": "The engineering control complex at the head of a major canal—combining a river barrage/weir, silt-excluder tunnels, and regulator gates to send clean, measured water into farms.",
+      "example": "Madhopur Headworks on the Ravi (feeding the Upper Bari Doab Canal) and Ropar Headworks on the Sutlej."
+    },
+    "lift canal": {
+      "title": "Lift Canal",
+      "simple": "A canal equipped with electric pumping stations that physically lift water UPHILL against gravity to reach higher desert plateaus and towns above the main canal bed.",
+      "example": "The seven lift canals of the Indira Gandhi Canal (such as Kanwar Sain Lift Canal) supplying Bikaner, Jodhpur, and Churu."
+    },
+    "pumped storage": {
+      "title": "Pumped Storage Hydropower (PSP)",
+      "simple": "A giant 'water battery' using two reservoirs: off-peak electricity pumps water back uphill to the upper dam, then drops it through turbines within minutes during evening peak power demand.",
+      "example": "The 1,000 MW Tehri Pumped Storage Plant cycling water between Koteshwar reservoir and Tehri reservoir."
+    },
+    "embankment": {
+      "title": "Flood Embankment (Bund)",
+      "simple": "Raised earthen or stone walls built parallel to a river's banks to keep monsoon flood surges confined inside the channel and protect nearby towns and farms.",
+      "example": "Dual 125-km Kosi embankments in Bihar and Nepal—whose breach at Kusaha in August 2008 triggered a historic channel shift."
+    },
+    "choe": {
+      "title": "Choe (Seasonal Shivalik Torrent)",
+      "simple": "Punjabi and Himachali term for a steep, sandy foothill torrent descending the fragile Shivalik hills—bone-dry in winter, but flashing with sand-laden water during monsoon downpours.",
+      "example": "Sukhna Choe and Kansal Choe feeding Chandigarh's Sukhna Wetland from the Shivalik foothills."
+    },
+    "pothole": {
+      "title": "Fluvial Pothole (Whirlpool Cauldron)",
+      "simple": "Smooth, cylindrical stone bowls drilled straight down into solid riverbed rock when swirling river eddies spin hard pebbles round and round like natural drill bits.",
+      "example": "Chulia Falls on the Chambal near Rawatbhata, named for its circular 'chulha' whirlpool cauldrons carved in sandstone."
+    },
+    "avulsion": {
+      "title": "River Avulsion",
+      "simple": "A dramatic jump where a sediment-choked river suddenly abandons its old channel during a flood and carves a brand-new path kilometers away across its plain.",
+      "example": "The Kosi's famous 2008 Kusaha avulsion in Bihar and prehistoric shifts along the Sutlej–Yamuna–Ghaggar plain."
+    },
+    "ravine": {
+      "title": "Ravine (Beehad Gully)",
+      "simple": "A deep, steep-sided trench cut into soft alluvial riverbanks by fast-draining rainwater rushing down to a deeply incised river channel.",
+      "example": "Deep ravines flanking the Chambal, Betwa, Yamuna, and Kunwari rivers."
+    },
+    "hypersaline": {
+      "title": "Hypersaline Lake",
+      "simple": "A closed desert or high-altitude lake whose salt concentration exceeds even ocean seawater (>3.5% salt) due to relentless evaporation and zero outflow.",
+      "example": "Sambhar Salt Lake in dry late-spring months and Ladakh's crusted Tso Kar basin."
+    },
+    "moraine": {
+      "title": "Moraine",
+      "simple": "Ridges and mounds of crushed rock, boulders, and gravel bulldozed forward or left along the sides by a moving mountain glacier.",
+      "example": "Terminal moraines around Gangotri, Satopanth, and Chorabari glaciers in Uttarakhand."
+    },
+    "cloudburst": {
+      "title": "Cloudburst",
+      "simple": "An extreme, localized mountain downpour dumping 100 millimeters or more of rain inside a single hour over a steep valley, triggering instant flash floods and landslides.",
+      "example": "Steep valleys of the Alaknanda, Bhagirathi, Ravi, and Beas face intense July–August Himalayan cloudburst hazards."
+    },
+    "ecological flow": {
+      "title": "Ecological Flow (E-Flow / Aviral Dhara)",
+      "simple": "The minimum continuous flow of natural water a river must keep below dams and barrages every single day so fish, dolphins, turtles, and river self-cleansing survive.",
+      "example": "Mandated E-flow releases on the Bhagirathi–Ganga and Yamuna below Hathnikund Barrage."
+    },
+    "rain-shadow": {
+      "title": "Rain-Shadow Zone",
+      "simple": "The dry leeward side behind a tall mountain range that blocks moisture-laden monsoon clouds, creating cold or warm deserts just across the crest.",
+      "example": "Ladakh, Zanskar, Lahaul–Spiti, and Mustang sit in the high-altitude rain-shadow north of the Great Himalayas."
+    },
+    "snowmelt": {
+      "title": "Snowmelt",
+      "simple": "Spring and summer water runoff released as winter snowpacks warm up across high mountain slopes—giving Himalayan rivers a crucial water boost before July monsoon rains even arrive.",
+      "example": "April–June snowmelt swells the Chenab, Jhelum, Beas, Sutlej, and Bhagirathi during North India's hottest pre-monsoon months."
+    },
+    "jheel": {
+      "title": "Jheel (Natural Floodplain Depression)",
+      "simple": "North Indian term for a shallow, saucer-shaped natural lake or seasonal marsh across flat alluvial plains that brims with monsoon water and winter migratory birds.",
+      "example": "Fulhaar Jheel (Gomat Taal) in Pilibhit and Sultanpur Jheel in Gurugram."
     }
   }
 }

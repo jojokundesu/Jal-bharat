@@ -225,6 +225,7 @@ describe("Jal-Bharat Stage 3C: RichText, Vedic Titles, Sanitizers, StudyStore, H
     expect(png512.subarray(0, 4).toString("hex")).toBe("89504e47");
 
     const swText = fs.readFileSync(path.join(ROOT, "public/sw.js"), "utf8");
+    expect(swText).toContain("jal-bharat-v2");
     for (const banned of [
       "rivers_lod1.topo.json",
       "river_polygons.topo.json",
@@ -232,6 +233,43 @@ describe("Jal-Bharat Stage 3C: RichText, Vedic Titles, Sanitizers, StudyStore, H
       "districts_lgd_districts.topo.json",
     ]) {
       expect(swText).not.toContain(banned);
+    }
+
+    // Validate Stage 3D-2 Glossary (55+ terms) and Spotlights (165+ entries, aliases & mapTargets)
+    const freshGlossary = JSON.parse(
+      fs.readFileSync(path.join(ROOT, "public/data/glossary.json"), "utf8")
+    ) as GlossaryFile;
+    const freshSpotlights = JSON.parse(
+      fs.readFileSync(path.join(ROOT, "public/data/spotlights.json"), "utf8")
+    ) as SpotlightsFile;
+
+    expect(Object.keys(freshGlossary.terms).length).toBeGreaterThanOrEqual(55);
+    expect(Object.keys(freshSpotlights.entries).length).toBeGreaterThanOrEqual(165);
+
+    const curatedSrc = fs.readFileSync(path.join(ROOT, "src/data/curatedPOIs.ts"), "utf8");
+    const vedicSrc = fs.readFileSync(path.join(ROOT, "src/data/vedic.ts"), "utf8");
+    const validTargets = new Set<string>([
+      ...Object.keys(hydroIndex.rivers),
+      ...north.rivers.map((r) => r.id),
+      ...north.pois.map((p) => p.id),
+      ...[...curatedSrc.matchAll(/id:\s*"([^"]+)"/g)].map((m) => m[1]),
+      ...[...vedicSrc.matchAll(/id:\s*"([^"]+)"/g)].map((m) => m[1]),
+    ]);
+
+    for (const [alias, target] of Object.entries(freshSpotlights.aliases)) {
+      expect(
+        freshSpotlights.entries[target],
+        `Alias '${alias}' missing target '${target}'`
+      ).toBeDefined();
+    }
+    for (const [key, entry] of Object.entries(freshSpotlights.entries)) {
+      expect(entry.summary.includes("**"), `Raw ** in spotlight ${key}`).toBe(false);
+      if (entry.mapTarget) {
+        expect(
+          validTargets.has(entry.mapTarget),
+          `Invalid mapTarget '${entry.mapTarget}' on spotlight '${key}'`
+        ).toBe(true);
+      }
     }
 
     const deployYml = fs.readFileSync(

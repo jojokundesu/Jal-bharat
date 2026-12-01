@@ -80,4 +80,58 @@ test.describe("Jal-Bharat Stage 3C Mobile App E2E (360x800 Realme 9i)", () => {
 
     expect(consoleErrors).toEqual([]);
   });
+
+  test("Stage 3D-2: Ganga, Sutlej & Ghaggar-Hakra dossiers render rich .entity-gloss & .term-gloss spans, open #glossPopup with real content, and dismiss on page.goBack()", async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
+    page.on("pageerror", (err) => consoleErrors.push(String(err)));
+
+    await page.goto("./");
+    await page.waitForFunction(() => Boolean(window.__jalBharat), null, { timeout: 25000 });
+
+    const targetQueries = ["Ganga", "Sutlej", "Ghaggar"];
+    const searchInput = page.locator("#searchInput");
+
+    for (const q of targetQueries) {
+      await searchInput.fill(q);
+      await expect(page.locator("#searchDropdown")).toBeVisible();
+      await page.locator("#searchDropdown .sr-item").first().click();
+
+      await expect(page.locator("#bottomSheet")).toHaveAttribute("data-detent", "half");
+      await expect(page.locator("#sheetBody")).not.toContainText("**");
+
+      const entityCount = await page.locator("#sheetBody .entity-gloss").count();
+      const termCount = await page.locator("#sheetBody .term-gloss").count();
+      expect(entityCount).toBeGreaterThanOrEqual(5);
+      expect(termCount).toBeGreaterThanOrEqual(5);
+
+      // Tap first .entity-gloss -> verify real content -> dismiss via Android Back (page.goBack())
+      await page.locator("#sheetBody .entity-gloss").first().click();
+      await expect(page.locator("#glossPopup")).toBeVisible();
+      const spotTitle = await page.locator("#glossPopup .gloss-title").innerText();
+      const spotBody = await page.locator("#glossPopup .gloss-body").innerText();
+      expect(spotTitle.trim().length).toBeGreaterThan(2);
+      expect(spotBody.trim().length).toBeGreaterThan(25);
+      await expect(page.locator("#glossPopup")).not.toContainText("**");
+      await page.goBack();
+      await expect(page.locator("#glossPopup")).toBeHidden();
+
+      // Tap first .term-gloss -> verify plain-English explanation + Indian example -> dismiss via page.goBack()
+      await page.locator("#sheetBody .term-gloss").first().click();
+      await expect(page.locator("#glossPopup")).toBeVisible();
+      const termTitle = await page.locator("#glossPopup .gloss-title").innerText();
+      const termBody = await page.locator("#glossPopup .gloss-body").innerText();
+      expect(termTitle.trim().length).toBeGreaterThan(2);
+      expect(termBody.trim().length).toBeGreaterThan(25);
+      await expect(page.locator("#glossPopup .gloss-fact")).toContainText("Indian Example:");
+      await page.goBack();
+      await expect(page.locator("#glossPopup")).toBeHidden();
+    }
+
+    expect(consoleErrors).toEqual([]);
+  });
 });

@@ -51,6 +51,22 @@ export class RichTextEngine {
 
     for (const key of Object.keys(this.glossary.terms || {})) {
       allEntries.push({ kind: "gloss", canonicalKey: key, matchText: key });
+      if (/^(?:tributary|distributary|estuary)$/i.test(key)) {
+        allEntries.push({
+          kind: "gloss",
+          canonicalKey: key,
+          matchText: `${key.slice(0, -1)}ies`,
+        });
+      } else if (
+        key.length >= 4 &&
+        !/s$/i.test(key) &&
+        !/(?:ic|al|ed|ine|ish|ous|ary|ant|ent|ive|age|off|tion)$/i.test(key)
+      ) {
+        allEntries.push({ kind: "gloss", canonicalKey: key, matchText: `${key}s` });
+      }
+      if (key.toLowerCase() === "meander") {
+        allEntries.push({ kind: "gloss", canonicalKey: key, matchText: "meandering" });
+      }
     }
 
     // Sort longest-first; spotlight entries take precedence over identical glossary key

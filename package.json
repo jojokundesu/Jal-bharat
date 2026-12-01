@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "validate:content": "node scripts/validate_content.mjs",
     "build:hydro": "node scripts/build_hydro_assets.mjs"
   },
   "devDependencies": {

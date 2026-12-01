@@ -269,13 +269,36 @@ export async function bootJalBharat(): Promise<JalBharatController> {
       return;
     }
     const t1Poi = packs.poiById.get(poiId);
-    if (t1Poi?.matchRamsarName) {
-      const rSite = data.ramsarSites.find(
-        (r) => r.name.toLowerCase() === t1Poi.matchRamsarName!.toLowerCase()
-      );
-      if (rSite) {
-        selectRamsarById(rSite.id, expandHalf);
+    if (t1Poi) {
+      if (t1Poi.matchRamsarName) {
+        const rSite = data.ramsarSites.find(
+          (r) => r.name.toLowerCase() === t1Poi.matchRamsarName!.toLowerCase()
+        );
+        if (rSite) {
+          selectRamsarById(rSite.id, expandHalf);
+          return;
+        }
       }
+      const river = t1Poi.riverKey ? data.hydroIndex.rivers[t1Poi.riverKey] || null : null;
+      const synthPoi = {
+        id: t1Poi.id,
+        name: t1Poi.name,
+        category:
+          t1Poi.kind === "glacier"
+            ? ("glacier" as const)
+            : t1Poi.kind === "waterfall"
+              ? ("waterfall" as const)
+              : ("sacred" as const),
+        lon: t1Poi.coords[0],
+        lat: t1Poi.coords[1],
+        state: t1Poi.state,
+        riverHint: river?.name || t1Poi.badge,
+        riverKey: t1Poi.riverKey || null,
+        subtitle: t1Poi.badge,
+      };
+      map.selectTarget({ kind: "poi", poi: synthPoi, river });
+      map.flyToPoint(synthPoi.lon, synthPoi.lat, 85);
+      if (expandHalf) sheet.setDetent("half");
     }
   };
 
@@ -288,8 +311,14 @@ export async function bootJalBharat(): Promise<JalBharatController> {
         selectRiverByKey(targetId, false);
         sheet.setDetent("peek");
       } else {
-        selectPoiById(targetId, false);
-        sheet.setDetent("peek");
+        const packRiver = packs.rivers.find((r) => r.id === targetId);
+        if (packRiver && data.hydroIndex.rivers[packRiver.hydroKey]) {
+          selectRiverByKey(packRiver.hydroKey, false);
+          sheet.setDetent("peek");
+        } else {
+          selectPoiById(targetId, false);
+          sheet.setDetent("peek");
+        }
       }
     },
   });
