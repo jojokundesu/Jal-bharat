@@ -23,6 +23,7 @@ import {
   resolveTier1River,
 } from "../data/packLoader";
 import { formatVedicTitle, getDisplayRiverName } from "../data/vedic";
+import { ICONS } from "./icons";
 import { RichTextEngine } from "./RichText";
 import { StudyStore } from "./StudyStore";
 
@@ -267,12 +268,12 @@ export class DossierRenderer {
           opts.compareRiverKey
             ? `<button type="button" class="act-btn" data-act="compare" data-river-key="${esc(
                 opts.compareRiverKey
-              )}">⇄ Compare</button>`
+              )}">${ICONS.compare} Compare</button>`
             : ""
         }
         ${
           opts.copyText
-            ? `<button type="button" class="act-btn" data-act="copy">📋 Copy Notes</button>`
+            ? `<button type="button" class="act-btn" data-act="copy">${ICONS.copy} Copy Notes</button>`
             : ""
         }
         <a class="act-btn act-link" href="${gmUrl}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
@@ -285,7 +286,7 @@ export class DossierRenderer {
     const current = this.study.getNote(studyId);
     return `
       <section class="dossier-card note-card">
-        <h3 class="sec-heading">📝 Personal Study Note</h3>
+        <h3 class="sec-heading">${ICONS.note} Personal Study Note</h3>
         <textarea class="study-note-input" rows="2" placeholder="Add your own UPSC/geography note for quick revision...">${esc(
           current
         )}</textarea>
@@ -301,7 +302,7 @@ export class DossierRenderer {
     if (!hits.length && !extraSummary) return "";
     return `
       <section class="dossier-card tb-card">
-        <h3 class="sec-heading">🌐 Outside-India Origin & Journey</h3>
+        <h3 class="sec-heading">${ICONS.globe} Outside-India Origin & Journey</h3>
         ${extraSummary ? `<p class="dossier-prose">${this.richText.render(extraSummary)}</p>` : ""}
         ${hits
           .map(
@@ -361,7 +362,7 @@ export class DossierRenderer {
     return `
       <section class="dossier-card spark-card" data-drop-river="${esc(hydroKey)}">
         <div class="spark-head">
-          <h3 class="sec-heading">💧 Follow-the-Drop Elevation Profile</h3>
+          <h3 class="sec-heading">${ICONS.drop} Follow-the-Drop Elevation Profile</h3>
           <span class="spark-pct-badge" data-drop-pct-label>0% · ${fmtNum(sorted[0].elev, " m")}</span>
         </div>
         <svg class="elev-svg" viewBox="0 0 ${W} ${H}" width="100%" aria-label="River elevation sparkline">
@@ -485,7 +486,7 @@ export class DossierRenderer {
                     .map(
                       (p) => `
                     <button type="button" class="net-chip net-chip--poi" data-jump-poi="${esc(p.id)}">
-                      📍 ${esc(p.name)}
+                      ${ICONS.pin} ${esc(p.name)}
                     </button>`
                     )
                     .join("")}
@@ -495,7 +496,7 @@ export class DossierRenderer {
                     <button type="button" class="net-chip net-chip--ramsar" data-jump-ramsar="${esc(
                       r.id
                     )}">
-                      🌿 ${esc(r.name)} (Ramsar)
+                      ${ICONS.leaf} ${esc(r.name)} (Ramsar)
                     </button>`
                     )
                     .join("")}
@@ -523,7 +524,7 @@ export class DossierRenderer {
     return `
       <section class="dossier-card exam-vault-card" data-vault-id="${esc(vaultId)}">
         <div class="vault-head">
-          <h3 class="sec-heading">12. 🎯 Competitive Exam Vault</h3>
+          <h3 class="sec-heading">12. ${ICONS.target} Competitive Exam Vault</h3>
           <span class="vault-tag">UPSC / State PSC / SSC</span>
         </div>
         <ul class="vault-liners">
@@ -533,7 +534,7 @@ export class DossierRenderer {
           <strong>Memory Mnemonic:</strong> ${this.richText.render(exam.mnemonic)}
         </div>
         <div class="vault-box vault-trap">
-          <strong>⚠️ Exam Trap:</strong> ${this.richText.render(exam.trap)}
+          <strong>${ICONS.alert} Exam Trap:</strong> ${this.richText.render(exam.trap)}
         </div>
         <div class="micro-quiz" data-ans="${exam.quiz.ans}">
           <div class="mq-q"><strong>Quick Check:</strong> ${this.richText.render(exam.quiz.q)}</div>
@@ -838,7 +839,7 @@ export class DossierRenderer {
                 <button type="button" class="net-chip net-chip--parent" data-jump-river="${esc(
                   linkedRiver.key
                 )}">
-                  🌊 ${esc(
+                  ${ICONS.wave} ${esc(
                     getDisplayRiverName(linkedRiver.name, opts.vedicMode, linkedRiver.basin)
                   )} (${Math.round(linkedRiver.totalLengthKm)} km)
                 </button>
@@ -1204,7 +1205,7 @@ export class DossierRenderer {
                 <button type="button" class="net-chip net-chip--parent" data-jump-river="${esc(
                   river.key
                 )}">
-                  🌊 ${esc(river.name)} (${Math.round(river.totalLengthKm)} km)
+                  ${ICONS.wave} ${esc(river.name)} (${Math.round(river.totalLengthKm)} km)
                 </button>
               </div>
             </section>`

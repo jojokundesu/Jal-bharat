@@ -1,4 +1,4 @@
-name: Build Signed Android APK & Release
+name: Build Verified Signed Android APK & Release
 
 on:
   push:
@@ -29,20 +29,74 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Install dependencies & build web bundle
+      - name: Install dependencies, validate content, typecheck, build & run unit tests
         run: |
           npm ci
+          node scripts/validate_content.mjs
+          npx tsc --noEmit
           npm run build
-          # Remove unused raw Stage 2 source files from dist/maps so the APK stays compact (~7 MB)
-          rm -f dist/maps/rivers_lod1.topo.json \
+          npm test
+
+      - name: Install Playwright Chromium & run E2E + Mobile Visual Suite
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:visual
+
+      - name: Upload Mobile Visual Preview & Playwright Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jal-Bharat-Visual-Preview
+          path: |
+            preview-artifacts/
+            playwright-report/
+
+      - name: Prune raw Stage 2 files & Service Worker from dist/ for native APK
+        run: |
+          rm -f dist/sw.js \
+                dist/maps/rivers_lod1.topo.json \
                 dist/maps/river_polygons.topo.json \
                 dist/maps/dams.geo.json \
                 dist/maps/districts_lgd_districts.topo.json \
                 dist/maps/rivers_lod0.topo.json
 
-      - name: Generate Capacitor Android project & copy custom icons
+      - name: Generate Capacitor Android project, configure status bar & icons
         run: |
           npx cap add android
+          # Bump versionCode=2 / versionName="1.1.0"
+          sed -i 's/versionCode 1/versionCode 2/' android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "1.1.0"/' android/app/build.gradle
+
+          # Configure non-overlapping dark ocean status & navigation bars for Android 12–15 (Realme UI / OneUI / Pixel)
+          cat > android/app/src/main/res/values/styles.xml << 'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+                  <item name="colorPrimary">#0b6e8f</item>
+                  <item name="colorPrimaryDark">#082032</item>
+                  <item name="colorAccent">#22d3ee</item>
+                  <item name="android:statusBarColor">#082032</item>
+                  <item name="android:navigationBarColor">#082032</item>
+                  <item name="android:windowLightStatusBar">false</item>
+              </style>
+
+              <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+                  <item name="windowActionBar">false</item>
+                  <item name="windowNoTitle">true</item>
+                  <item name="android:background">@null</item>
+                  <item name="android:statusBarColor">#082032</item>
+                  <item name="android:navigationBarColor">#082032</item>
+                  <item name="android:windowLightStatusBar">false</item>
+              </style>
+
+              <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+                  <item name="android:background">@drawable/splash</item>
+                  <item name="android:statusBarColor">#082032</item>
+                  <item name="android:navigationBarColor">#082032</item>
+              </style>
+          </resources>
+          EOF
+
           for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi; do
             cp public/icons/icon-192.png "android/app/src/main/res/${dir}/ic_launcher.png"
             cp public/icons/icon-192.png "android/app/src/main/res/${dir}/ic_launcher_round.png"
@@ -94,13 +148,14 @@ jobs:
           name: Jal-Bharat-Android-APK
           path: Jal-Bharat.apk
 
-      - name: Publish APK to GitHub Release (v1.0.0-apk)
+      - name: Publish Verified APK to GitHub Release (v1.1.0-apk)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0-apk
-          name: "Jal-Bharat Android App (Offline APK)"
+          tag_name: v1.1.0-apk
+          name: "Jal-Bharat Android App v1.1.0 (Verified Offline APK)"
           body: |
-            Standalone offline Android APK for **Jal-Bharat: Interactive Indian Rivers, Basins & Wetlands Atlas** (optimized for 360x800 Android phones including Realme 9i).
+            Repaired & visually verified standalone offline Android APK (`v1.1.0`, `versionCode 2`) for **Jal-Bharat: Interactive Indian Rivers, Basins & Wetlands Atlas** (optimized for 360×800 Snapdragon 680 phones including Realme 9i).
+            - **Note if upgrading from v1.0.0:** Uninstall any previous `Jal-Bharat` installation first before installing `Jal-Bharat.apk` so Android accepts the fresh release signature cleanly.
             - **Direct APK Download:** Tap `Jal-Bharat.apk` below to download and install on Android.
           files: Jal-Bharat.apk
           prerelease: false

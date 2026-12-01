@@ -1,5 +1,6 @@
 import { BBox, HitCandidate, RiverEntity, StartupDataBundle } from "../types";
 import { HistoryNav } from "./HistoryNav";
+import { ICONS } from "./icons";
 import { StudyStore } from "./StudyStore";
 
 interface QuizQuestion {
@@ -123,7 +124,7 @@ export class QuizArena {
     this.hintShown = false;
     this.answeredCurrent = false;
     this.onToggleLabels(true);
-    this.render("Tap directly on the river or wetland on the map!");
+    this.render("Labels hidden — tap directly on its course or site.");
     this.barEl.hidden = false;
     this.historyNav.pushLayer("quizArena", () => this.stop(false));
   }
@@ -185,27 +186,29 @@ export class QuizArena {
     this.qIdx = (this.qIdx + 1) % this.questions.length;
     this.hintShown = false;
     this.answeredCurrent = false;
-    this.render("Tap directly on the map!");
+    this.render("Labels hidden — tap directly on its course or site.");
   }
 
   private render(statusMsg: string): void {
     const q = this.questions[this.qIdx % this.questions.length];
     if (!q) return;
     this.barEl.innerHTML = `
-      <div class="qz-top">
-        <span class="qz-badge">🎯 Map Pinpoint Quiz</span>
-        <span class="qz-stats">Score: <strong>${this.score}</strong> · Streak: <strong>${
+      <div class="qz-card">
+        <div class="qz-top">
+          <span class="qz-badge">${ICONS.target} Map Pinpoint Quiz</span>
+          <span class="qz-score">Score: <strong>${this.score}</strong> · Streak: <strong>${
       this.streak
     }</strong></span>
-        <button type="button" class="qz-exit" data-qz-exit aria-label="Exit Quiz">Exit ×</button>
-      </div>
-      <div class="qz-prompt">${esc(q.prompt)}</div>
-      ${this.hintShown ? `<div class="qz-hint">💡 ${esc(q.hint)}</div>` : ""}
-      <div class="qz-status">${esc(statusMsg)}</div>
-      <div class="qz-actions">
-        <button type="button" class="qz-btn" data-qz-hint>Hint</button>
-        <button type="button" class="qz-btn" data-qz-reveal>Reveal</button>
-        <button type="button" class="qz-btn qz-btn-next" data-qz-next>Next →</button>
+          <button type="button" class="qz-exit" data-qz-exit aria-label="Exit Quiz">Exit ×</button>
+        </div>
+        <div class="qz-prompt">${esc(q.prompt)}</div>
+        ${this.hintShown ? `<div class="qz-hint">${ICONS.bulb} <span>${esc(q.hint)}</span></div>` : ""}
+        <div class="qz-feedback">${esc(statusMsg)}</div>
+        <div class="qz-actions">
+          <button type="button" class="qz-btn" data-qz-hint>Hint</button>
+          <button type="button" class="qz-btn" data-qz-reveal>Reveal</button>
+          <button type="button" class="qz-btn qz-btn-primary" data-qz-next>Next →</button>
+        </div>
       </div>
     `;
 
@@ -218,7 +221,7 @@ export class QuizArena {
       this.answeredCurrent = true;
       this.streak = 0;
       this.onRevealTarget(q);
-      this.render(`📍 Highlighted ${q.targetName} on the map.`);
+      this.render(`Highlighted ${q.targetName} on the map.`);
     });
     this.barEl.querySelector("[data-qz-next]")?.addEventListener("click", () => {
       this.nextQuestion();

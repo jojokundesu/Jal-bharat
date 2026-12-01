@@ -3,7 +3,6 @@ import { getDisplayRiverName, SARASWATI_PALEO_CHANNEL } from "../data/vedic";
 import {
   BBox,
   CameraState,
-  CuratedPOI,
   DamCluster,
   DamSlim,
   DistrictFeature,
@@ -13,13 +12,11 @@ import {
   Lod1BasinIndexEntry,
   Lod1Feature,
   MajorRiverFeature,
-  RamsarSite,
   RiverCascade,
   RiverEntity,
   SelectionTarget,
   StartupDataBundle,
   ThemeId,
-  TransboundaryExtension,
 } from "../types";
 import {
   bboxesIntersect,
@@ -65,6 +62,17 @@ export interface CanvasMapCallbacks {
   onLoadingToast?: (msg: string | null) => void;
 }
 
+/**
+ * Progressive cartographic river threshold (km) by camera scale (px/deg).
+ * Keeps overview zoom crisp and legible while revealing full drainage on zoom-in.
+ */
+export function minVisibleRiverKm(scale: number): number {
+  if (scale < 15) return 195;
+  if (scale < 25) return 110;
+  if (scale < 40) return 55;
+  return 0;
+}
+
 export class CanvasMap {
   private baseCanvas: HTMLCanvasElement;
   private dynCanvas: HTMLCanvasElement;
@@ -101,6 +109,7 @@ export class CanvasMap {
     transboundary: true,
     fullSystem: true,
     vedicMode: false,
+    flowMode: true,
   };
 
   private selection: SelectionTarget | null = null;
@@ -118,13 +127,13 @@ export class CanvasMap {
   private baseDirty = true;
   private dynDirty = true;
   private rafId: number | null = null;
-  private districtsInitTimer: ReturnType<typeof setTimeout> | null = null;
+  private pulseTimer: ReturnType<typeof setTimeout> | null = null;
   private destroyed = false;
   private flowPhase = 0;
   private lastFrameMs = 0;
   private labelsHidden = false;
+  private boundVisChange: () => void;
 
-  // Reusable projection buffers for zero GC per vertex
   private readonly tmpOccupied: LabelBox[] = [];
 
   constructor(
@@ -147,22 +156,29 @@ export class CanvasMap {
     this.loader = loader;
     this.callbacks = callbacks;
 
+    this.boundVisChange = () => {
+      if (typeof document !== "undefined" && !document.hidden) {
+        this.dynDirty = true;
+        this.scheduleRender();
+      }
+    };
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", this.boundVisChange);
+    }
+
     this.resize(baseCanvas.clientWidth || 360, baseCanvas.clientHeight || 800);
     this.resetView(false);
     this.scheduleRender();
-
-    // Silently pre-load Survey of India districts right after first paint
-    this.districtsInitTimer = setTimeout(() => {
-      this.districtsInitTimer = null;
-      if (!this.destroyed) void this.ensureDistricts(true);
-    }, 350);
   }
 
   destroy(): void {
     this.destroyed = true;
-    if (this.districtsInitTimer !== null) {
-      clearTimeout(this.districtsInitTimer);
-      this.districtsInitTimer = null;
+    if (typeof document !== "undefined") {
+      document.removeEventListener("visibilitychange", this.boundVisChange);
+    }
+    if (this.pulseTimer !== null) {
+      clearTimeout(this.pulseTimer);
+      this.pulseTimer = null;
     }
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
@@ -194,6 +210,19 @@ export class CanvasMap {
     return PALETTES[this.themeId];
   }
 
+  getScaleBarSpec(): { label: string; widthPx: number } {
+    const kmPerDeg = kmPerLonDegAtLat(this.cam.centerLat);
+    const kmPerPx = kmPerDeg / this.cam.scale;
+    const targetKm = kmPerPx * 72;
+    const steps = [5, 10, 20, 50, 100, 200, 300, 500, 1000];
+    let chosenKm = 100;
+    for (const s of steps) {
+      if (s <= targetKm * 1.25) chosenKm = s;
+    }
+    const barPx = Math.round(Math.max(32, Math.min(96, chosenKm / kmPerPx)));
+    return { label: `${chosenKm} km`, widthPx: barPx };
+  }
+
   resize(width: number, height: number): void {
     this.viewW = Math.max(100, Math.floor(width));
     this.viewH = Math.max(100, Math.floor(height));
@@ -215,6 +244,7 @@ export class CanvasMap {
 
   private applyCanvasResolution(): void {
     const rawDpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+    // Cap DPR at 2 (and 1.25 while actively dragging) for 60fps smoothness on Snapdragon 680
     this.dpr = this.interacting ? Math.min(rawDpr, 1.25) : Math.min(rawDpr, 2);
     const pxW = Math.round(this.viewW * this.dpr);
     const pxH = Math.round(this.viewH * this.dpr);
@@ -275,7 +305,7 @@ export class CanvasMap {
     if (this.toggles.minorStreams && this.cam.scale >= 70) {
       void this.maybeLoadVisibleLod1();
     }
-    if (this.cam.scale >= 38 && !this.districts.length) {
+    if (this.cam.scale >= 34 && !this.districts.length) {
       void this.ensureDistricts(true);
     }
     this.scheduleRender();
@@ -304,6 +334,15 @@ export class CanvasMap {
     this.setCamera({ centerLon: nextLon, centerLat: nextLat, scale: nextScale });
   }
 
+  zoomStep(factor: number): void {
+    const targetScale = clampCamera(
+      { ...this.cam, scale: this.cam.scale * factor },
+      this.viewW,
+      this.viewH
+    ).scale;
+    this.flyToCamera({ ...this.cam, scale: targetScale }, 200);
+  }
+
   resetView(animate = true): void {
     const indiaBBox: BBox = [67.8, 7.2, 97.4, 36.8];
     const target = fitCameraToBBox(indiaBBox, this.viewW, this.viewH, 16, 0.03);
@@ -316,7 +355,7 @@ export class CanvasMap {
 
   flyToBounds(bbox: BBox, paddingPx = 46, upperBiasRatio = 0.08): void {
     const target = fitCameraToBBox(bbox, this.viewW, this.viewH, paddingPx, upperBiasRatio);
-    this.flyToCamera(target, 380);
+    this.flyToCamera(target, 360);
   }
 
   flyToPoint(lon: number, lat: number, minScale = 75): void {
@@ -329,10 +368,10 @@ export class CanvasMap {
       this.viewW,
       this.viewH
     );
-    this.flyToCamera(target, 340);
+    this.flyToCamera(target, 320);
   }
 
-  private flyToCamera(to: CameraState, durationMs = 340): void {
+  private flyToCamera(to: CameraState, durationMs = 320): void {
     this.camAnim = {
       from: { ...this.cam },
       to: clampCamera(to, this.viewW, this.viewH),
@@ -356,7 +395,7 @@ export class CanvasMap {
     this.scheduleRender();
   }
 
-  selectRiverByKey(riverKey: string, flyTo = true): RiverEntity | null {
+  selectRiverByKey(riverKey: string, flyTo = true, upperBias = 0.1): RiverEntity | null {
     const river = this.data.hydroIndex.rivers[riverKey];
     if (!river) return null;
     const tbHits = this.data.transboundary.filter(
@@ -364,7 +403,6 @@ export class CanvasMap {
     );
     this.applySelection({ kind: "river", river, transboundaryHits: tbHits }, river.key);
     if (flyTo) {
-      // Include linked transboundary bounds subtly if it's the direct river extension
       const directTb = this.data.transboundary.filter((t) => t.riverKey === river.key);
       let box: BBox = [...river.bbox];
       for (const tb of directTb) {
@@ -375,7 +413,7 @@ export class CanvasMap {
           Math.max(box[3], tb.bbox[3]),
         ];
       }
-      this.flyToBounds(box, 42, 0.08);
+      this.flyToBounds(box, 36, upperBias);
     }
     return river;
   }
@@ -442,14 +480,12 @@ export class CanvasMap {
       for (const st of selected.states) this.highlightedStates.add(st.toLowerCase());
     }
 
-    // Surface nearby linked Tier-1 POIs + Ramsar sites along active cascade!
     for (const poi of this.data.pois) {
       if (poi.riverKey && this.cascade.allActive.has(poi.riverKey)) {
         this.linkedPoiIds.add(poi.id);
       }
     }
 
-    // Link Ramsar wetlands proximate to any active river in the cascade (<= 0.14 deg of spine)
     const activeEntities = [...this.cascade.allActive]
       .map((k) => this.data.hydroIndex.rivers[k])
       .filter(Boolean);
@@ -479,7 +515,6 @@ export class CanvasMap {
     }
   }
 
-  // Lazy loaders
   private async ensureDistricts(silent: boolean): Promise<void> {
     if (this.districts.length) return;
     try {
@@ -488,7 +523,7 @@ export class CanvasMap {
       this.dynDirty = true;
       this.scheduleRender();
     } catch {
-      // ignore non-critical background error; retried next time
+      // ignore non-critical background error
     }
   }
 
@@ -524,7 +559,6 @@ export class CanvasMap {
       }
       const viewBox = getViewportBBox(this.cam, this.viewW, this.viewH, 40);
       const intersecting = this.lod1Index.filter((c) => bboxesIntersect(c.bbox, viewBox));
-      // Cap concurrent chunk fetches to 3 nearest/smallest viewport chunks
       const toFetch = intersecting
         .filter((c) => !this.lod1LoadedSlugs.has(c.slug) && !this.lod1Requested.has(c.slug))
         .slice(0, 3);
@@ -543,20 +577,32 @@ export class CanvasMap {
           });
       }
     } catch {
-      // ignore if index fetch temporarily unavailable
+      // ignore
     }
   }
 
+  private isFeatureVisibleAtCurrentZoom(feat: MajorRiverFeature): boolean {
+    if (this.cascade) {
+      if (this.cascade.selected.has(feat.riverKey) || this.cascade.downstream.has(feat.riverKey)) {
+        return true;
+      }
+      if (this.cascade.upstream.has(feat.riverKey)) {
+        const ent = this.data.hydroIndex.rivers[feat.riverKey];
+        if (ent && ent.parentKey === this.cascade.selectedKey) return true;
+        return feat.lengthKm >= minVisibleRiverKm(this.cam.scale * 1.25);
+      }
+    }
+    return feat.lengthKm >= minVisibleRiverKm(this.cam.scale);
+  }
+
   /**
-   * Exact geometric hit-testing (20px touch halo) across all visible layers.
-   * Returns an optional dam cluster to zoom into, or sorted hit candidates.
+   * Exact geometric hit-testing (20px touch halo) across currently visible layers.
    */
   hitTest(
     tx: number,
     ty: number,
     haloPx = 20
   ): { zoomCluster?: DamCluster; candidates: HitCandidate[] } {
-    // 1. Check visible Dam Cluster badges first so tapping a cluster smoothly expands it
     if (this.toggles.dams) {
       for (const cl of this.visibleDamClusters) {
         if (Math.hypot(tx - cl.sx, ty - cl.sy) <= 22) {
@@ -568,7 +614,7 @@ export class CanvasMap {
     const candidates: HitCandidate[] = [];
     const [tapLon, tapLat] = unprojectScreen(tx, ty, this.cam, this.viewW, this.viewH);
 
-    // 2. Point features: POIs (active surfaced or Vedic IVC), Dams, Cities
+    // 1. Point features: POIs
     const showAllPois = this.cam.scale >= 30;
     for (const poi of this.data.pois) {
       if (poi.category === "ivc" && !this.toggles.vedicMode) continue;
@@ -591,6 +637,7 @@ export class CanvasMap {
       }
     }
 
+    // 2. Single Dams
     if (this.toggles.dams) {
       for (const s of this.visibleDamSingles) {
         const d = Math.hypot(tx - s.sx, ty - s.sy);
@@ -606,7 +653,7 @@ export class CanvasMap {
       }
     }
 
-    // 3. Ramsar Wetlands (polygons + recent circles)
+    // 3. Ramsar Wetlands
     if (this.toggles.ramsar || this.linkedRamsarIds.size > 0) {
       for (const site of this.data.ramsarSites) {
         if (!this.toggles.ramsar && !this.linkedRamsarIds.has(site.id)) continue;
@@ -618,7 +665,8 @@ export class CanvasMap {
           this.viewH
         );
         const dCenter = Math.hypot(tx - cx, ty - cy);
-        const inside = pointInBBox(tapLon, tapLat, site.bbox) && pointInFlatRings(tapLon, tapLat, site.rings);
+        const inside =
+          pointInBBox(tapLon, tapLat, site.bbox) && pointInFlatRings(tapLon, tapLat, site.rings);
         if (inside || dCenter <= haloPx) {
           candidates.push({
             id: site.id,
@@ -642,7 +690,10 @@ export class CanvasMap {
           this.viewH
         );
         const dCenter = Math.hypot(tx - cx, ty - cy);
-        if (dCenter <= haloPx || (pointInBBox(tapLon, tapLat, lake.bbox) && pointInFlatRings(tapLon, tapLat, lake.rings))) {
+        if (
+          dCenter <= haloPx ||
+          (pointInBBox(tapLon, tapLat, lake.bbox) && pointInFlatRings(tapLon, tapLat, lake.rings))
+        ) {
           candidates.push({
             id: lake.id,
             label: lake.name,
@@ -654,18 +705,23 @@ export class CanvasMap {
       }
     }
 
-    // 5. Major Rivers (deduplicated by riverKey)
+    // 5. Visible Major Rivers (deduplicated by riverKey, significance-weighted at overview zoom)
     const viewBox = getViewportBBox(this.cam, this.viewW, this.viewH, haloPx + 12);
     const seenRiverKeys = new Map<string, HitCandidate>();
+    const isOverview = this.cam.scale < 24;
     for (const feat of this.data.majorRivers) {
+      if (!this.isFeatureVisibleAtCurrentZoom(feat)) continue;
       if (!bboxesIntersect(feat.bbox, viewBox)) continue;
-      const d = minScreenDistanceToParts(tx, ty, feat.parts, this.cam, this.viewW, this.viewH);
-      if (d <= haloPx) {
+      const rawDist = minScreenDistanceToParts(tx, ty, feat.parts, this.cam, this.viewW, this.viewH);
+      if (rawDist <= haloPx) {
         const entity = this.data.riversByFeatureIndex.get(feat.featureIndex);
         if (!entity) continue;
+        // At overview zoom, favor major trunk rivers so nearby tributaries don't outrank them
+        const trunkBonus = isOverview ? Math.min(5.5, Math.log10(Math.max(50, entity.totalLengthKm)) * 1.6) : 0;
+        const effectiveDist = Math.max(0.2, rawDist - trunkBonus);
         const dispName = getDisplayRiverName(entity.name, this.toggles.vedicMode, entity.basin);
         const prev = seenRiverKeys.get(entity.key);
-        if (!prev || d < prev.distPx) {
+        if (!prev || effectiveDist < prev.distPx) {
           const tbHits = this.data.transboundary.filter(
             (t) => t.riverKey === entity.key || t.rootRiverKey === entity.rootKey
           );
@@ -673,7 +729,7 @@ export class CanvasMap {
             id: `river_${entity.key}`,
             label: dispName,
             sublabel: `${entity.basin} · ${Math.round(entity.totalLengthKm)} km`,
-            distPx: d,
+            distPx: effectiveDist,
             target: { kind: "river", river: entity, transboundaryHits: tbHits },
           });
         }
@@ -692,14 +748,14 @@ export class CanvasMap {
             id: `tb_${ext.id}`,
             label: `${ext.foreignName} (${ext.riverName})`,
             sublabel: `${ext.segmentType === "upstream_origin" ? "Origin" : "Mouth"} · ${ext.region}`,
-            distPx: d + 1.5,
+            distPx: d + 2,
             target: { kind: "transboundary", ext, river },
           });
         }
       }
     }
 
-    // 7. Loaded LOD1 Minor Streams (tappable when visible!)
+    // 7. Loaded LOD1 Minor Streams
     if (this.toggles.minorStreams && this.cam.scale >= 70) {
       for (const feats of this.lod1LoadedSlugs.values()) {
         for (const st of feats) {
@@ -742,7 +798,7 @@ export class CanvasMap {
       }
     }
 
-    // 9. Cities (when visible at zoom)
+    // 9. Cities
     if (this.toggles.cities && this.cam.scale >= 22) {
       for (const city of this.data.cities) {
         if (city.tier === 2 && this.cam.scale < 62) continue;
@@ -794,32 +850,40 @@ export class CanvasMap {
   private onFrame = (nowMs: number): void => {
     this.rafId = null;
     if (this.destroyed) return;
-    const dt = this.lastFrameMs ? Math.min(0.05, (nowMs - this.lastFrameMs) / 1000) : 0.016;
+    const dt = this.lastFrameMs ? Math.min(0.06, (nowMs - this.lastFrameMs) / 1000) : 0.016;
     this.lastFrameMs = nowMs;
 
-    // Advance camera animation if active
     if (this.camAnim) {
       const elapsed = nowMs - this.camAnim.startMs;
       const rawT = Math.min(1, elapsed / this.camAnim.durationMs);
       const ease = 1 - Math.pow(1 - rawT, 3);
       this.cam = {
-        centerLon: this.camAnim.from.centerLon + (this.camAnim.to.centerLon - this.camAnim.from.centerLon) * ease,
-        centerLat: this.camAnim.from.centerLat + (this.camAnim.to.centerLat - this.camAnim.from.centerLat) * ease,
+        centerLon:
+          this.camAnim.from.centerLon +
+          (this.camAnim.to.centerLon - this.camAnim.from.centerLon) * ease,
+        centerLat:
+          this.camAnim.from.centerLat +
+          (this.camAnim.to.centerLat - this.camAnim.from.centerLat) * ease,
         scale: this.camAnim.from.scale + (this.camAnim.to.scale - this.camAnim.from.scale) * ease,
       };
       this.baseDirty = true;
       this.dynDirty = true;
+      this.callbacks.onCameraChange?.(this.cam);
       if (rawT >= 1) {
         this.camAnim = null;
-        this.callbacks.onCameraChange?.(this.cam);
         if (this.toggles.minorStreams && this.cam.scale >= 70) void this.maybeLoadVisibleLod1();
+        if (this.cam.scale >= 34 && !this.districts.length) void this.ensureDistricts(true);
       }
     }
 
-    // Advance downstream pulse phase when a cascade or drop animation is active
-    const animatingPulses = this.cascade !== null || this.dropState !== null;
+    const docHidden = typeof document !== "undefined" && document.hidden;
+    const animatingPulses =
+      !docHidden &&
+      this.toggles.flowMode &&
+      (this.cascade !== null || this.dropState !== null);
+
     if (animatingPulses) {
-      this.flowPhase = (this.flowPhase + dt * 0.45) % 1;
+      this.flowPhase = (this.flowPhase + dt * 0.36) % 1;
       this.dynDirty = true;
     }
 
@@ -832,12 +896,17 @@ export class CanvasMap {
       this.dynDirty = false;
     }
 
-    if (this.camAnim !== null || animatingPulses) {
+    if (this.camAnim !== null) {
       this.scheduleRender();
+    } else if (animatingPulses && this.pulseTimer === null) {
+      // Throttle steady-state pulse animation to ~22 FPS so Snapdragon 680 stays cool & responsive
+      this.pulseTimer = setTimeout(() => {
+        this.pulseTimer = null;
+        this.scheduleRender();
+      }, 45);
     }
   };
 
-  /** Force an immediate synchronous render (useful for deterministic headless tests) */
   renderNow(): void {
     if (this.baseDirty) {
       this.renderBaseLayer();
@@ -913,7 +982,14 @@ export class CanvasMap {
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 
     // 1. Ocean Radial Gradient
-    const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+    const grad = ctx.createRadialGradient(
+      w * 0.5,
+      h * 0.45,
+      20,
+      w * 0.5,
+      h * 0.5,
+      Math.max(w, h) * 0.85
+    );
     grad.addColorStop(0, pal.oceanInner);
     grad.addColorStop(1, pal.oceanOuter);
     ctx.fillStyle = grad;
@@ -949,7 +1025,7 @@ export class CanvasMap {
       ctx.fillStyle = isHighlighted ? pal.stateHighlightFill : pal.landFill;
       ctx.fill("evenodd");
       ctx.strokeStyle = isHighlighted ? pal.stateHighlightStroke : pal.stateBorder;
-      ctx.lineWidth = isHighlighted ? 1.4 : 0.95;
+      ctx.lineWidth = isHighlighted ? 1.35 : 0.9;
       ctx.stroke();
     }
 
@@ -964,13 +1040,18 @@ export class CanvasMap {
         ctx.fillStyle = pal.basinPalette[b.colorIndex];
         ctx.fill("evenodd");
         ctx.strokeStyle = isSelectedBasin ? pal.cascadeSelected : "rgba(70,95,125,0.35)";
-        ctx.lineWidth = isSelectedBasin ? 2 : 0.9;
+        ctx.lineWidth = isSelectedBasin ? 2 : 0.85;
         ctx.stroke();
       }
     }
 
     // 5. Official 733 Survey of India Districts
-    if (this.districts.length > 0 && (this.cam.scale >= 34 || this.highlightedDistrictCodes.size > 0 || this.highlightedDistrictNames.size > 0)) {
+    if (
+      this.districts.length > 0 &&
+      (this.cam.scale >= 34 ||
+        this.highlightedDistrictCodes.size > 0 ||
+        this.highlightedDistrictNames.size > 0)
+    ) {
       const drawAllBorders = this.cam.scale >= 34;
       for (let i = 0; i < this.districts.length; i++) {
         const dt = this.districts[i];
@@ -984,99 +1065,21 @@ export class CanvasMap {
           ctx.fillStyle = pal.districtHighlightFill;
           ctx.fill("evenodd");
           ctx.strokeStyle = pal.districtHighlightStroke;
-          ctx.lineWidth = 1.1;
+          ctx.lineWidth = 0.95;
           ctx.stroke();
         } else {
           ctx.strokeStyle = pal.districtBorder;
-          ctx.lineWidth = 0.55;
+          ctx.lineWidth = 0.5;
           ctx.stroke();
         }
       }
     }
 
-    // 6. Compass Rose (below top bar) & Dynamic Scale Bar (clears selection bar when open)
-    this.drawCompassRose(ctx, pal, w - 28, 122);
-    this.drawScaleBar(ctx, pal, 16, this.selection ? h - 108 : h - 20);
-
-    ctx.restore();
-  }
-
-  private drawCompassRose(ctx: CanvasRenderingContext2D, pal: ThemePalette, cx: number, cy: number): void {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, 15, 0, Math.PI * 2);
-    ctx.fillStyle = pal.compassBg;
-    ctx.fill();
-    ctx.strokeStyle = pal.compassStroke;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    // North arrow
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - 10);
-    ctx.lineTo(cx - 3.5, cy);
-    ctx.lineTo(cx + 3.5, cy);
-    ctx.closePath();
-    ctx.fillStyle = pal.compassAccent;
-    ctx.fill();
-
-    // South arrow
-    ctx.beginPath();
-    ctx.moveTo(cx, cy + 10);
-    ctx.lineTo(cx - 3.5, cy);
-    ctx.lineTo(cx + 3.5, cy);
-    ctx.closePath();
-    ctx.fillStyle = pal.compassStroke;
-    ctx.fill();
-
-    ctx.font = "700 8px Inter, system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = pal.compassAccent;
-    ctx.fillText("N", cx, cy - 18);
-    ctx.restore();
-  }
-
-  private drawScaleBar(ctx: CanvasRenderingContext2D, pal: ThemePalette, x: number, y: number): void {
-    const kmPerDeg = kmPerLonDegAtLat(this.cam.centerLat);
-    const kmPerPx = kmPerDeg / this.cam.scale;
-    const targetKm = kmPerPx * 82;
-    const steps = [5, 10, 20, 50, 100, 200, 300, 500, 1000];
-    let chosenKm = 100;
-    for (const s of steps) {
-      if (s <= targetKm * 1.25) chosenKm = s;
-    }
-    const barPx = Math.max(28, Math.min(110, chosenKm / kmPerPx));
-
-    ctx.save();
-    ctx.fillStyle = pal.scaleBarBg;
-    if (typeof ctx.roundRect === "function") {
-      ctx.beginPath();
-      ctx.roundRect(x - 4, y - 16, barPx + 10, 20, 4);
-      ctx.fill();
-    } else {
-      ctx.fillRect(x - 4, y - 16, barPx + 10, 20);
-    }
-
-    ctx.strokeStyle = pal.scaleBarStroke;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(x, y - 4);
-    ctx.lineTo(x, y);
-    ctx.lineTo(x + barPx, y);
-    ctx.lineTo(x + barPx, y - 4);
-    ctx.stroke();
-
-    ctx.font = "600 10px Inter, system-ui, sans-serif";
-    ctx.fillStyle = pal.scaleBarText;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "bottom";
-    ctx.fillText(`${chosenKm} km`, x + 2, y - 3);
     ctx.restore();
   }
 
   // -------------------------------------------------------------------------
-  // Layer 2: 60 FPS Dynamic Layer (Rivers, Cascade, Pulses, Overlays, Labels)
+  // Layer 2: Dynamic Hydrology Layer (Rivers, Cascade, Pulses, Overlays, Labels)
   // -------------------------------------------------------------------------
 
   private renderDynamicLayer(): void {
@@ -1086,7 +1089,7 @@ export class CanvasMap {
     const h = this.viewH;
     const camMy = mercatorY(this.cam.centerLat);
     const viewBox = getViewportBBox(this.cam, w, h, 36);
-    const zoomFactor = Math.max(0.85, Math.min(2.1, Math.sqrt(this.cam.scale / 14)));
+    const zoomFactor = Math.max(0.75, Math.min(1.85, Math.sqrt(this.cam.scale / 16)));
     const hasCascade = this.cascade !== null;
 
     ctx.save();
@@ -1098,7 +1101,7 @@ export class CanvasMap {
     // 1. Loaded LOD1 Minor Streams (deep zoom)
     if (this.toggles.minorStreams && this.cam.scale >= 70 && this.lod1LoadedSlugs.size > 0) {
       ctx.strokeStyle = hasCascade ? pal.riverDimmed : pal.riverMinor;
-      ctx.lineWidth = 0.85;
+      ctx.lineWidth = 0.8;
       for (const feats of this.lod1LoadedSlugs.values()) {
         for (let i = 0; i < feats.length; i++) {
           const st = feats[i];
@@ -1113,17 +1116,17 @@ export class CanvasMap {
       }
     }
 
-    // 2. Vedic Ghaggar–Saraswati Paleochannel (dashed golden path)
+    // 2. Vedic Ghaggar–Saraswati Paleochannel
     if (this.toggles.vedicMode) {
       ctx.save();
       ctx.setLineDash([7, 5]);
       ctx.strokeStyle = pal.vedicSaraswati;
-      ctx.lineWidth = 2.6;
+      ctx.lineWidth = 2.4;
       this.strokeFlatParts(ctx, [SARASWATI_PALEO_CHANNEL], camMy);
       ctx.restore();
     }
 
-    // 3. NWDA Inter-Basin Links (violet dashed corridors)
+    // 3. NWDA Inter-Basin Links
     if (this.toggles.links) {
       ctx.save();
       ctx.setLineDash([6, 4]);
@@ -1132,28 +1135,42 @@ export class CanvasMap {
         if (!bboxesIntersect(lk.bbox, viewBox)) continue;
         const isSel = this.selection?.kind === "interbasin_link" && this.selection.link.id === lk.id;
         ctx.strokeStyle = isSel ? pal.cascadeSelected : pal.linkLine;
-        ctx.lineWidth = isSel ? 3.2 : 1.7;
+        ctx.lineWidth = isSel ? 3.1 : 1.6;
         this.strokeFlatParts(ctx, lk.parts, camMy);
       }
       ctx.restore();
     }
 
-    // 4. Transboundary Dashed Continuations (outside-India origins & mouths)
+    // 4. Transboundary Dashed Continuations
     if (this.toggles.transboundary) {
       ctx.save();
-      ctx.setLineDash([6, 5]);
       for (let i = 0; i < this.data.transboundary.length; i++) {
         const ext = this.data.transboundary[i];
         if (!bboxesIntersect(ext.bbox, viewBox)) continue;
-        const isActive =
+        const isDirectSelected =
           (this.selection?.kind === "transboundary" && this.selection.ext.id === ext.id) ||
-          Boolean(this.cascade && this.cascade.allActive.has(ext.riverKey));
-        ctx.strokeStyle = isActive ? pal.transboundaryActive : pal.transboundaryMuted;
-        ctx.lineWidth = isActive ? 2.8 * zoomFactor : 1.55;
+          Boolean(this.cascade && this.cascade.selected.has(ext.riverKey));
+        const isInCascade =
+          !isDirectSelected && Boolean(this.cascade && this.cascade.allActive.has(ext.riverKey));
+
+        if (!isDirectSelected && !isInCascade && hasCascade) continue;
+
+        ctx.setLineDash(isDirectSelected ? [6, 4] : [4, 4]);
+        ctx.strokeStyle = isDirectSelected
+          ? pal.transboundaryActive
+          : isInCascade
+            ? pal.riverMinor
+            : pal.transboundaryMuted;
+        ctx.lineWidth = isDirectSelected
+          ? Math.min(3.2, 2.2 * zoomFactor)
+          : isInCascade
+            ? 1.25
+            : this.cam.scale < 16
+              ? 0.95
+              : 1.25;
         this.strokeFlatParts(ctx, [ext.pts], camMy);
 
-        // Endpoint circle marker when active
-        if (isActive) {
+        if (isDirectSelected) {
           const endPt =
             ext.segmentType === "upstream_origin"
               ? [ext.pts[0], ext.pts[1]]
@@ -1174,62 +1191,104 @@ export class CanvasMap {
       ctx.restore();
     }
 
-    // 5. Major Rivers (base non-cascade pass, then 4-tier cascade pass on top)
-    const cascadeFeatures: Array<{ feat: MajorRiverFeature; tier: 1 | 2 | 3 | 4 }> = [];
+    // 5. Progressive Cartographic Major Rivers
+    const cascadeFeatures: Array<{
+      feat: MajorRiverFeature;
+      tier: 1 | 2 | 3 | 4;
+      isDirectTrib: boolean;
+    }> = [];
+
     for (let i = 0; i < this.data.majorRivers.length; i++) {
       const f = this.data.majorRivers[i];
       if (!bboxesIntersect(f.bbox, viewBox)) continue;
 
       if (this.cascade) {
         if (this.cascade.selected.has(f.riverKey)) {
-          cascadeFeatures.push({ feat: f, tier: 1 });
-          continue;
-        }
-        if (this.cascade.upstream.has(f.riverKey)) {
-          cascadeFeatures.push({ feat: f, tier: 2 });
+          cascadeFeatures.push({ feat: f, tier: 1, isDirectTrib: false });
           continue;
         }
         if (this.cascade.downstream.has(f.riverKey)) {
-          cascadeFeatures.push({ feat: f, tier: 3 });
+          cascadeFeatures.push({ feat: f, tier: 3, isDirectTrib: false });
+          continue;
+        }
+        if (this.cascade.upstream.has(f.riverKey)) {
+          if (!this.isFeatureVisibleAtCurrentZoom(f)) continue;
+          const ent = this.data.hydroIndex.rivers[f.riverKey];
+          const isDirectTrib = Boolean(ent && ent.parentKey === this.cascade.selectedKey);
+          cascadeFeatures.push({ feat: f, tier: 2, isDirectTrib });
           continue;
         }
         if (this.cascade.system.has(f.riverKey)) {
-          cascadeFeatures.push({ feat: f, tier: 4 });
+          if (!this.isFeatureVisibleAtCurrentZoom(f)) continue;
+          cascadeFeatures.push({ feat: f, tier: 4, isDirectTrib: false });
           continue;
         }
       }
 
-      ctx.strokeStyle = hasCascade ? pal.riverDimmed : pal.riverBase;
-      ctx.lineWidth = f.strokeWeight * zoomFactor * (hasCascade ? 0.72 : 1);
+      if (!this.isFeatureVisibleAtCurrentZoom(f)) continue;
+
+      if (hasCascade) {
+        ctx.strokeStyle = pal.riverDimmed;
+        ctx.lineWidth = Math.max(0.55, f.strokeWeight * 0.42);
+      } else if (f.lengthKm >= 500) {
+        ctx.strokeStyle = pal.riverBase;
+        ctx.lineWidth = Math.min(2.35, Math.max(1.35, f.strokeWeight * 0.62 * zoomFactor));
+      } else if (f.lengthKm >= 260) {
+        ctx.strokeStyle = pal.riverBase;
+        ctx.lineWidth = Math.min(1.5, Math.max(0.9, f.strokeWeight * 0.45 * zoomFactor));
+      } else {
+        ctx.strokeStyle = pal.riverMinor;
+        ctx.lineWidth = Math.min(1.15, Math.max(0.62, f.strokeWeight * 0.34 * zoomFactor));
+      }
       this.strokeFlatParts(ctx, f.parts, camMy);
     }
 
-    // Render 4-tier cascade back-to-front: 4 (system) -> 3 (downstream) -> 2 (upstream) -> 1 (selected)
+    // Render 4-tier cascade back-to-front: 4 (system) -> 2 (upstream) -> 3 (downstream) -> 1 (selected)
     if (cascadeFeatures.length > 0) {
-      cascadeFeatures.sort((a, b) => b.tier - a.tier);
+      const orderRank: Record<1 | 2 | 3 | 4, number> = { 4: 0, 2: 1, 3: 2, 1: 3 };
+      cascadeFeatures.sort((a, b) => orderRank[a.tier] - orderRank[b.tier]);
+
+      // Pass A: subtle luminous outer halo ONLY under Tier-1 selected river
+      const haloColor =
+        this.themeId === "neon" ? "rgba(34, 211, 238, 0.30)" : "rgba(8, 145, 178, 0.26)";
+      ctx.strokeStyle = haloColor;
+      ctx.lineWidth = Math.min(8.5, Math.max(5.8, 5.2 * zoomFactor));
       for (let i = 0; i < cascadeFeatures.length; i++) {
-        const { feat, tier } = cascadeFeatures[i];
+        if (cascadeFeatures[i].tier === 1) {
+          this.strokeFlatParts(ctx, cascadeFeatures[i].feat.parts, camMy);
+        }
+      }
+
+      // Pass B: crisp tiered strokes
+      for (let i = 0; i < cascadeFeatures.length; i++) {
+        const { feat, tier, isDirectTrib } = cascadeFeatures[i];
         if (tier === 4) {
-          ctx.strokeStyle = pal.cascadeSystem;
-          ctx.lineWidth = Math.max(1.6, feat.strokeWeight * zoomFactor * 1.1);
+          ctx.strokeStyle = pal.riverDimmed;
+          ctx.lineWidth = Math.max(0.75, Math.min(1.2, feat.strokeWeight * 0.42 * zoomFactor));
+        } else if (tier === 2) {
+          if (isDirectTrib && feat.lengthKm >= 140) {
+            ctx.strokeStyle = pal.cascadeUpstream;
+            ctx.lineWidth = Math.max(1.25, Math.min(2.1, feat.strokeWeight * 0.62 * zoomFactor));
+          } else {
+            ctx.strokeStyle = pal.riverMinor;
+            ctx.lineWidth = Math.max(0.75, Math.min(1.25, feat.strokeWeight * 0.44 * zoomFactor));
+          }
         } else if (tier === 3) {
           ctx.strokeStyle = pal.cascadeDownstream;
-          ctx.lineWidth = Math.max(2.6, feat.strokeWeight * zoomFactor * 1.45);
-        } else if (tier === 2) {
-          ctx.strokeStyle = pal.cascadeUpstream;
-          ctx.lineWidth = Math.max(2.3, feat.strokeWeight * zoomFactor * 1.3);
+          ctx.lineWidth = Math.max(2.2, Math.min(3.2, feat.strokeWeight * 0.88 * zoomFactor));
         } else {
           ctx.strokeStyle = pal.cascadeSelected;
-          ctx.lineWidth = Math.max(3.6, feat.strokeWeight * zoomFactor * 1.75);
+          ctx.lineWidth = Math.max(3.0, Math.min(4.2, feat.strokeWeight * 1.15 * zoomFactor));
         }
         this.strokeFlatParts(ctx, feat.parts, camMy);
       }
 
-      // Animated downstream water-flow pulse dots along active spines (Tiers 1, 2, 3)
-      this.drawFlowPulses(ctx, pal, camMy);
+      if (this.toggles.flowMode) {
+        this.drawFlowPulses(ctx, pal, camMy);
+      }
     }
 
-    // 6. Glacial Lakes (when toggle ON)
+    // 6. Glacial Lakes
     if (this.toggles.glacial && this.glacialLakes.length > 0) {
       for (let i = 0; i < this.glacialLakes.length; i++) {
         const lake = this.glacialLakes[i];
@@ -1248,7 +1307,7 @@ export class CanvasMap {
       }
     }
 
-    // 7. Ramsar Wetlands (all 103 sites if toggle ON, PLUS auto-surfaced linked sites!)
+    // 7. Ramsar Wetlands
     for (let i = 0; i < this.data.ramsarSites.length; i++) {
       const site = this.data.ramsarSites[i];
       const surfaced = this.linkedRamsarIds.has(site.id);
@@ -1260,12 +1319,12 @@ export class CanvasMap {
       ctx.fillStyle = pal.ramsarFill;
       ctx.fill("evenodd");
       ctx.strokeStyle = isSelected || surfaced ? pal.ramsarActive : pal.ramsarStroke;
-      ctx.lineWidth = isSelected || surfaced ? 1.8 : 1.05;
+      ctx.lineWidth = isSelected || surfaced ? 1.7 : 0.95;
       ctx.stroke();
 
       const [rx, ry] = projectLonLat(site.centroid[0], site.centroid[1], this.cam, w, h);
       ctx.beginPath();
-      ctx.arc(rx, ry, surfaced || isSelected ? 4.4 : 2.9, 0, Math.PI * 2);
+      ctx.arc(rx, ry, surfaced || isSelected ? 4.2 : 2.5, 0, Math.PI * 2);
       ctx.fillStyle = surfaced || isSelected ? pal.ramsarActive : pal.ramsarStroke;
       ctx.fill();
       if (surfaced || isSelected) {
@@ -1275,7 +1334,7 @@ export class CanvasMap {
       }
     }
 
-    // 8. CWC Dams (44px screen-grid clustering + single pins at deep zoom)
+    // 8. CWC Dams
     this.visibleDamClusters = [];
     this.visibleDamSingles = [];
     if (this.toggles.dams && this.dams.length > 0) {
@@ -1283,7 +1342,6 @@ export class CanvasMap {
       this.visibleDamClusters = clusters;
       this.visibleDamSingles = singles;
 
-      // Singles
       for (let i = 0; i < singles.length; i++) {
         const s = singles[i];
         const isSel = this.selection?.kind === "dam" && this.selection.dam.id === s.dam.id;
@@ -1299,7 +1357,6 @@ export class CanvasMap {
         ctx.stroke();
       }
 
-      // Cluster badges
       ctx.font = "700 10px Inter, system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -1318,7 +1375,7 @@ export class CanvasMap {
       }
     }
 
-    // 9. Curated POIs (auto-surfaced along cascade, or visible at regional zoom, or IVC sites in Vedic mode)
+    // 9. Curated POIs
     for (let i = 0; i < this.data.pois.length; i++) {
       const poi = this.data.pois[i];
       if (poi.category === "ivc" && !this.toggles.vedicMode) continue;
@@ -1329,10 +1386,9 @@ export class CanvasMap {
       if (!pointInBBox(poi.lon, poi.lat, viewBox)) continue;
 
       const [px, py] = projectLonLat(poi.lon, poi.lat, this.cam, w, h);
-      const radius = surfaced || isSelected ? 5.2 : 3.6;
+      const radius = surfaced || isSelected ? 5.0 : 3.5;
       ctx.beginPath();
       if (poi.category === "ivc") {
-        // Diamond icon for Indus Valley Civilization sites
         ctx.moveTo(px, py - radius - 1);
         ctx.lineTo(px + radius + 1, py);
         ctx.lineTo(px, py + radius + 1);
@@ -1344,11 +1400,11 @@ export class CanvasMap {
       ctx.fillStyle = pal.poiColors[poi.category];
       ctx.fill();
       ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = surfaced || isSelected ? 1.8 : 1.1;
+      ctx.lineWidth = surfaced || isSelected ? 1.7 : 1.1;
       ctx.stroke();
     }
 
-    // 10. Zoom-Tiered Cities (dots)
+    // 10. Zoom-Tiered Cities
     if (this.toggles.cities && this.cam.scale >= 22) {
       for (let i = 0; i < this.data.cities.length; i++) {
         const c = this.data.cities[i];
@@ -1356,7 +1412,7 @@ export class CanvasMap {
         if (!pointInBBox(c.lon, c.lat, viewBox)) continue;
         const [cx, cy] = projectLonLat(c.lon, c.lat, this.cam, w, h);
         ctx.beginPath();
-        ctx.arc(cx, cy, c.tier === 1 ? 3.1 : 2.2, 0, Math.PI * 2);
+        ctx.arc(cx, cy, c.tier === 1 ? 3.0 : 2.1, 0, Math.PI * 2);
         ctx.fillStyle = c.tier === 1 ? pal.cityDotTier1 : pal.cityDotTier2;
         ctx.fill();
         ctx.strokeStyle = pal.labelRiverHalo;
@@ -1387,7 +1443,7 @@ export class CanvasMap {
       }
     }
 
-    // 12. Priority-Sorted Collision-Free Labels
+    // 12. Priority-Sorted Collision-Free Labels (reserving HUD & Scale Bar rectangles)
     this.drawLabels(ctx, pal, viewBox);
 
     ctx.restore();
@@ -1401,12 +1457,16 @@ export class CanvasMap {
     const cLon = this.cam.centerLon;
 
     ctx.fillStyle = pal.pulseDot;
+    const directUpstreams = [...this.cascade.upstream].filter((k) => {
+      const ent = this.data.hydroIndex.rivers[k];
+      return ent && ent.parentKey === this.cascade!.selectedKey && ent.totalLengthKm >= 160;
+    });
     const drawKeys = [
       ...this.cascade.selected,
-      ...this.cascade.upstream,
       ...this.cascade.downstream,
+      ...directUpstreams.slice(0, 8),
     ];
-    for (let kIdx = 0; kIdx < drawKeys.length && kIdx < 45; kIdx++) {
+    for (let kIdx = 0; kIdx < drawKeys.length; kIdx++) {
       const ent = this.data.hydroIndex.rivers[drawKeys[kIdx]];
       if (!ent || ent.spine.length < 2) continue;
       for (let p = 0; p < 3; p++) {
@@ -1417,7 +1477,7 @@ export class CanvasMap {
         const sy = halfH - (mercatorY(pt[1]) - camMy) * scale;
         if (sx < -10 || sx > this.viewW + 10 || sy < -10 || sy > this.viewH + 10) continue;
         ctx.beginPath();
-        ctx.arc(sx, sy, this.cascade.selected.has(ent.key) ? 2.8 : 2.1, 0, Math.PI * 2);
+        ctx.arc(sx, sy, this.cascade.selected.has(ent.key) ? 2.6 : 1.9, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -1429,6 +1489,11 @@ export class CanvasMap {
     occupied.length = 0;
     const w = this.viewW;
     const h = this.viewH;
+
+    // Reserve Top HUD, Right Rail (compass + zoom buttons), and Bottom-Left Scale Bar
+    occupied.push({ x0: 0, y0: 0, x1: w, y1: 92 });
+    occupied.push({ x0: w - 56, y0: 92, x1: w, y1: 236 });
+    occupied.push({ x0: 0, y0: h - 46, x1: 118, y1: h });
 
     const tryLabel = (
       text: string,
@@ -1444,7 +1509,7 @@ export class CanvasMap {
       ctx.font = font;
       const metrics = ctx.measureText(text);
       const tw = metrics.width || text.length * 6;
-      const th = 12;
+      const th = 13;
       const box: LabelBox = {
         x0: sx - tw * 0.5 - padX,
         y0: sy - th * 0.5 - padY,
@@ -1469,7 +1534,7 @@ export class CanvasMap {
       return true;
     };
 
-    // Priority 1: Selected & cascade rivers + active transboundary endpoint labels
+    // Priority 1: Selected & direct cascade rivers + direct transboundary origin/mouth
     if (this.cascade) {
       const sel = this.data.hydroIndex.rivers[this.cascade.selectedKey];
       if (sel) {
@@ -1478,7 +1543,7 @@ export class CanvasMap {
           getDisplayRiverName(sel.name, this.toggles.vedicMode, sel.basin),
           sx,
           sy - 10,
-          "700 12px Merriweather, Georgia, serif",
+          "700 12.5px Georgia, serif",
           pal.labelCascade,
           pal.labelRiverHalo
         );
@@ -1486,7 +1551,7 @@ export class CanvasMap {
 
       if (this.toggles.transboundary) {
         for (const ext of this.data.transboundary) {
-          if (!this.cascade.allActive.has(ext.riverKey)) continue;
+          if (!this.cascade.selected.has(ext.riverKey)) continue;
           const endPt =
             ext.segmentType === "upstream_origin"
               ? [ext.pts[0], ext.pts[1]]
@@ -1498,16 +1563,18 @@ export class CanvasMap {
             ey - 10,
             "600 10px Inter, system-ui, sans-serif",
             pal.transboundaryActive,
-            pal.labelRiverHalo
+            pal.labelRiverHalo,
+            6,
+            4
           );
         }
       }
 
       const cascadeList = [...this.cascade.downstream, ...this.cascade.upstream]
         .map((k) => this.data.hydroIndex.rivers[k])
-        .filter(Boolean)
+        .filter((r): r is RiverEntity => Boolean(r) && r.totalLengthKm >= 160)
         .sort((a, b) => b.totalLengthKm - a.totalLengthKm)
-        .slice(0, 12);
+        .slice(0, 10);
       for (const r of cascadeList) {
         if (!pointInBBox(r.labelPoint[0], r.labelPoint[1], viewBox)) continue;
         const [sx, sy] = projectLonLat(r.labelPoint[0], r.labelPoint[1], this.cam, w, h);
@@ -1515,7 +1582,7 @@ export class CanvasMap {
           getDisplayRiverName(r.name, this.toggles.vedicMode, r.basin),
           sx,
           sy - 8,
-          "600 10.5px Merriweather, Georgia, serif",
+          "600 10.5px Georgia, serif",
           pal.labelRiver,
           pal.labelRiverHalo
         );
@@ -1524,7 +1591,8 @@ export class CanvasMap {
 
     // Priority 2: Active / Surfaced Ramsar Sites & Linked POIs / IVC sites
     for (const poi of this.data.pois) {
-      const surfaced = this.linkedPoiIds.has(poi.id) || (poi.category === "ivc" && this.toggles.vedicMode);
+      const surfaced =
+        this.linkedPoiIds.has(poi.id) || (poi.category === "ivc" && this.toggles.vedicMode);
       if (!surfaced && this.cam.scale < 42) continue;
       if (!pointInBBox(poi.lon, poi.lat, viewBox)) continue;
       const [px, py] = projectLonLat(poi.lon, poi.lat, this.cam, w, h);
@@ -1554,11 +1622,13 @@ export class CanvasMap {
     }
 
     // Priority 3: Major Rivers in viewport (longest first)
-    const minLenKm = this.cam.scale < 22 ? 420 : this.cam.scale < 50 ? 180 : 60;
+    const minLenKm = this.cam.scale < 22 ? 520 : this.cam.scale < 50 ? 200 : 70;
     const riverCands = Object.values(this.data.hydroIndex.rivers)
-      .filter((r) => r.totalLengthKm >= minLenKm && pointInBBox(r.labelPoint[0], r.labelPoint[1], viewBox))
+      .filter(
+        (r) => r.totalLengthKm >= minLenKm && pointInBBox(r.labelPoint[0], r.labelPoint[1], viewBox)
+      )
       .sort((a, b) => b.totalLengthKm - a.totalLengthKm)
-      .slice(0, 32);
+      .slice(0, 22);
 
     for (const r of riverCands) {
       const [rx, ry] = projectLonLat(r.labelPoint[0], r.labelPoint[1], this.cam, w, h);
@@ -1566,7 +1636,7 @@ export class CanvasMap {
         getDisplayRiverName(r.name, this.toggles.vedicMode, r.basin),
         rx,
         ry - 7,
-        "italic 600 10px Merriweather, Georgia, serif",
+        "italic 600 10.5px Georgia, serif",
         pal.labelRiver,
         pal.labelRiverHalo
       );
@@ -1582,7 +1652,9 @@ export class CanvasMap {
           c.name,
           cx,
           cy + 10,
-          c.tier === 1 ? "600 10.5px Inter, system-ui, sans-serif" : "500 9.5px Inter, system-ui, sans-serif",
+          c.tier === 1
+            ? "600 10.5px Inter, system-ui, sans-serif"
+            : "500 9.5px Inter, system-ui, sans-serif",
           pal.labelCity,
           pal.labelRiverHalo
         );
@@ -1597,7 +1669,7 @@ export class CanvasMap {
         st.name.toUpperCase(),
         sx,
         sy,
-        "700 9px Inter, system-ui, sans-serif",
+        "700 8.5px Inter, system-ui, sans-serif",
         pal.labelState,
         pal.labelStateHalo,
         8,
@@ -1605,7 +1677,10 @@ export class CanvasMap {
       );
     }
 
-    if (this.cam.scale >= 44 && (this.highlightedDistrictCodes.size > 0 || this.highlightedDistrictNames.size > 0)) {
+    if (
+      this.cam.scale >= 44 &&
+      (this.highlightedDistrictCodes.size > 0 || this.highlightedDistrictNames.size > 0)
+    ) {
       for (const dt of this.districts) {
         const isLit =
           this.highlightedDistrictCodes.has(dt.dtcode) ||

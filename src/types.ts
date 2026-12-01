@@ -20,6 +20,7 @@ export interface LayerToggles {
   transboundary: boolean;
   fullSystem: boolean;
   vedicMode: boolean;
+  flowMode: boolean;
 }
 
 export interface StateFeature {

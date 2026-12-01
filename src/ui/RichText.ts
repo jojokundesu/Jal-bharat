@@ -1,5 +1,6 @@
 import { GlossaryFile, SpotlightsFile } from "../types";
 import { HistoryNav } from "./HistoryNav";
+import { ICONS } from "./icons";
 
 function escapeHtml(str: string): string {
   return str
@@ -248,7 +249,7 @@ export class GlossPopupController {
                   spot.mapTarget
                     ? `<button type="button" class="btn-gloss-primary" data-gloss-jump="${escapeHtml(
                         spot.mapTarget
-                      )}">📍 View on Map</button>`
+                      )}">${ICONS.pin} View on Map</button>`
                     : ""
                 }
                 ${

@@ -1,6 +1,12 @@
-const CACHE_SHELL = "jal-bharat-v2.1-shell";
-const CACHE_STATIC = "jal-bharat-v2.1-data";
-const CACHE_RUNTIME = "jal-bharat-v2.1-runtime";
+const CACHE_SHELL = "jal-bharat-v2.2-shell";
+const CACHE_STATIC = "jal-bharat-v2.2-data";
+const CACHE_RUNTIME = "jal-bharat-v2.2-runtime";
+
+const IS_LOCAL_OR_NATIVE =
+  self.location.hostname === "localhost" ||
+  self.location.hostname === "127.0.0.1" ||
+  self.location.protocol === "capacitor:" ||
+  self.location.protocol === "file:";
 
 const SHELL_ASSETS = [
   "./",
@@ -11,8 +17,6 @@ const SHELL_ASSETS = [
   "./icons/icon.svg",
 ];
 
-// Lightweight startup data & priority dossier packs (~4.6 MB total).
-// Large lazy layers (dams_slim, glacial_lakes, districts, lod1 chunks) are cached on demand.
 const STATIC_DATA_ASSETS = [
   "./maps/states.topo.json",
   "./maps/basins.topo.json",
@@ -29,21 +33,45 @@ const STATIC_DATA_ASSETS = [
   "./data/packs/north_india.json",
 ];
 
+async function addAssetsResiliently(cacheName, urls) {
+  const cache = await caches.open(cacheName);
+  await Promise.allSettled(
+    urls.map(async (u) => {
+      const res = await fetch(u);
+      if (res.ok) await cache.put(u, res);
+    })
+  );
+}
+
 self.addEventListener("install", (event) => {
+  if (IS_LOCAL_OR_NATIVE) {
+    self.skipWaiting();
+    return;
+  }
   event.waitUntil(
     Promise.all([
-      caches.open(CACHE_SHELL).then((cache) => cache.addAll(SHELL_ASSETS)),
-      caches.open(CACHE_STATIC).then((cache) => cache.addAll(STATIC_DATA_ASSETS)),
+      addAssetsResiliently(CACHE_SHELL, SHELL_ASSETS),
+      addAssetsResiliently(CACHE_STATIC, STATIC_DATA_ASSETS),
     ])
   );
 });
 
 self.addEventListener("activate", (event) => {
+  if (IS_LOCAL_OR_NATIVE) {
+    event.waitUntil(
+      caches
+        .keys()
+        .then((names) => Promise.all(names.map((n) => caches.delete(n))))
+        .then(() => self.registration.unregister())
+    );
+    return;
+  }
   const keep = new Set([CACHE_SHELL, CACHE_STATIC, CACHE_RUNTIME]);
   event.waitUntil(
-    caches.keys().then((names) =>
-      Promise.all(names.map((name) => (keep.has(name) ? null : caches.delete(name))))
-    ).then(() => self.clients.claim())
+    caches
+      .keys()
+      .then((names) => Promise.all(names.map((name) => (keep.has(name) ? null : caches.delete(name)))))
+      .then(() => self.clients.claim())
   );
 });
 
@@ -54,6 +82,7 @@ self.addEventListener("message", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
+  if (IS_LOCAL_OR_NATIVE) return;
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
@@ -61,7 +90,6 @@ self.addEventListener("fetch", (event) => {
 
   const pathname = url.pathname;
 
-  // Network-First for HTML/JS/CSS shell assets so updates roll out cleanly
   if (
     req.mode === "navigate" ||
     pathname.endsWith(".html") ||
@@ -83,7 +111,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-First for versioned static startup maps & regional packs
   if (
     pathname.includes("/data/") ||
     pathname.endsWith("states.topo.json") ||
@@ -108,7 +135,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-First on demand for lazy-loaded maps (dams_slim, glacial_lakes, districts, lod1_basins)
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;

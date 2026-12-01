@@ -1,3 +1,4 @@
+import { Capacitor } from "@capacitor/core";
 import { HydroMapLoader } from "./data/mapLoader";
 import { ContentPackBundle, loadContentPacks } from "./data/packLoader";
 import { CanvasMap } from "./map/CanvasMap";
@@ -13,6 +14,7 @@ import { BottomSheet } from "./ui/BottomSheet";
 import { RiverComparator } from "./ui/Comparator";
 import { DossierRenderer } from "./ui/DossierRenderer";
 import { HistoryNav } from "./ui/HistoryNav";
+import { ICONS } from "./ui/icons";
 import { QuizArena } from "./ui/QuizArena";
 import { GlossPopupController, RichTextEngine } from "./ui/RichText";
 import { SearchMatch, SmartSearch } from "./ui/Search";
@@ -68,9 +70,14 @@ export async function bootJalBharat(): Promise<JalBharatController> {
   const searchDropdown = document.getElementById("searchDropdown") as HTMLElement;
 
   const compareBtn = document.getElementById("compareBtn") as HTMLButtonElement;
-  const backupBtn = document.getElementById("backupBtn") as HTMLButtonElement;
+  const backupBtn = document.getElementById("backupBtn") as HTMLButtonElement | null;
   const themeToggleBtn = document.getElementById("themeToggleBtn") as HTMLButtonElement;
   const resetViewBtn = document.getElementById("resetViewBtn") as HTMLButtonElement;
+  const zoomInBtn = document.getElementById("zoomInBtn") as HTMLButtonElement | null;
+  const zoomOutBtn = document.getElementById("zoomOutBtn") as HTMLButtonElement | null;
+  const scaleLabelEl = document.getElementById("scaleLabel") as HTMLElement | null;
+  const scaleLineEl = document.getElementById("scaleLine") as HTMLElement | null;
+
   const examModeBtn = document.getElementById("examModeBtn") as HTMLButtonElement;
   const quizArenaBtn = document.getElementById("quizArenaBtn") as HTMLButtonElement;
   const cascadeBar = document.getElementById("cascadeBar") as HTMLElement;
@@ -90,6 +97,17 @@ export async function bootJalBharat(): Promise<JalBharatController> {
   const backupModal = document.getElementById("backupModal") as HTMLElement;
   const loadingToast = document.getElementById("loadingToast") as HTMLElement;
 
+  const bootOverlay = document.getElementById("bootOverlay") as HTMLElement | null;
+  const bootStatusText = document.getElementById("bootStatusText") as HTMLElement | null;
+  const bootBarFill = document.getElementById("bootBarFill") as HTMLElement | null;
+  const bootErrorActions = document.getElementById("bootErrorActions") as HTMLElement | null;
+
+  const setBootProgress = (pct: number, text: string) => {
+    if (bootStatusText) bootStatusText.textContent = text;
+    if (bootBarFill) bootBarFill.style.width = `${Math.max(8, Math.min(100, Math.round(pct)))}%`;
+    if (bootErrorActions) bootErrorActions.hidden = true;
+  };
+
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
   const showToast = (msg: string | null) => {
     if (toastTimer) {
@@ -105,13 +123,20 @@ export async function bootJalBharat(): Promise<JalBharatController> {
     loadingToast.hidden = false;
     toastTimer = setTimeout(() => {
       loadingToast.hidden = true;
-    }, 2800);
+    }, 2600);
   };
 
-  showToast("Loading official India hydrology atlas...");
+  setBootProgress(12, "Loading official Survey of India & NWIC maps…");
 
   const loader = new HydroMapLoader((msg) => showToast(msg));
-  const [data, packs] = await Promise.all([loader.loadStartup(), loadContentPacks()]);
+  const [data, packs] = await Promise.all([
+    loader.loadStartup((loaded, total, label) => {
+      const pct = 14 + (loaded / Math.max(1, total)) * 78;
+      setBootProgress(pct, `Loaded ${label} (${loaded}/${total})…`);
+    }),
+    loadContentPacks(),
+  ]);
+  setBootProgress(96, "Initializing hydrology engine…");
   showToast(null);
 
   const historyNav = new HistoryNav();
@@ -123,17 +148,23 @@ export async function bootJalBharat(): Promise<JalBharatController> {
   let vedicMode = false;
   let currentSelection: SelectionTarget | null = null;
 
-  const hideDisambig = () => {
+  const hideDisambig = (fromUi = true) => {
+    if (disambigPopup.hidden && !disambigPopup.innerHTML) return;
     disambigPopup.hidden = true;
     disambigPopup.innerHTML = "";
+    if (fromUi) historyNav.removeLayer("disambigPopup");
   };
 
+  let mapRef: CanvasMap | null = null;
   const sheet = new BottomSheet({
     sheetEl: bottomSheetEl,
     handleEl: sheetHandle,
     cycleBtn: sheetCycleBtn,
     scrollEl: sheetScroll,
     historyNav,
+    onUserDismiss: () => {
+      mapRef?.selectTarget(null);
+    },
   });
 
   const renderCascadeBreadcrumb = (riverKey: string | null) => {
@@ -180,10 +211,21 @@ export async function bootJalBharat(): Promise<JalBharatController> {
     });
   };
 
+  const syncScaleBar = () => {
+    if (!mapRef || !scaleLabelEl || !scaleLineEl) return;
+    const spec = mapRef.getScaleBarSpec();
+    scaleLabelEl.textContent = spec.label;
+    scaleLineEl.style.width = `${spec.widthPx}px`;
+  };
+
   const map = new CanvasMap(baseCanvas, dynCanvas, data, loader, {
     onLoadingToast: showToast,
+    onCameraChange: () => {
+      syncScaleBar();
+    },
     onSelect: (sel) => {
       currentSelection = sel;
+      hideDisambig();
       if (!sel) {
         sheet.setDetent("closed");
         renderCascadeBreadcrumb(null);
@@ -192,6 +234,7 @@ export async function bootJalBharat(): Promise<JalBharatController> {
       renderActiveDossier(sel);
     },
   });
+  mapRef = map;
 
   const dossierRenderer = new DossierRenderer({
     startup: data,
@@ -202,7 +245,10 @@ export async function bootJalBharat(): Promise<JalBharatController> {
       onSelectRiverKey: (key) => selectRiverByKey(key, true),
       onSelectRamsarId: (id) => selectRamsarById(id, true),
       onSelectPoiId: (id) => selectPoiById(id, true),
-      onCompareRiver: (key) => comparator.open(key),
+      onCompareRiver: (key) => {
+        hideDisambig();
+        comparator.open(key);
+      },
       onDropScrub: (riverKey, pct) => map.setDropProgress(riverKey, pct),
       onToast: (msg) => showToast(msg),
     },
@@ -227,13 +273,15 @@ export async function bootJalBharat(): Promise<JalBharatController> {
   };
 
   const selectRiverByKey = (riverKey: string, expandHalf = false) => {
-    const river = map.selectRiverByKey(riverKey, true);
+    hideDisambig();
+    const river = map.selectRiverByKey(riverKey, true, expandHalf ? 0.23 : 0.1);
     if (!river) return false;
     if (expandHalf) sheet.setDetent("half");
     return true;
   };
 
   const selectRiverByNameOrKey = (nameOrKey: string, flyTo = true): boolean => {
+    hideDisambig();
     const exactKey = data.hydroIndex.rivers[nameOrKey];
     if (exactKey) {
       map.selectRiverByKey(exactKey.key, flyTo);
@@ -252,6 +300,7 @@ export async function bootJalBharat(): Promise<JalBharatController> {
   };
 
   const selectRamsarById = (ramsarId: string, expandHalf = false) => {
+    hideDisambig();
     const site = data.ramsarSites.find((s) => s.id === ramsarId);
     if (!site) return;
     map.selectTarget({ kind: "ramsar", site });
@@ -260,6 +309,7 @@ export async function bootJalBharat(): Promise<JalBharatController> {
   };
 
   const selectPoiById = (poiId: string, expandHalf = false) => {
+    hideDisambig();
     const poi = data.pois.find((p) => p.id === poiId);
     if (poi) {
       const river = poi.riverKey ? data.hydroIndex.rivers[poi.riverKey] || null : null;
@@ -355,6 +405,7 @@ export async function bootJalBharat(): Promise<JalBharatController> {
   });
 
   const handleSearchPick = (match: SearchMatch) => {
+    hideDisambig();
     const p = match.payload;
     if (p.type === "river") {
       selectRiverByKey(p.riverKey, true);
@@ -394,6 +445,9 @@ export async function bootJalBharat(): Promise<JalBharatController> {
     }
   };
 
+  searchInput.addEventListener("focus", () => hideDisambig());
+  searchInput.addEventListener("input", () => hideDisambig());
+
   const search = new SmartSearch({
     inputEl: searchInput,
     clearBtn: clearSearchBtn,
@@ -410,40 +464,67 @@ export async function bootJalBharat(): Promise<JalBharatController> {
   const resize = () => {
     const rect = mapStage.getBoundingClientRect();
     map.resize(rect.width || window.innerWidth || 360, rect.height || window.innerHeight || 800);
+    syncScaleBar();
   };
   resize();
   map.resetView(false);
   map.renderNow();
+  syncScaleBar();
+
+  if (bootOverlay) {
+    bootOverlay.hidden = true;
+  }
 
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
   ro?.observe(mapStage);
   window.addEventListener("resize", resize);
 
   const showDisambiguation = (sx: number, sy: number, candidates: HitCandidate[]) => {
-    disambigPopup.innerHTML = `<div class="disambig-title">Nearby Features</div>`;
+    disambigPopup.innerHTML = `
+      <div class="disambig-head">
+        <span class="disambig-title">Nearby Features</span>
+        <button type="button" class="disambig-close" data-disambig-close aria-label="Close">×</button>
+      </div>
+    `;
+    disambigPopup
+      .querySelector("[data-disambig-close]")
+      ?.addEventListener("click", () => hideDisambig(true));
+
     for (const c of candidates) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "disambig-item";
       btn.innerHTML = `<strong>${esc(c.label)}</strong><span>${esc(c.sublabel)}</span>`;
       btn.addEventListener("click", () => {
-        hideDisambig();
+        hideDisambig(true);
         map.selectTarget(c.target);
-        if (c.target.kind === "river") map.flyToBounds(c.target.river.bbox, 52, 0.14);
+        if (c.target.kind === "river" && map.getCamera().scale < 20) {
+          map.flyToBounds(c.target.river.bbox, 46, 0.1);
+        }
       });
       disambigPopup.appendChild(btn);
     }
     const maxW = mapStage.clientWidth || 360;
     const maxH = mapStage.clientHeight || 800;
     const left = Math.max(10, Math.min(maxW - 246, sx - 110));
-    const top = Math.max(106, Math.min(maxH - 220, sy + 12));
+    const top = Math.max(106, Math.min(maxH - 230, sy + 12));
     disambigPopup.style.left = `${left}px`;
     disambigPopup.style.top = `${top}px`;
     disambigPopup.hidden = false;
+    historyNav.pushLayer("disambigPopup", () => hideDisambig(false));
   };
 
+  const onDocPointerDown = (e: PointerEvent) => {
+    if (disambigPopup.hidden) return;
+    const target = e.target as HTMLElement | null;
+    if (target && !disambigPopup.contains(target) && target !== dynCanvas) {
+      hideDisambig(true);
+    }
+  };
+  document.addEventListener("pointerdown", onDocPointerDown);
+
   const inputCtrl = new InputController(dynCanvas, map, {
-    onDismissPopup: hideDisambig,
+    onDismissPopup: () => hideDisambig(true),
     onDisambiguate: (sx, sy, candidates) => showDisambiguation(sx, sy, candidates),
     onTapIntercept: (sx, sy, candidates) => {
       if (!quiz.isActive()) return false;
@@ -452,26 +533,39 @@ export async function bootJalBharat(): Promise<JalBharatController> {
     },
   });
 
-  // Top HUD controls
+  // Top HUD & Map Zoom controls
   resetViewBtn.addEventListener("click", () => {
     hideDisambig();
     map.resetView(true);
   });
 
+  zoomInBtn?.addEventListener("click", () => {
+    hideDisambig();
+    map.zoomStep(1.65);
+  });
+
+  zoomOutBtn?.addEventListener("click", () => {
+    hideDisambig();
+    map.zoomStep(1 / 1.65);
+  });
+
   themeToggleBtn.addEventListener("click", () => {
+    hideDisambig();
     currentTheme = currentTheme === "daylight" ? "neon" : "daylight";
     document.documentElement.setAttribute("data-theme", currentTheme);
-    themeToggleBtn.textContent = currentTheme === "daylight" ? "☾" : "☀";
+    themeToggleBtn.innerHTML = currentTheme === "daylight" ? ICONS.moon : ICONS.sun;
     map.setTheme(currentTheme);
   });
 
   compareBtn.addEventListener("click", () => {
+    hideDisambig();
     const activeKey =
       currentSelection?.kind === "river" ? currentSelection.river.key : undefined;
     comparator.open(activeKey);
   });
 
   examModeBtn.addEventListener("click", () => {
+    hideDisambig();
     examMode = !examMode;
     examModeBtn.classList.toggle("is-active", examMode);
     examModeBtn.setAttribute("aria-pressed", String(examMode));
@@ -480,6 +574,7 @@ export async function bootJalBharat(): Promise<JalBharatController> {
   });
 
   quizArenaBtn.addEventListener("click", () => {
+    hideDisambig();
     if (quiz.isActive()) {
       quiz.stop(true);
     } else {
@@ -490,7 +585,8 @@ export async function bootJalBharat(): Promise<JalBharatController> {
     }
   });
 
-  sheetCloseBtn.addEventListener("click", () => {
+  sheetCloseBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
     map.selectTarget(null);
     sheet.setDetent("closed");
   });
@@ -500,6 +596,7 @@ export async function bootJalBharat(): Promise<JalBharatController> {
   toggleBtns.forEach((btn) => {
     const key = btn.dataset.toggle as keyof LayerToggles;
     btn.addEventListener("click", () => {
+      hideDisambig();
       const next = !btn.classList.contains("is-active");
       btn.classList.toggle("is-active", next);
       btn.setAttribute("aria-pressed", String(next));
@@ -513,14 +610,15 @@ export async function bootJalBharat(): Promise<JalBharatController> {
 
   // Study Progress & JSON Backup Modal
   const openBackupModal = () => {
+    hideDisambig();
     const stats = study.getQuizStats();
     const masteredCount = study.getMasteredCount();
     const acc = stats.played ? Math.round((stats.correct / stats.played) * 100) : 0;
     backupModal.innerHTML = `
       <div class="cmp-dialog" role="dialog" aria-label="Study progress and backup">
         <div class="cmp-head">
-          <h2>📚 Study Progress & Backup</h2>
-          <button type="button" class="cmp-close" data-bk-close>×</button>
+          <h2>${ICONS.book} Study Progress & Backup</h2>
+          <button type="button" class="cmp-close" data-bk-close aria-label="Close backup">×</button>
         </div>
         <div class="stat-strip" style="margin-bottom:10px">
           <div class="stat-pill"><span class="st-k">Mastered Topics</span><span class="st-v">${masteredCount}</span></div>
@@ -529,12 +627,12 @@ export async function bootJalBharat(): Promise<JalBharatController> {
           <div class="stat-pill"><span class="st-k">Storage</span><span class="st-v">Offline LocalStorage</span></div>
         </div>
         <div class="action-row" style="margin-bottom:10px">
-          <button type="button" class="act-btn is-on" data-bk-download>⬇ Export Backup JSON</button>
-          <button type="button" class="act-btn" data-bk-copy>📋 Copy Backup JSON</button>
+          <button type="button" class="act-btn is-on" data-bk-download>↓ Export Backup JSON</button>
+          <button type="button" class="act-btn" data-bk-copy>${ICONS.copy} Copy Backup JSON</button>
         </div>
         <label class="cmp-pick">
           <span>Restore from Backup JSON:</span>
-          <textarea id="bkPasteBox" class="study-note-input" rows="4" placeholder='Paste Jal-Bharat backup JSON here...'></textarea>
+          <textarea id="bkPasteBox" class="study-note-input" rows="4" placeholder="Paste Jal-Bharat backup JSON here..."></textarea>
         </label>
         <div class="cmp-footer">
           <button type="button" class="cmp-jump" data-bk-restore>Import & Restore</button>
@@ -574,7 +672,7 @@ export async function bootJalBharat(): Promise<JalBharatController> {
       }
     });
   };
-  backupBtn.addEventListener("click", openBackupModal);
+  backupBtn?.addEventListener("click", openBackupModal);
 
   const controller: JalBharatController = {
     map,
@@ -601,6 +699,7 @@ export async function bootJalBharat(): Promise<JalBharatController> {
     destroy: () => {
       ro?.disconnect();
       window.removeEventListener("resize", resize);
+      document.removeEventListener("pointerdown", onDocPointerDown);
       inputCtrl.destroy();
       map.destroy();
       glossPopup.destroy();
@@ -611,9 +710,45 @@ export async function bootJalBharat(): Promise<JalBharatController> {
   return controller;
 }
 
-// Offline PWA Service Worker Registration with User-Controlled Update Toast
+function isNativeOrLocalOrigin(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    if (Capacitor.isNativePlatform()) return true;
+  } catch {
+    // Ignore
+  }
+  const winCap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } })
+    .Capacitor;
+  if (winCap?.isNativePlatform?.()) return true;
+  const proto = window.location.protocol;
+  const host = window.location.hostname;
+  return (
+    proto === "capacitor:" ||
+    proto === "file:" ||
+    host === "localhost" ||
+    host === "127.0.0.1"
+  );
+}
+
 function registerServiceWorker(): void {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+
+  // Never register Service Worker inside Capacitor Android APK or localhost dev/preview:
+  // Capacitor's WebViewLocalServer does not intercept ServiceWorker fetches.
+  if (isNativeOrLocalOrigin()) {
+    void navigator.serviceWorker
+      .getRegistrations()
+      .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+      .catch(() => {});
+    if ("caches" in window) {
+      void caches
+        .keys()
+        .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+        .catch(() => {});
+    }
+    return;
+  }
+
   window.addEventListener("load", () => {
     navigator.serviceWorker
       .register("./sw.js")
@@ -649,7 +784,30 @@ function registerServiceWorker(): void {
   });
 }
 
+function startWithRecovery(): void {
+  const bootOverlay = document.getElementById("bootOverlay") as HTMLElement | null;
+  const bootStatusText = document.getElementById("bootStatusText") as HTMLElement | null;
+  const bootErrorActions = document.getElementById("bootErrorActions") as HTMLElement | null;
+  const bootRetryBtn = document.getElementById("bootRetryBtn") as HTMLButtonElement | null;
+
+  const launch = () => {
+    if (bootOverlay) bootOverlay.hidden = false;
+    if (bootErrorActions) bootErrorActions.hidden = true;
+    bootJalBharat().catch((err: unknown) => {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (bootOverlay) bootOverlay.hidden = false;
+      if (bootStatusText) {
+        bootStatusText.textContent = `Atlas launch error: ${msg}`;
+      }
+      if (bootErrorActions) bootErrorActions.hidden = false;
+    });
+  };
+
+  bootRetryBtn?.addEventListener("click", launch);
+  launch();
+}
+
 if (typeof window !== "undefined" && !window.__JAL_BHARAT_NO_AUTO_BOOT__) {
   registerServiceWorker();
-  void bootJalBharat();
+  startWithRecovery();
 }

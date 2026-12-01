@@ -1,6 +1,7 @@
 import { RiverEntity, StartupDataBundle } from "../types";
 import { ContentPackBundle, resolveTier1River } from "../data/packLoader";
 import { HistoryNav } from "./HistoryNav";
+import { ICONS } from "./icons";
 
 function esc(s: unknown): string {
   return String(s ?? "")
@@ -89,18 +90,22 @@ export class RiverComparator {
     const optionsHtml = (selectedKey: string) =>
       this.sortedRivers
         .slice(0, 180)
-        .map(
-          (r) =>
-            `<option value="${esc(r.key)}" ${
-              r.key === selectedKey ? "selected" : ""
-            }>${esc(r.name)} (${Math.round(r.totalLengthKm)} km)</option>`
-        )
+        .map((r) => {
+          const t1 = resolveTier1River(this.packs, r);
+          const dispKm = Math.round(t1?.lengthKm ?? r.totalLengthKm);
+          return `<option value="${esc(r.key)}" ${
+            r.key === selectedKey ? "selected" : ""
+          }>${esc(r.name)} (${dispKm.toLocaleString("en-IN")} km)</option>`;
+        })
         .join("");
+
+    const uniqRegionsA = [...new Set(tbA.map((x) => x.region))];
+    const uniqRegionsB = [...new Set(tbB.map((x) => x.region))];
 
     this.modalEl.innerHTML = `
       <div class="cmp-dialog" role="dialog" aria-label="Compare two Indian rivers">
         <div class="cmp-head">
-          <h2>⇄ River Comparator</h2>
+          <h2>${ICONS.compare} River Comparator</h2>
           <button type="button" class="cmp-close" data-cmp-close aria-label="Close comparator">×</button>
         </div>
         <div class="cmp-pickers">
@@ -141,7 +146,7 @@ export class RiverComparator {
       t1B?.ancient || "—"
     )}</td></tr>
               <tr><td>CWC Basin</td><td>${esc(a.basin)}</td><td>${esc(b.basin)}</td></tr>
-              <tr><td>India NWIC Length</td><td>${Math.round(a.totalLengthKm).toLocaleString(
+              <tr><td>Mapped NWIC Channels</td><td>${Math.round(a.totalLengthKm).toLocaleString(
                 "en-IN"
               )} km</td><td>${Math.round(b.totalLengthKm).toLocaleString("en-IN")} km</td></tr>
               <tr><td>States in India</td><td>${a.states.length} (${esc(
@@ -153,9 +158,9 @@ export class RiverComparator {
       t1B?.origin || b.originText || "NWIC Headwater"
     )}</td></tr>
               <tr><td>Transboundary</td><td>${
-                tbA.length ? `Yes (${esc(tbA.map((x) => x.region).join(", "))})` : "Domestic"
+                uniqRegionsA.length ? `Yes (${esc(uniqRegionsA.join("; "))})` : "Domestic"
               }</td><td>${
-      tbB.length ? `Yes (${esc(tbB.map((x) => x.region).join(", "))})` : "Domestic"
+      uniqRegionsB.length ? `Yes (${esc(uniqRegionsB.join("; "))})` : "Domestic"
     }</td></tr>
             </tbody>
           </table>
