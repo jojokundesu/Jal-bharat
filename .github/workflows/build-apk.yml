@@ -1,0 +1,106 @@
+name: Build Signed Android APK & Release
+
+on:
+  push:
+    branches:
+      - main
+      - "arena/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install dependencies & build web bundle
+        run: |
+          npm ci
+          npm run build
+          # Remove unused raw Stage 2 source files from dist/maps so the APK stays compact (~7 MB)
+          rm -f dist/maps/rivers_lod1.topo.json \
+                dist/maps/river_polygons.topo.json \
+                dist/maps/dams.geo.json \
+                dist/maps/districts_lgd_districts.topo.json \
+                dist/maps/rivers_lod0.topo.json
+
+      - name: Generate Capacitor Android project & copy custom icons
+        run: |
+          npx cap add android
+          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi; do
+            cp public/icons/icon-192.png "android/app/src/main/res/${dir}/ic_launcher.png"
+            cp public/icons/icon-192.png "android/app/src/main/res/${dir}/ic_launcher_round.png"
+            cp public/icons/icon-192.png "android/app/src/main/res/${dir}/ic_launcher_foreground.png"
+          done
+          for dir in mipmap-xxhdpi mipmap-xxxhdpi; do
+            cp public/icons/icon-512.png "android/app/src/main/res/${dir}/ic_launcher.png"
+            cp public/icons/icon-512.png "android/app/src/main/res/${dir}/ic_launcher_round.png"
+            cp public/icons/icon-512.png "android/app/src/main/res/${dir}/ic_launcher_foreground.png"
+          done
+          npx cap sync android
+
+      - name: Build & sign universal release APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+          UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+          ALIGNED_APK="app/build/outputs/apk/release/app-release-aligned.apk"
+          SIGNED_APK="../Jal-Bharat.apk"
+
+          BUILD_TOOLS_DIR=$(ls -d "${ANDROID_HOME}/build-tools/"* | sort -V | tail -n 1)
+
+          keytool -genkeypair -v \
+            -keystore release.keystore \
+            -alias jalbharat \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass jalbharat2026 \
+            -keypass jalbharat2026 \
+            -dname "CN=Jal-Bharat, OU=Atlas, O=JalBharat, L=Delhi, S=Delhi, C=IN"
+
+          "${BUILD_TOOLS_DIR}/zipalign" -v -p 4 "${UNSIGNED_APK}" "${ALIGNED_APK}"
+          "${BUILD_TOOLS_DIR}/apksigner" sign \
+            --ks release.keystore \
+            --ks-key-alias jalbharat \
+            --ks-pass pass:jalbharat2026 \
+            --key-pass pass:jalbharat2026 \
+            --out "${SIGNED_APK}" \
+            "${ALIGNED_APK}"
+          "${BUILD_TOOLS_DIR}/apksigner" verify "${SIGNED_APK}"
+          ls -lh "${SIGNED_APK}"
+
+      - name: Upload APK build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jal-Bharat-Android-APK
+          path: Jal-Bharat.apk
+
+      - name: Publish APK to GitHub Release (v1.0.0-apk)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-apk
+          name: "Jal-Bharat Android App (Offline APK)"
+          body: |
+            Standalone offline Android APK for **Jal-Bharat: Interactive Indian Rivers, Basins & Wetlands Atlas** (optimized for 360x800 Android phones including Realme 9i).
+            - **Direct APK Download:** Tap `Jal-Bharat.apk` below to download and install on Android.
+          files: Jal-Bharat.apk
+          prerelease: false

@@ -1,0 +1,8 @@
+{
+  "appId": "in.jalbharat.atlas",
+  "appName": "Jal-Bharat",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

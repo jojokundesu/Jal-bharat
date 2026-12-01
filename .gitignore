@@ -1,6 +1,7 @@
 raw_gis/
 node_modules/
 dist/
+android/
 test-results/
 playwright-report/
 .DS_Store

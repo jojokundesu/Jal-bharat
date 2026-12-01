@@ -1,16 +1,20 @@
+import { Capacitor } from "@capacitor/core";
+import { App as CapApp } from "@capacitor/app";
+
 export interface HistoryLayer {
   id: string;
   onClose: () => void;
 }
 
 /**
- * Stack-based Android hardware Back button (`popstate`) controller.
+ * Stack-based Android hardware Back button (`popstate` + Capacitor native `backButton`) controller.
  * Push order determines LIFO close priority:
  * e.g. Expanded Sheet -> Search -> Comparator -> Gloss Popup.
  */
 export class HistoryNav {
   private stack: HistoryLayer[] = [];
   private boundOnPop: () => void;
+  private capCleanup: (() => void) | null = null;
 
   constructor() {
     this.boundOnPop = () => {
@@ -20,6 +24,21 @@ export class HistoryNav {
       }
     };
     window.addEventListener("popstate", this.boundOnPop);
+
+    if (Capacitor.isNativePlatform()) {
+      void CapApp.addListener("backButton", () => {
+        const top = this.stack.pop();
+        if (top) {
+          top.onClose();
+        } else {
+          void CapApp.minimizeApp();
+        }
+      }).then((handle) => {
+        this.capCleanup = () => {
+          void handle.remove();
+        };
+      });
+    }
   }
 
   pushLayer(id: string, onClose: () => void): void {
@@ -61,6 +80,10 @@ export class HistoryNav {
 
   destroy(): void {
     window.removeEventListener("popstate", this.boundOnPop);
+    if (this.capCleanup) {
+      this.capCleanup();
+      this.capCleanup = null;
+    }
     this.stack = [];
   }
 }

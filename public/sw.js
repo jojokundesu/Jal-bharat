@@ -1,6 +1,6 @@
-const CACHE_SHELL = "jal-bharat-v2-shell";
-const CACHE_STATIC = "jal-bharat-v2-data";
-const CACHE_RUNTIME = "jal-bharat-v2-runtime";
+const CACHE_SHELL = "jal-bharat-v2.1-shell";
+const CACHE_STATIC = "jal-bharat-v2.1-data";
+const CACHE_RUNTIME = "jal-bharat-v2.1-runtime";
 
 const SHELL_ASSETS = [
   "./",
@@ -14,11 +14,11 @@ const SHELL_ASSETS = [
 // Lightweight startup data & priority dossier packs (~4.6 MB total).
 // Large lazy layers (dams_slim, glacial_lakes, districts, lod1 chunks) are cached on demand.
 const STATIC_DATA_ASSETS = [
-  "./maps/india_states.topo.json",
+  "./maps/states.topo.json",
   "./maps/basins.topo.json",
   "./maps/rivers_major.topo.json",
   "./maps/ramsar.topo.json",
-  "./maps/inter_basin_links.topo.json",
+  "./maps/interbasin_links.topo.json",
   "./data/hydro_index.json",
   "./data/transboundary_extensions.json",
   "./data/ramsar_extra.json",
@@ -86,11 +86,11 @@ self.addEventListener("fetch", (event) => {
   // Cache-First for versioned static startup maps & regional packs
   if (
     pathname.includes("/data/") ||
-    pathname.endsWith("india_states.topo.json") ||
+    pathname.endsWith("states.topo.json") ||
     pathname.endsWith("basins.topo.json") ||
     pathname.endsWith("rivers_major.topo.json") ||
     pathname.endsWith("ramsar.topo.json") ||
-    pathname.endsWith("inter_basin_links.topo.json") ||
+    pathname.endsWith("interbasin_links.topo.json") ||
     pathname.includes("/icons/")
   ) {
     event.respondWith(
