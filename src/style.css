@@ -1,36 +1,36 @@
 :root,
 html[data-theme="daylight"] {
   --bg: #f6f2e9;
-  --surface: rgba(252, 249, 242, 0.94);
+  --surface: rgba(252, 249, 242, 0.97);
   --surface-solid: #fcf9f2;
   --card-bg: #f4efe3;
   --text: #1c242b;
   --muted: #556270;
-  --border: rgba(28, 36, 43, 0.14);
+  --border: rgba(28, 36, 43, 0.16);
   --accent: #0b6e8f;
   --accent-soft: rgba(11, 110, 143, 0.13);
   --gold: #b45309;
   --gold-soft: rgba(180, 83, 9, 0.14);
   --emerald: #047857;
   --danger: #dc2626;
-  --shadow: 0 8px 28px rgba(15, 23, 42, 0.16);
+  --shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
 }
 
 html[data-theme="neon"] {
   --bg: #070b12;
-  --surface: rgba(13, 21, 34, 0.93);
+  --surface: rgba(14, 22, 36, 0.97);
   --surface-solid: #0f1826;
   --card-bg: #162235;
   --text: #e6f0ff;
   --muted: #93a8c4;
-  --border: rgba(148, 163, 184, 0.2);
+  --border: rgba(148, 163, 184, 0.22);
   --accent: #22d3ee;
   --accent-soft: rgba(34, 211, 238, 0.16);
   --gold: #fbbf24;
   --gold-soft: rgba(251, 191, 36, 0.16);
   --emerald: #34d399;
   --danger: #f87171;
-  --shadow: 0 10px 32px rgba(0, 0, 0, 0.56);
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
 }
 
 [hidden] {
@@ -50,6 +50,8 @@ body {
   padding: 0;
   width: 100%;
   height: 100%;
+  min-height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
   background: var(--bg);
@@ -88,6 +90,8 @@ input[type="search"]::-webkit-search-results-decoration {
   inset: 0;
   width: 100%;
   height: 100%;
+  min-height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   touch-action: none;
 }
@@ -101,11 +105,11 @@ input[type="search"]::-webkit-search-results-decoration {
   touch-action: none;
 }
 
-#dynCanvas {
+#mapCanvas {
   cursor: grab;
 }
 
-#dynCanvas:active {
+#mapCanvas:active {
   cursor: grabbing;
 }
 
@@ -123,16 +127,15 @@ input[type="search"]::-webkit-search-results-decoration {
 
 .compass-badge {
   pointer-events: none;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.16));
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
 }
 
 .zoom-stack {
   pointer-events: auto;
   display: flex;
   flex-direction: column;
-  background: var(--surface);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--surface-solid);
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: var(--shadow);
@@ -169,10 +172,9 @@ input[type="search"]::-webkit-search-results-decoration {
   left: max(12px, env(safe-area-inset-left, 0px));
   bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 2px);
   z-index: 12;
-  pointer-events: none;
-  background: var(--surface);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  pointer-events: auto;
+  touch-action: manipulation;
+  background: var(--surface-solid);
   padding: 3px 8px 5px;
   border-radius: 7px;
   border: 1px solid var(--border);
@@ -208,6 +210,10 @@ input[type="search"]::-webkit-search-results-decoration {
   pointer-events: none;
 }
 
+.hud-top:has(.search-dropdown:not([hidden])) {
+  z-index: 70;
+}
+
 .hud-row1 {
   display: flex;
   align-items: center;
@@ -225,9 +231,7 @@ input[type="search"]::-webkit-search-results-decoration {
   gap: 6px;
   padding: 0 10px;
   border-radius: 12px;
-  background: var(--surface);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--surface-solid);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
 }
@@ -280,9 +284,7 @@ input[type="search"]::-webkit-search-results-decoration {
   height: 40px;
   border-radius: 11px;
   border: 1px solid var(--border);
-  background: var(--surface);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--surface-solid);
   color: var(--text);
   display: inline-flex;
   align-items: center;
@@ -404,9 +406,7 @@ input[type="search"]::-webkit-search-results-decoration {
   overflow-x: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  padding: 1px 16px 2px 0;
-  mask-image: linear-gradient(to right, #000 0%, #000 91%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 91%, transparent 100%);
+  padding: 1px 12px 2px 0;
 }
 
 .hud-pills-row::-webkit-scrollbar {
@@ -419,15 +419,13 @@ input[type="search"]::-webkit-search-results-decoration {
   padding: 0 11px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: var(--surface);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--surface-solid);
   color: var(--text);
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   touch-action: manipulation;
 }
 
@@ -460,9 +458,7 @@ html[data-theme="neon"] .hud-pill.is-active {
   scrollbar-width: none;
   padding: 4px 8px;
   border-radius: 999px;
-  background: var(--surface);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--surface-solid);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
   font-size: 11.5px;
@@ -1548,13 +1544,29 @@ html[data-theme="neon"] .cmp-jump {
   text-overflow: ellipsis;
 }
 
+.debug-hud {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left, 0px));
+  bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 40px);
+  z-index: 105;
+  max-width: calc(100vw - 24px);
+  background: rgba(8, 24, 38, 0.94);
+  color: #e0f2fe;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 10px;
+  padding: 6px 9px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  line-height: 1.4;
+  pointer-events: none;
+  white-space: pre-wrap;
+}
+
 .boot-overlay {
   position: fixed;
   inset: 0;
   z-index: 120;
-  background: rgba(8, 32, 50, 0.88);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: #082032;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1569,7 +1581,7 @@ html[data-theme="neon"] .cmp-jump {
   border: 1px solid rgba(125, 211, 252, 0.25);
   border-radius: 18px;
   padding: 18px 18px 16px;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1588,7 +1600,6 @@ html[data-theme="neon"] .cmp-jump {
   height: 10px;
   border-radius: 999px;
   background: #38bdf8;
-  box-shadow: 0 0 12px #38bdf8;
 }
 
 .boot-status {

@@ -46,10 +46,9 @@
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
-    <!-- Full-Viewport Dual-Canvas Map Stage -->
+    <!-- Full-Viewport Single-Canvas Map Stage (Offscreen-Cached Static Base) -->
     <main id="mapStage" class="map-stage" aria-label="Interactive Hydrology Map of India">
-      <canvas id="baseCanvas" class="map-canvas" aria-hidden="true"></canvas>
-      <canvas id="dynCanvas" class="map-canvas"></canvas>
+      <canvas id="mapCanvas" class="map-canvas"></canvas>
 
       <!-- Subtle Cartographic North Arrow + One-Handed Zoom Controls -->
       <div class="map-right-rail">
@@ -188,6 +187,9 @@
 
     <!-- Non-blocking Loading Toast -->
     <div id="loadingToast" class="loading-toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Optional On-Device Telemetry Readout (?debug=1 or 1.5s long-press on scale bar) -->
+    <div id="debugHud" class="debug-hud" role="status" aria-live="off" hidden></div>
 
     <!-- Startup Boot Overlay & Resilient Error Recovery -->
     <div id="bootOverlay" class="boot-overlay" role="status" aria-live="polite">

@@ -9,6 +9,7 @@ const DIST_HTML_PATH = path.join(ROOT, "dist", "index.html");
 
 interface DrawCounters {
   fillRects: number;
+  drawImages: number;
   strokes: number;
   fills: number;
   texts: number;
@@ -24,6 +25,9 @@ function createRecordingCanvasContext(counters: DrawCounters): CanvasRenderingCo
     restore: noop,
     setTransform: noop,
     clearRect: noop,
+    drawImage: () => {
+      counters.drawImages++;
+    },
     fillRect: () => {
       counters.fillRects++;
     },
@@ -111,6 +115,7 @@ describe("Jal-Bharat Stage 3C: Live Vite Preview, Mobile HUD, Dossiers, RichText
 
     const baseCounters: DrawCounters = {
       fillRects: 0,
+      drawImages: 0,
       strokes: 0,
       fills: 0,
       texts: 0,
@@ -119,6 +124,7 @@ describe("Jal-Bharat Stage 3C: Live Vite Preview, Mobile HUD, Dossiers, RichText
     };
     const dynCounters: DrawCounters = {
       fillRects: 0,
+      drawImages: 0,
       strokes: 0,
       fills: 0,
       texts: 0,
@@ -126,22 +132,20 @@ describe("Jal-Bharat Stage 3C: Live Vite Preview, Mobile HUD, Dossiers, RichText
       lineTos: 0,
     };
 
-    const baseCanvas = win.document.getElementById("baseCanvas") as HTMLCanvasElement;
-    const dynCanvas = win.document.getElementById("dynCanvas") as HTMLCanvasElement;
+    const mapCanvas = win.document.getElementById("mapCanvas") as HTMLCanvasElement;
+    const offscreenBase = win.document.createElement("canvas");
     const mapStage = win.document.getElementById("mapStage") as HTMLElement;
 
     Object.defineProperty(mapStage, "clientWidth", { value: 360, configurable: true });
     Object.defineProperty(mapStage, "clientHeight", { value: 800, configurable: true });
     mapStage.getBoundingClientRect = () =>
       ({ left: 0, top: 0, width: 360, height: 800, right: 360, bottom: 800, x: 0, y: 0, toJSON: () => {} }) as DOMRect;
-    Object.defineProperty(baseCanvas, "clientWidth", { value: 360, configurable: true });
-    Object.defineProperty(baseCanvas, "clientHeight", { value: 800, configurable: true });
-    Object.defineProperty(dynCanvas, "clientWidth", { value: 360, configurable: true });
-    Object.defineProperty(dynCanvas, "clientHeight", { value: 800, configurable: true });
+    Object.defineProperty(mapCanvas, "clientWidth", { value: 360, configurable: true });
+    Object.defineProperty(mapCanvas, "clientHeight", { value: 800, configurable: true });
 
-    baseCanvas.getContext = (() => createRecordingCanvasContext(baseCounters)) as unknown as typeof baseCanvas.getContext;
-    dynCanvas.getContext = (() => createRecordingCanvasContext(dynCounters)) as unknown as typeof dynCanvas.getContext;
-    dynCanvas.getBoundingClientRect = () =>
+    offscreenBase.getContext = (() => createRecordingCanvasContext(baseCounters)) as unknown as typeof offscreenBase.getContext;
+    mapCanvas.getContext = (() => createRecordingCanvasContext(dynCounters)) as unknown as typeof mapCanvas.getContext;
+    mapCanvas.getBoundingClientRect = () =>
       ({ left: 0, top: 0, width: 360, height: 800, right: 360, bottom: 800, x: 0, y: 0, toJSON: () => {} }) as DOMRect;
 
     const requestedUrls: string[] = [];
@@ -171,9 +175,11 @@ describe("Jal-Bharat Stage 3C: Live Vite Preview, Mobile HUD, Dossiers, RichText
 
     try {
       const { bootJalBharat } = await import("../src/main");
-      const jb = await bootJalBharat();
+      const jb = await bootJalBharat({ offscreenCanvas: offscreenBase });
 
       expect(failedUrls).toEqual([]);
+      expect(win.document.getElementById("bootOverlay")).toBeNull();
+      expect(win.document.querySelectorAll("canvas").length).toBe(1);
 
       const forbidden = [
         "rivers_lod1.topo.json",
@@ -185,11 +191,14 @@ describe("Jal-Bharat Stage 3C: Live Vite Preview, Mobile HUD, Dossiers, RichText
         expect(requestedUrls.some((u) => u.includes(bad)), `Forbidden startup fetch: ${bad}`).toBe(false);
       }
 
-      // Both #baseCanvas and #dynCanvas produced vector drawings
+      // Offscreen base cache + single visible #mapCanvas produced batched vector drawings
       expect(baseCounters.fillRects).toBeGreaterThanOrEqual(1);
       expect(baseCounters.fills).toBeGreaterThanOrEqual(30);
-      expect(dynCounters.strokes).toBeGreaterThan(200);
+      expect(dynCounters.drawImages).toBeGreaterThanOrEqual(1);
+      expect(dynCounters.strokes).toBeGreaterThanOrEqual(3);
+      expect(dynCounters.strokes).toBeLessThan(80);
       expect(dynCounters.texts).toBeGreaterThan(5);
+      expect(jb.map.getDebugStats().riversCount).toBeGreaterThan(500);
 
       expect(jb.getStats().totalRivers).toBe(1917);
       expect(jb.getStats().totalRamsar).toBe(103);

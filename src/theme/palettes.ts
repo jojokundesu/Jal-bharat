@@ -90,7 +90,7 @@ export const PALETTES: Record<ThemeId, ThemePalette> = {
       "rgba(99, 102, 241, 0.11)",
     ],
     riverBase: "#1d5fa7",
-    riverMinor: "rgba(44, 107, 168, 0.62)",
+    riverMinor: "rgba(29, 95, 167, 0.78)",
     riverDimmed: "rgba(38, 86, 140, 0.24)",
     cascadeSelected: "#0891b2",
     cascadeUpstream: "#1d4ed8",

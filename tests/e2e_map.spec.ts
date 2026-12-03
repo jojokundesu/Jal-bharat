@@ -42,25 +42,27 @@ test.describe("Jal-Bharat Stage 3B/3C Mobile Map Engine (360x800)", () => {
     }
 
     const pixelStats = await page.evaluate(() => {
-      const sampleNonBlank = (id: string) => {
-        const c = document.getElementById(id) as HTMLCanvasElement;
-        const ctx = c.getContext("2d")!;
-        const data = ctx.getImageData(0, 0, c.width, c.height).data;
-        let nonZero = 0;
-        for (let i = 3; i < data.length; i += 16) {
-          if (data[i] > 0) nonZero++;
-        }
-        return { w: c.width, h: c.height, nonZero };
-      };
+      const c = document.getElementById("mapCanvas") as HTMLCanvasElement;
+      const ctx = c.getContext("2d")!;
+      const topData = ctx.getImageData(0, Math.floor(c.height * 0.2), c.width, Math.floor(c.height * 0.25)).data;
+      const botData = ctx.getImageData(0, Math.floor(c.height * 0.55), c.width, Math.floor(c.height * 0.3)).data;
+      let topNonZero = 0;
+      let botNonZero = 0;
+      for (let i = 3; i < topData.length; i += 16) if (topData[i] > 0) topNonZero++;
+      for (let i = 3; i < botData.length; i += 16) if (botData[i] > 0) botNonZero++;
       return {
-        base: sampleNonBlank("baseCanvas"),
-        dyn: sampleNonBlank("dynCanvas"),
+        canvasCount: document.querySelectorAll("canvas").length,
+        w: c.width,
+        h: c.height,
+        topNonZero,
+        botNonZero,
       };
     });
 
-    expect(pixelStats.base.w).toBeGreaterThanOrEqual(360);
-    expect(pixelStats.base.nonZero).toBeGreaterThan(100);
-    expect(pixelStats.dyn.nonZero).toBeGreaterThan(25);
+    expect(pixelStats.canvasCount).toBe(1);
+    expect(pixelStats.w).toBeGreaterThanOrEqual(360);
+    expect(pixelStats.topNonZero).toBeGreaterThan(100);
+    expect(pixelStats.botNonZero).toBeGreaterThan(100);
 
     // Theme & Vedic & Dams toggles
     await expect(page.locator("html")).toHaveAttribute("data-theme", "daylight");

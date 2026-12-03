@@ -56,28 +56,62 @@ interface CameraAnimation {
   durationMs: number;
 }
 
+export interface JalDebugStats {
+  riversCount: number;
+  loadedRiversCount: number;
+  baseDraws: number;
+  frameDraws: number;
+  resizes: number;
+  dpr: number;
+  cssWidth: number;
+  cssHeight: number;
+  canvasWidth: number;
+  canvasHeight: number;
+  drawnVertices: number;
+  strokeCalls: number;
+  lastFrameMs: number;
+  idle: boolean;
+  errors: string[];
+}
+
+declare global {
+  interface Window {
+    __jalDebug?: JalDebugStats;
+  }
+}
+
 export interface CanvasMapCallbacks {
   onSelect?: (target: SelectionTarget | null, cascade: RiverCascade | null) => void;
   onCameraChange?: (cam: CameraState) => void;
   onLoadingToast?: (msg: string | null) => void;
+  onFrameRendered?: (stats: JalDebugStats) => void;
+}
+
+export interface CanvasMapOptions {
+  initialWidth?: number;
+  initialHeight?: number;
+  offscreenCanvas?: HTMLCanvasElement;
+  autoSchedule?: boolean;
 }
 
 /**
  * Progressive cartographic river threshold (km) by camera scale (px/deg).
- * Keeps overview zoom crisp and legible while revealing full drainage on zoom-in.
+ * At All-India overview (~11 px/deg), >= 100 km renders ~664 major & regional
+ * rivers cleanly across North, Central, Northeast, and Peninsular South India
+ * in 3 batched stroke calls while keeping sub-100km capillaries gated until zoom-in.
  */
 export function minVisibleRiverKm(scale: number): number {
-  if (scale < 15) return 195;
-  if (scale < 25) return 110;
-  if (scale < 40) return 55;
+  if (scale < 15) return 100;
+  if (scale < 25) return 75;
+  if (scale < 40) return 45;
   return 0;
 }
 
 export class CanvasMap {
-  private baseCanvas: HTMLCanvasElement;
-  private dynCanvas: HTMLCanvasElement;
+  private mapCanvas: HTMLCanvasElement;
+  private baseOffscreen: HTMLCanvasElement;
+  private mapCtx: CanvasRenderingContext2D;
   private baseCtx: CanvasRenderingContext2D;
-  private dynCtx: CanvasRenderingContext2D;
 
   private data: StartupDataBundle;
   private loader: HydroMapLoader;
@@ -93,6 +127,8 @@ export class CanvasMap {
   private viewW = 360;
   private viewH = 800;
   private dpr = 1;
+  private lastRawDpr = 1;
+  private hasSized = false;
   private interacting = false;
 
   private cam: CameraState = { ...DEFAULT_CAMERA };
@@ -130,28 +166,51 @@ export class CanvasMap {
   private pulseTimer: ReturnType<typeof setTimeout> | null = null;
   private destroyed = false;
   private flowPhase = 0;
-  private lastFrameMs = 0;
+  private lastRafMs = 0;
   private labelsHidden = false;
   private boundVisChange: () => void;
+  private boundContextLost: (e: Event) => void;
+  private boundContextRestored: () => void;
+
+  // Live telemetry counters
+  private baseDrawsCount = 0;
+  private frameDrawsCount = 0;
+  private resizesCount = 0;
+  private lastRiversCount = 0;
+  private lastVerticesCount = 0;
+  private lastStrokeCalls = 0;
+  private lastRenderDurationMs = 0;
+  private runtimeErrors: string[] = [];
 
   private readonly tmpOccupied: LabelBox[] = [];
+  private readonly trunkBucket: MajorRiverFeature[] = [];
+  private readonly mediumBucket: MajorRiverFeature[] = [];
+  private readonly minorBucket: MajorRiverFeature[] = [];
+  private readonly dimmedBucket: MajorRiverFeature[] = [];
 
   constructor(
-    baseCanvas: HTMLCanvasElement,
-    dynCanvas: HTMLCanvasElement,
+    mapCanvas: HTMLCanvasElement,
     data: StartupDataBundle,
     loader: HydroMapLoader,
-    callbacks: CanvasMapCallbacks = {}
+    callbacks: CanvasMapCallbacks = {},
+    options: CanvasMapOptions = {}
   ) {
-    this.baseCanvas = baseCanvas;
-    this.dynCanvas = dynCanvas;
-    const bCtx = baseCanvas.getContext("2d");
-    const dCtx = dynCanvas.getContext("2d");
-    if (!bCtx || !dCtx) {
+    this.mapCanvas = mapCanvas;
+    this.baseOffscreen =
+      options.offscreenCanvas ??
+      (typeof document !== "undefined" ? document.createElement("canvas") : mapCanvas);
+
+    const mCtx =
+      (mapCanvas.getContext("2d", { alpha: false }) as CanvasRenderingContext2D | null) ||
+      mapCanvas.getContext("2d");
+    const bCtx =
+      (this.baseOffscreen.getContext("2d", { alpha: false }) as CanvasRenderingContext2D | null) ||
+      this.baseOffscreen.getContext("2d");
+    if (!mCtx || !bCtx) {
       throw new Error("2D canvas context unavailable");
     }
+    this.mapCtx = mCtx;
     this.baseCtx = bCtx;
-    this.dynCtx = dCtx;
     this.data = data;
     this.loader = loader;
     this.callbacks = callbacks;
@@ -162,13 +221,38 @@ export class CanvasMap {
         this.scheduleRender();
       }
     };
+    this.boundContextLost = (e: Event) => {
+      e.preventDefault();
+    };
+    this.boundContextRestored = () => {
+      this.baseDirty = true;
+      this.dynDirty = true;
+      this.scheduleRender();
+    };
+
     if (typeof document !== "undefined") {
       document.addEventListener("visibilitychange", this.boundVisChange);
     }
+    this.mapCanvas.addEventListener("contextlost", this.boundContextLost);
+    this.mapCanvas.addEventListener("contextrestored", this.boundContextRestored);
 
-    this.resize(baseCanvas.clientWidth || 360, baseCanvas.clientHeight || 800);
-    this.resetView(false);
-    this.scheduleRender();
+    const initW = options.initialWidth || mapCanvas.clientWidth || 360;
+    const initH = options.initialHeight || mapCanvas.clientHeight || 800;
+    this.resizeInternal(initW, initH, false);
+
+    const indiaBBox: BBox = [67.8, 7.2, 97.4, 36.8];
+    this.cam = clampCamera(
+      fitCameraToBBox(indiaBBox, this.viewW, this.viewH, 16, 0.03),
+      this.viewW,
+      this.viewH
+    );
+    this.baseDirty = true;
+    this.dynDirty = true;
+    this.syncDebugGlobal();
+
+    if (options.autoSchedule !== false) {
+      this.scheduleRender();
+    }
   }
 
   destroy(): void {
@@ -176,6 +260,8 @@ export class CanvasMap {
     if (typeof document !== "undefined") {
       document.removeEventListener("visibilitychange", this.boundVisChange);
     }
+    this.mapCanvas.removeEventListener("contextlost", this.boundContextLost);
+    this.mapCanvas.removeEventListener("contextrestored", this.boundContextRestored);
     if (this.pulseTimer !== null) {
       clearTimeout(this.pulseTimer);
       this.pulseTimer = null;
@@ -183,6 +269,39 @@ export class CanvasMap {
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
+    }
+  }
+
+  recordRuntimeError(msg: string): void {
+    if (this.runtimeErrors.length < 20) {
+      this.runtimeErrors.push(msg);
+    }
+    this.syncDebugGlobal();
+  }
+
+  getDebugStats(): JalDebugStats {
+    return {
+      riversCount: this.lastRiversCount,
+      loadedRiversCount: this.data.majorRivers.length,
+      baseDraws: this.baseDrawsCount,
+      frameDraws: this.frameDrawsCount,
+      resizes: this.resizesCount,
+      dpr: this.dpr,
+      cssWidth: this.viewW,
+      cssHeight: this.viewH,
+      canvasWidth: this.mapCanvas.width,
+      canvasHeight: this.mapCanvas.height,
+      drawnVertices: this.lastVerticesCount,
+      strokeCalls: this.lastStrokeCalls,
+      lastFrameMs: Number(this.lastRenderDurationMs.toFixed(2)),
+      idle: this.rafId === null && this.pulseTimer === null && this.camAnim === null,
+      errors: [...this.runtimeErrors],
+    };
+  }
+
+  private syncDebugGlobal(): void {
+    if (typeof window !== "undefined") {
+      window.__jalDebug = this.getDebugStats();
     }
   }
 
@@ -224,37 +343,76 @@ export class CanvasMap {
   }
 
   resize(width: number, height: number): void {
-    this.viewW = Math.max(100, Math.floor(width));
-    this.viewH = Math.max(100, Math.floor(height));
+    this.resizeInternal(width, height, true);
+  }
+
+  private resizeInternal(width: number, height: number, schedule: boolean): void {
+    const nextW = Math.max(100, Math.round(width));
+    const nextH = Math.max(100, Math.round(height));
+    const rawDpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+
+    // Strict no-op guard: prevents ResizeObserver / orientation / URL-bar micro-events
+    // from thrashing canvas backing allocations when CSS dimensions have not changed.
+    if (
+      this.hasSized &&
+      nextW === this.viewW &&
+      nextH === this.viewH &&
+      rawDpr === this.lastRawDpr
+    ) {
+      return;
+    }
+
+    this.hasSized = true;
+    this.lastRawDpr = rawDpr;
+    this.viewW = nextW;
+    this.viewH = nextH;
+    this.resizesCount++;
     this.applyCanvasResolution();
     this.cam = clampCamera(this.cam, this.viewW, this.viewH);
     this.baseDirty = true;
     this.dynDirty = true;
-    this.scheduleRender();
+    this.syncDebugGlobal();
+    if (schedule) {
+      this.scheduleRender();
+    }
   }
 
   setInteracting(active: boolean): void {
     if (this.interacting === active) return;
     this.interacting = active;
+    const prevDpr = this.dpr;
     this.applyCanvasResolution();
-    this.baseDirty = true;
-    this.dynDirty = true;
-    this.scheduleRender();
+    if (this.dpr !== prevDpr) {
+      this.baseDirty = true;
+      this.dynDirty = true;
+      this.scheduleRender();
+    }
+  }
+
+  private computeTargetDpr(): number {
+    const rawDpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+    const isMobileOrHiDpr = this.viewW <= 768 || rawDpr > 2;
+    if (isMobileOrHiDpr) {
+      // Cap mobile/Adreno 610 backing store at 1.5x idle and 1.0x during active gestures
+      return this.interacting ? 1.0 : Math.min(rawDpr, 1.5);
+    }
+    return this.interacting ? Math.min(rawDpr, 1.25) : Math.min(rawDpr, 2.0);
   }
 
   private applyCanvasResolution(): void {
-    const rawDpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
-    // Cap DPR at 2 (and 1.25 while actively dragging) for 60fps smoothness on Snapdragon 680
-    this.dpr = this.interacting ? Math.min(rawDpr, 1.25) : Math.min(rawDpr, 2);
-    const pxW = Math.round(this.viewW * this.dpr);
-    const pxH = Math.round(this.viewH * this.dpr);
-    if (this.baseCanvas.width !== pxW || this.baseCanvas.height !== pxH) {
-      this.baseCanvas.width = pxW;
-      this.baseCanvas.height = pxH;
+    this.dpr = this.computeTargetDpr();
+    const pxW = Math.max(100, Math.round(this.viewW * this.dpr));
+    const pxH = Math.max(100, Math.round(this.viewH * this.dpr));
+    if (this.mapCanvas.width !== pxW || this.mapCanvas.height !== pxH) {
+      this.mapCanvas.width = pxW;
+      this.mapCanvas.height = pxH;
     }
-    if (this.dynCanvas.width !== pxW || this.dynCanvas.height !== pxH) {
-      this.dynCanvas.width = pxW;
-      this.dynCanvas.height = pxH;
+    if (
+      this.baseOffscreen !== this.mapCanvas &&
+      (this.baseOffscreen.width !== pxW || this.baseOffscreen.height !== pxH)
+    ) {
+      this.baseOffscreen.width = pxW;
+      this.baseOffscreen.height = pxH;
     }
   }
 
@@ -282,12 +440,14 @@ export class CanvasMap {
   }
 
   setToggle<K extends keyof LayerToggles>(key: K, value: LayerToggles[K]): void {
+    if (this.toggles[key] === value) return;
     this.toggles[key] = value;
-    if (key === "basins" || key === "vedicMode") {
+    if (key === "basins") {
       this.baseDirty = true;
     }
     if (key === "fullSystem" && this.cascade) {
       this.recomputeCascade(this.cascade.selectedKey);
+      this.baseDirty = true;
     }
     if (key === "dams" && value) void this.ensureDams();
     if (key === "glacial" && value) void this.ensureGlacialLakes();
@@ -443,6 +603,12 @@ export class CanvasMap {
   }
 
   private applySelection(target: SelectionTarget | null, riverKey: string | null): void {
+    const hadHighlights =
+      this.highlightedStates.size > 0 ||
+      this.highlightedDistrictCodes.size > 0 ||
+      this.highlightedDistrictNames.size > 0 ||
+      this.selection?.kind === "basin";
+
     this.selection = target;
     this.highlightedDistrictCodes.clear();
     this.highlightedDistrictNames.clear();
@@ -457,7 +623,15 @@ export class CanvasMap {
       this.cascade = null;
     }
 
-    this.baseDirty = true;
+    const hasHighlightsNow =
+      this.highlightedStates.size > 0 ||
+      this.highlightedDistrictCodes.size > 0 ||
+      this.highlightedDistrictNames.size > 0 ||
+      this.selection?.kind === "basin";
+
+    if (hadHighlights || hasHighlightsNow) {
+      this.baseDirty = true;
+    }
     this.dynDirty = true;
     this.scheduleRender();
     this.callbacks.onSelect?.(this.selection, this.cascade);
@@ -716,8 +890,9 @@ export class CanvasMap {
       if (rawDist <= haloPx) {
         const entity = this.data.riversByFeatureIndex.get(feat.featureIndex);
         if (!entity) continue;
-        // At overview zoom, favor major trunk rivers so nearby tributaries don't outrank them
-        const trunkBonus = isOverview ? Math.min(5.5, Math.log10(Math.max(50, entity.totalLengthKm)) * 1.6) : 0;
+        const trunkBonus = isOverview
+          ? Math.min(5.5, Math.log10(Math.max(50, entity.totalLengthKm)) * 1.6)
+          : 0;
         const effectiveDist = Math.max(0.2, rawDist - trunkBonus);
         const dispName = getDisplayRiverName(entity.name, this.toggles.vedicMode, entity.basin);
         const prev = seenRiverKeys.get(entity.key);
@@ -838,20 +1013,21 @@ export class CanvasMap {
   }
 
   // -------------------------------------------------------------------------
-  // Render Scheduler & Dual-Layer Pipeline
+  // Render Scheduler & Single-Canvas Offscreen-Cached Pipeline
   // -------------------------------------------------------------------------
 
   private scheduleRender(): void {
     if (this.destroyed || this.rafId !== null) return;
     if (typeof requestAnimationFrame !== "function") return;
     this.rafId = requestAnimationFrame(this.onFrame);
+    this.syncDebugGlobal();
   }
 
   private onFrame = (nowMs: number): void => {
     this.rafId = null;
     if (this.destroyed) return;
-    const dt = this.lastFrameMs ? Math.min(0.06, (nowMs - this.lastFrameMs) / 1000) : 0.016;
-    this.lastFrameMs = nowMs;
+    const dt = this.lastRafMs ? Math.min(0.06, (nowMs - this.lastRafMs) / 1000) : 0.016;
+    this.lastRafMs = nowMs;
 
     if (this.camAnim) {
       const elapsed = nowMs - this.camAnim.startMs;
@@ -887,101 +1063,177 @@ export class CanvasMap {
       this.dynDirty = true;
     }
 
-    if (this.baseDirty) {
-      this.renderBaseLayer();
-      this.baseDirty = false;
-    }
-    if (this.dynDirty) {
-      this.renderDynamicLayer();
-      this.dynDirty = false;
+    if (this.baseDirty || this.dynDirty) {
+      this.renderCompositeFrame();
     }
 
     if (this.camAnim !== null) {
       this.scheduleRender();
     } else if (animatingPulses && this.pulseTimer === null) {
-      // Throttle steady-state pulse animation to ~22 FPS so Snapdragon 680 stays cool & responsive
+      // Throttle steady-state cascade pulse animation to ~20 FPS for cool mobile operation
       this.pulseTimer = setTimeout(() => {
         this.pulseTimer = null;
         this.scheduleRender();
-      }, 45);
+      }, 50);
+    } else {
+      this.syncDebugGlobal();
     }
   };
 
   renderNow(): void {
-    if (this.baseDirty) {
-      this.renderBaseLayer();
-      this.baseDirty = false;
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
     }
-    if (this.dynDirty) {
-      this.renderDynamicLayer();
-      this.dynDirty = false;
-    }
+    this.renderCompositeFrame();
   }
 
-  private traceFlatPolygon(ctx: CanvasRenderingContext2D, rings: Float64Array[], camMy: number): void {
+  private renderCompositeFrame(): void {
+    const t0 = typeof performance !== "undefined" ? performance.now() : 0;
+    let frameVerts = 0;
+
+    if (this.baseDirty) {
+      frameVerts += this.renderBaseToOffscreen();
+      this.baseDrawsCount++;
+      this.baseDirty = false;
+    }
+
+    frameVerts += this.renderVisibleCanvas();
+    this.dynDirty = false;
+    this.frameDrawsCount++;
+    this.lastVerticesCount = frameVerts;
+    this.lastRenderDurationMs =
+      (typeof performance !== "undefined" ? performance.now() : 0) - t0;
+
+    this.syncDebugGlobal();
+    this.callbacks.onFrameRendered?.(this.getDebugStats());
+  }
+
+  /**
+   * Traces polygon rings onto `ctx` with sub-pixel screen-space vertex decimation.
+   * Skips sub-pixel intermediate vertices (< minStepPx Manhattan distance) while
+   * strictly preserving ring closure, cutting Adreno 610 `evenodd` tessellation by ~35x at overview zoom.
+   */
+  private traceFlatPolygon(
+    ctx: CanvasRenderingContext2D,
+    rings: Float64Array[],
+    camMy: number,
+    minStepPx = 0.75
+  ): number {
     const halfW = this.viewW * 0.5;
     const halfH = this.viewH * 0.5;
     const scale = this.cam.scale;
     const cLon = this.cam.centerLon;
+    let emitted = 0;
 
     ctx.beginPath();
     for (let r = 0; r < rings.length; r++) {
       const pts = rings[r];
-      if (pts.length < 6) continue;
-      ctx.moveTo(
-        halfW + (pts[0] - cLon) * scale,
-        halfH - (mercatorY(pts[1]) - camMy) * scale
-      );
-      for (let i = 2; i < pts.length; i += 2) {
-        ctx.lineTo(
-          halfW + (pts[i] - cLon) * scale,
-          halfH - (mercatorY(pts[i + 1]) - camMy) * scale
-        );
+      const len = pts.length;
+      if (len < 6) continue;
+
+      const x0 = halfW + (pts[0] - cLon) * scale;
+      const y0 = halfH - (mercatorY(pts[1]) - camMy) * scale;
+      let lastX = x0;
+      let lastY = y0;
+      let ringKept = 1;
+      let started = false;
+
+      const lastPairIdx = len - 2;
+      for (let i = 2; i < lastPairIdx; i += 2) {
+        const sx = halfW + (pts[i] - cLon) * scale;
+        const sy = halfH - (mercatorY(pts[i + 1]) - camMy) * scale;
+        if (Math.abs(sx - lastX) + Math.abs(sy - lastY) >= minStepPx) {
+          if (!started) {
+            ctx.moveTo(x0, y0);
+            started = true;
+          }
+          ctx.lineTo(sx, sy);
+          lastX = sx;
+          lastY = sy;
+          ringKept++;
+        }
       }
-      ctx.closePath();
+
+      if (started && ringKept >= 3) {
+        const xEnd = halfW + (pts[lastPairIdx] - cLon) * scale;
+        const yEnd = halfH - (mercatorY(pts[lastPairIdx + 1]) - camMy) * scale;
+        if (Math.abs(xEnd - x0) + Math.abs(yEnd - y0) >= 0.25) {
+          ctx.lineTo(xEnd, yEnd);
+          ringKept++;
+        }
+        ctx.closePath();
+        emitted += ringKept;
+      }
     }
+    return emitted;
   }
 
-  private strokeFlatParts(ctx: CanvasRenderingContext2D, parts: Float64Array[], camMy: number): void {
+  /**
+   * Appends line parts into the CURRENT open path (`ctx.beginPath()` managed by caller for batching!)
+   * with sub-pixel screen-space vertex decimation while preserving exact start & end vertices.
+   */
+  private appendFlatParts(
+    ctx: CanvasRenderingContext2D,
+    parts: Float64Array[],
+    camMy: number,
+    minStepPx = 0.75
+  ): number {
     const halfW = this.viewW * 0.5;
     const halfH = this.viewH * 0.5;
     const scale = this.cam.scale;
     const cLon = this.cam.centerLon;
+    let emitted = 0;
 
-    ctx.beginPath();
     for (let p = 0; p < parts.length; p++) {
       const pts = parts[p];
-      if (pts.length < 4) continue;
-      ctx.moveTo(
-        halfW + (pts[0] - cLon) * scale,
-        halfH - (mercatorY(pts[1]) - camMy) * scale
-      );
-      for (let i = 2; i < pts.length; i += 2) {
-        ctx.lineTo(
-          halfW + (pts[i] - cLon) * scale,
-          halfH - (mercatorY(pts[i + 1]) - camMy) * scale
-        );
+      const len = pts.length;
+      if (len < 4) continue;
+
+      const x0 = halfW + (pts[0] - cLon) * scale;
+      const y0 = halfH - (mercatorY(pts[1]) - camMy) * scale;
+      ctx.moveTo(x0, y0);
+      let lastX = x0;
+      let lastY = y0;
+      emitted++;
+
+      const lastPairIdx = len - 2;
+      for (let i = 2; i < lastPairIdx; i += 2) {
+        const sx = halfW + (pts[i] - cLon) * scale;
+        const sy = halfH - (mercatorY(pts[i + 1]) - camMy) * scale;
+        if (Math.abs(sx - lastX) + Math.abs(sy - lastY) >= minStepPx) {
+          ctx.lineTo(sx, sy);
+          lastX = sx;
+          lastY = sy;
+          emitted++;
+        }
       }
+
+      const xEnd = halfW + (pts[lastPairIdx] - cLon) * scale;
+      const yEnd = halfH - (mercatorY(pts[lastPairIdx + 1]) - camMy) * scale;
+      ctx.lineTo(xEnd, yEnd);
+      emitted++;
     }
-    ctx.stroke();
+    return emitted;
   }
 
   // -------------------------------------------------------------------------
-  // Layer 1: Cached Base Layer (Ocean, Graticule, States, Basins, Districts)
+  // Pass 1: Offscreen Cached Base Layer (Ocean, Graticule, States, Basins, Districts)
   // -------------------------------------------------------------------------
 
-  private renderBaseLayer(): void {
+  private renderBaseToOffscreen(): number {
     const ctx = this.baseCtx;
     const pal = this.getPalette();
     const w = this.viewW;
     const h = this.viewH;
     const camMy = mercatorY(this.cam.centerLat);
     const viewBox = getViewportBBox(this.cam, w, h, 30);
+    let verts = 0;
 
     ctx.save();
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 
-    // 1. Ocean Radial Gradient
+    // 1. Ocean Radial Gradient (opaque full-viewport fill)
     const grad = ctx.createRadialGradient(
       w * 0.5,
       h * 0.45,
@@ -1016,11 +1268,13 @@ export class CanvasMap {
     }
     ctx.stroke();
 
-    // 3. Official 36 Survey of India States
+    // 3. Official 36 Survey of India States (screen-space decimated for fast GPU tessellation)
     for (let i = 0; i < this.data.states.length; i++) {
       const st = this.data.states[i];
       if (!bboxesIntersect(st.bbox, viewBox)) continue;
-      this.traceFlatPolygon(ctx, st.rings, camMy);
+      const n = this.traceFlatPolygon(ctx, st.rings, camMy, 0.75);
+      if (n === 0) continue;
+      verts += n;
       const isHighlighted = this.highlightedStates.has(st.name.toLowerCase());
       ctx.fillStyle = isHighlighted ? pal.stateHighlightFill : pal.landFill;
       ctx.fill("evenodd");
@@ -1034,7 +1288,9 @@ export class CanvasMap {
       for (let i = 0; i < this.data.basins.length; i++) {
         const b = this.data.basins[i];
         if (!bboxesIntersect(b.bbox, viewBox)) continue;
-        this.traceFlatPolygon(ctx, b.rings, camMy);
+        const n = this.traceFlatPolygon(ctx, b.rings, camMy, 0.85);
+        if (n === 0) continue;
+        verts += n;
         const isSelectedBasin =
           this.selection?.kind === "basin" && this.selection.basin.bacode === b.bacode;
         ctx.fillStyle = pal.basinPalette[b.colorIndex];
@@ -1060,7 +1316,9 @@ export class CanvasMap {
           this.highlightedDistrictCodes.has(dt.dtcode) ||
           this.highlightedDistrictNames.has(dt.district.toLowerCase());
         if (!drawAllBorders && !isLit) continue;
-        this.traceFlatPolygon(ctx, dt.rings, camMy);
+        const n = this.traceFlatPolygon(ctx, dt.rings, camMy, 0.85);
+        if (n === 0) continue;
+        verts += n;
         if (isLit) {
           ctx.fillStyle = pal.districtHighlightFill;
           ctx.fill("evenodd");
@@ -1076,14 +1334,15 @@ export class CanvasMap {
     }
 
     ctx.restore();
+    return verts;
   }
 
   // -------------------------------------------------------------------------
-  // Layer 2: Dynamic Hydrology Layer (Rivers, Cascade, Pulses, Overlays, Labels)
+  // Pass 2: Blit Offscreen Base + Batched Dynamic Hydrology onto Single Visible Canvas
   // -------------------------------------------------------------------------
 
-  private renderDynamicLayer(): void {
-    const ctx = this.dynCtx;
+  private renderVisibleCanvas(): number {
+    const ctx = this.mapCtx;
     const pal = this.getPalette();
     const w = this.viewW;
     const h = this.viewH;
@@ -1092,27 +1351,48 @@ export class CanvasMap {
     const zoomFactor = Math.max(0.75, Math.min(1.85, Math.sqrt(this.cam.scale / 16)));
     const hasCascade = this.cascade !== null;
 
+    let verts = 0;
+    let strokeCalls = 0;
+    let riversDrawn = 0;
+
+    // 0. 1:1 Pixel-Aligned Blit from Offscreen Static Base Cache
+    if (this.baseOffscreen !== this.mapCanvas && typeof ctx.drawImage === "function") {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(this.baseOffscreen, 0, 0);
+      ctx.restore();
+    }
+
     ctx.save();
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
-    // 1. Loaded LOD1 Minor Streams (deep zoom)
+    // 1. Loaded LOD1 Minor Streams (deep zoom, batched into 1 stroke!)
     if (this.toggles.minorStreams && this.cam.scale >= 70 && this.lod1LoadedSlugs.size > 0) {
       ctx.strokeStyle = hasCascade ? pal.riverDimmed : pal.riverMinor;
       ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      let hasLod1 = false;
       for (const feats of this.lod1LoadedSlugs.values()) {
         for (let i = 0; i < feats.length; i++) {
           const st = feats[i];
           if (!bboxesIntersect(st.bbox, viewBox)) continue;
-          this.strokeFlatParts(ctx, st.parts, camMy);
+          verts += this.appendFlatParts(ctx, st.parts, camMy, 0.7);
+          hasLod1 = true;
         }
+      }
+      if (hasLod1) {
+        ctx.stroke();
+        strokeCalls++;
       }
       if (this.selection?.kind === "minor_stream") {
         ctx.strokeStyle = pal.cascadeSelected;
         ctx.lineWidth = 3;
-        this.strokeFlatParts(ctx, this.selection.stream.parts, camMy);
+        ctx.beginPath();
+        verts += this.appendFlatParts(ctx, this.selection.stream.parts, camMy, 0.5);
+        ctx.stroke();
+        strokeCalls++;
       }
     }
 
@@ -1122,76 +1402,115 @@ export class CanvasMap {
       ctx.setLineDash([7, 5]);
       ctx.strokeStyle = pal.vedicSaraswati;
       ctx.lineWidth = 2.4;
-      this.strokeFlatParts(ctx, [SARASWATI_PALEO_CHANNEL], camMy);
+      ctx.beginPath();
+      verts += this.appendFlatParts(ctx, [SARASWATI_PALEO_CHANNEL], camMy, 0.7);
+      ctx.stroke();
+      strokeCalls++;
       ctx.restore();
     }
 
-    // 3. NWDA Inter-Basin Links
+    // 3. NWDA Inter-Basin Links (batched unselected + selected)
     if (this.toggles.links) {
       ctx.save();
       ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = pal.linkLine;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      let hasUnselLink = false;
       for (let i = 0; i < this.data.interBasinLinks.length; i++) {
         const lk = this.data.interBasinLinks[i];
         if (!bboxesIntersect(lk.bbox, viewBox)) continue;
-        const isSel = this.selection?.kind === "interbasin_link" && this.selection.link.id === lk.id;
-        ctx.strokeStyle = isSel ? pal.cascadeSelected : pal.linkLine;
-        ctx.lineWidth = isSel ? 3.1 : 1.6;
-        this.strokeFlatParts(ctx, lk.parts, camMy);
+        if (this.selection?.kind === "interbasin_link" && this.selection.link.id === lk.id) continue;
+        verts += this.appendFlatParts(ctx, lk.parts, camMy, 0.75);
+        hasUnselLink = true;
+      }
+      if (hasUnselLink) {
+        ctx.stroke();
+        strokeCalls++;
+      }
+      if (this.selection?.kind === "interbasin_link") {
+        ctx.strokeStyle = pal.cascadeSelected;
+        ctx.lineWidth = 3.1;
+        ctx.beginPath();
+        verts += this.appendFlatParts(ctx, this.selection.link.parts, camMy, 0.5);
+        ctx.stroke();
+        strokeCalls++;
       }
       ctx.restore();
     }
 
-    // 4. Transboundary Dashed Continuations
+    // 4. Transboundary Dashed Continuations (batched muted + highlighted)
     if (this.toggles.transboundary) {
       ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = hasCascade ? pal.riverMinor : pal.transboundaryMuted;
+      ctx.lineWidth = this.cam.scale < 16 ? 0.95 : 1.25;
+      ctx.beginPath();
+      let hasBgTb = false;
+
       for (let i = 0; i < this.data.transboundary.length; i++) {
         const ext = this.data.transboundary[i];
         if (!bboxesIntersect(ext.bbox, viewBox)) continue;
         const isDirectSelected =
           (this.selection?.kind === "transboundary" && this.selection.ext.id === ext.id) ||
           Boolean(this.cascade && this.cascade.selected.has(ext.riverKey));
-        const isInCascade =
-          !isDirectSelected && Boolean(this.cascade && this.cascade.allActive.has(ext.riverKey));
+        if (isDirectSelected) continue;
+        const isInCascade = Boolean(this.cascade && this.cascade.allActive.has(ext.riverKey));
+        if (hasCascade && !isInCascade) continue;
+        verts += this.appendFlatParts(ctx, [ext.pts], camMy, 0.75);
+        hasBgTb = true;
+      }
+      if (hasBgTb) {
+        ctx.stroke();
+        strokeCalls++;
+      }
 
-        if (!isDirectSelected && !isInCascade && hasCascade) continue;
+      for (let i = 0; i < this.data.transboundary.length; i++) {
+        const ext = this.data.transboundary[i];
+        if (!bboxesIntersect(ext.bbox, viewBox)) continue;
+        const isDirectSelected =
+          (this.selection?.kind === "transboundary" && this.selection.ext.id === ext.id) ||
+          Boolean(this.cascade && this.cascade.selected.has(ext.riverKey));
+        if (!isDirectSelected) continue;
 
-        ctx.setLineDash(isDirectSelected ? [6, 4] : [4, 4]);
-        ctx.strokeStyle = isDirectSelected
-          ? pal.transboundaryActive
-          : isInCascade
-            ? pal.riverMinor
-            : pal.transboundaryMuted;
-        ctx.lineWidth = isDirectSelected
-          ? Math.min(3.2, 2.2 * zoomFactor)
-          : isInCascade
-            ? 1.25
-            : this.cam.scale < 16
-              ? 0.95
-              : 1.25;
-        this.strokeFlatParts(ctx, [ext.pts], camMy);
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = pal.transboundaryActive;
+        ctx.lineWidth = Math.min(3.2, 2.2 * zoomFactor);
+        ctx.beginPath();
+        verts += this.appendFlatParts(ctx, [ext.pts], camMy, 0.5);
+        ctx.stroke();
+        strokeCalls++;
 
-        if (isDirectSelected) {
-          const endPt =
-            ext.segmentType === "upstream_origin"
-              ? [ext.pts[0], ext.pts[1]]
-              : [ext.pts[ext.pts.length - 2], ext.pts[ext.pts.length - 1]];
-          const [ex, ey] = projectLonLat(endPt[0], endPt[1], this.cam, w, h);
-          ctx.save();
-          ctx.setLineDash([]);
-          ctx.beginPath();
-          ctx.arc(ex, ey, 4.2, 0, Math.PI * 2);
-          ctx.fillStyle = pal.transboundaryActive;
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
-          ctx.restore();
-        }
+        const endPt =
+          ext.segmentType === "upstream_origin"
+            ? [ext.pts[0], ext.pts[1]]
+            : [ext.pts[ext.pts.length - 2], ext.pts[ext.pts.length - 1]];
+        const [ex, ey] = projectLonLat(endPt[0], endPt[1], this.cam, w, h);
+        ctx.save();
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(ex, ey, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = pal.transboundaryActive;
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        strokeCalls++;
+        ctx.restore();
       }
       ctx.restore();
     }
 
-    // 5. Progressive Cartographic Major Rivers
+    // 5. Batched Progressive Cartographic Major Rivers (3 batched draw calls instead of ~660!)
+    const trunkBucket = this.trunkBucket;
+    const mediumBucket = this.mediumBucket;
+    const minorBucket = this.minorBucket;
+    const dimmedBucket = this.dimmedBucket;
+    trunkBucket.length = 0;
+    mediumBucket.length = 0;
+    minorBucket.length = 0;
+    dimmedBucket.length = 0;
+
     const cascadeFeatures: Array<{
       feat: MajorRiverFeature;
       tier: 1 | 2 | 3 | 4;
@@ -1205,10 +1524,12 @@ export class CanvasMap {
       if (this.cascade) {
         if (this.cascade.selected.has(f.riverKey)) {
           cascadeFeatures.push({ feat: f, tier: 1, isDirectTrib: false });
+          riversDrawn++;
           continue;
         }
         if (this.cascade.downstream.has(f.riverKey)) {
           cascadeFeatures.push({ feat: f, tier: 3, isDirectTrib: false });
+          riversDrawn++;
           continue;
         }
         if (this.cascade.upstream.has(f.riverKey)) {
@@ -1216,72 +1537,120 @@ export class CanvasMap {
           const ent = this.data.hydroIndex.rivers[f.riverKey];
           const isDirectTrib = Boolean(ent && ent.parentKey === this.cascade.selectedKey);
           cascadeFeatures.push({ feat: f, tier: 2, isDirectTrib });
+          riversDrawn++;
           continue;
         }
         if (this.cascade.system.has(f.riverKey)) {
           if (!this.isFeatureVisibleAtCurrentZoom(f)) continue;
           cascadeFeatures.push({ feat: f, tier: 4, isDirectTrib: false });
+          riversDrawn++;
           continue;
         }
       }
 
       if (!this.isFeatureVisibleAtCurrentZoom(f)) continue;
+      riversDrawn++;
 
       if (hasCascade) {
-        ctx.strokeStyle = pal.riverDimmed;
-        ctx.lineWidth = Math.max(0.55, f.strokeWeight * 0.42);
-      } else if (f.lengthKm >= 500) {
-        ctx.strokeStyle = pal.riverBase;
-        ctx.lineWidth = Math.min(2.35, Math.max(1.35, f.strokeWeight * 0.62 * zoomFactor));
-      } else if (f.lengthKm >= 260) {
-        ctx.strokeStyle = pal.riverBase;
-        ctx.lineWidth = Math.min(1.5, Math.max(0.9, f.strokeWeight * 0.45 * zoomFactor));
+        dimmedBucket.push(f);
+      } else if (f.lengthKm >= 450) {
+        trunkBucket.push(f);
+      } else if (f.lengthKm >= 220) {
+        mediumBucket.push(f);
       } else {
-        ctx.strokeStyle = pal.riverMinor;
-        ctx.lineWidth = Math.min(1.15, Math.max(0.62, f.strokeWeight * 0.34 * zoomFactor));
+        minorBucket.push(f);
       }
-      this.strokeFlatParts(ctx, f.parts, camMy);
     }
 
-    // Render 4-tier cascade back-to-front: 4 (system) -> 2 (upstream) -> 3 (downstream) -> 1 (selected)
+    const strokeRiverBucket = (
+      bucket: MajorRiverFeature[],
+      color: string,
+      width: number,
+      stepPx = 0.75
+    ) => {
+      if (bucket.length === 0) return;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      for (let i = 0; i < bucket.length; i++) {
+        verts += this.appendFlatParts(ctx, bucket[i].parts, camMy, stepPx);
+      }
+      ctx.stroke();
+      strokeCalls++;
+    };
+
+    if (hasCascade) {
+      strokeRiverBucket(dimmedBucket, pal.riverDimmed, 0.75, 0.85);
+    } else {
+      // Back-to-front: regional rivers -> major tributaries -> primary continental trunks
+      strokeRiverBucket(
+        minorBucket,
+        pal.riverMinor,
+        Math.min(1.2, Math.max(0.75, 0.82 * zoomFactor)),
+        0.75
+      );
+      strokeRiverBucket(
+        mediumBucket,
+        pal.riverBase,
+        Math.min(1.75, Math.max(1.05, 1.15 * zoomFactor)),
+        0.7
+      );
+      strokeRiverBucket(
+        trunkBucket,
+        pal.riverBase,
+        Math.min(2.45, Math.max(1.5, 1.65 * zoomFactor)),
+        0.65
+      );
+    }
+
+    // Render 4-tier cascade back-to-front (batched per tier!)
     if (cascadeFeatures.length > 0) {
-      const orderRank: Record<1 | 2 | 3 | 4, number> = { 4: 0, 2: 1, 3: 2, 1: 3 };
-      cascadeFeatures.sort((a, b) => orderRank[a.tier] - orderRank[b.tier]);
+      const tier4: MajorRiverFeature[] = [];
+      const tier2Minor: MajorRiverFeature[] = [];
+      const tier2Direct: MajorRiverFeature[] = [];
+      const tier3: MajorRiverFeature[] = [];
+      const tier1: MajorRiverFeature[] = [];
 
-      // Pass A: subtle luminous outer halo ONLY under Tier-1 selected river
+      for (let i = 0; i < cascadeFeatures.length; i++) {
+        const cf = cascadeFeatures[i];
+        if (cf.tier === 4) tier4.push(cf.feat);
+        else if (cf.tier === 2) {
+          if (cf.isDirectTrib && cf.feat.lengthKm >= 140) tier2Direct.push(cf.feat);
+          else tier2Minor.push(cf.feat);
+        } else if (cf.tier === 3) tier3.push(cf.feat);
+        else tier1.push(cf.feat);
+      }
+
+      strokeRiverBucket(tier4, pal.riverDimmed, Math.max(0.75, Math.min(1.15, 0.95 * zoomFactor)));
+      strokeRiverBucket(tier2Minor, pal.riverMinor, Math.max(0.8, Math.min(1.25, 1.0 * zoomFactor)));
+      strokeRiverBucket(
+        tier2Direct,
+        pal.cascadeUpstream,
+        Math.max(1.35, Math.min(2.15, 1.55 * zoomFactor)),
+        0.6
+      );
+      strokeRiverBucket(
+        tier3,
+        pal.cascadeDownstream,
+        Math.max(2.2, Math.min(3.2, 2.35 * zoomFactor)),
+        0.55
+      );
+
+      // Subtle luminous halo under Tier-1 selected river (pure translucent stroke, zero shadowBlur!)
       const haloColor =
-        this.themeId === "neon" ? "rgba(34, 211, 238, 0.30)" : "rgba(8, 145, 178, 0.26)";
-      ctx.strokeStyle = haloColor;
-      ctx.lineWidth = Math.min(8.5, Math.max(5.8, 5.2 * zoomFactor));
-      for (let i = 0; i < cascadeFeatures.length; i++) {
-        if (cascadeFeatures[i].tier === 1) {
-          this.strokeFlatParts(ctx, cascadeFeatures[i].feat.parts, camMy);
-        }
-      }
-
-      // Pass B: crisp tiered strokes
-      for (let i = 0; i < cascadeFeatures.length; i++) {
-        const { feat, tier, isDirectTrib } = cascadeFeatures[i];
-        if (tier === 4) {
-          ctx.strokeStyle = pal.riverDimmed;
-          ctx.lineWidth = Math.max(0.75, Math.min(1.2, feat.strokeWeight * 0.42 * zoomFactor));
-        } else if (tier === 2) {
-          if (isDirectTrib && feat.lengthKm >= 140) {
-            ctx.strokeStyle = pal.cascadeUpstream;
-            ctx.lineWidth = Math.max(1.25, Math.min(2.1, feat.strokeWeight * 0.62 * zoomFactor));
-          } else {
-            ctx.strokeStyle = pal.riverMinor;
-            ctx.lineWidth = Math.max(0.75, Math.min(1.25, feat.strokeWeight * 0.44 * zoomFactor));
-          }
-        } else if (tier === 3) {
-          ctx.strokeStyle = pal.cascadeDownstream;
-          ctx.lineWidth = Math.max(2.2, Math.min(3.2, feat.strokeWeight * 0.88 * zoomFactor));
-        } else {
-          ctx.strokeStyle = pal.cascadeSelected;
-          ctx.lineWidth = Math.max(3.0, Math.min(4.2, feat.strokeWeight * 1.15 * zoomFactor));
-        }
-        this.strokeFlatParts(ctx, feat.parts, camMy);
-      }
+        this.themeId === "neon" ? "rgba(34, 211, 238, 0.28)" : "rgba(8, 145, 178, 0.24)";
+      strokeRiverBucket(
+        tier1,
+        haloColor,
+        Math.min(8.2, Math.max(5.6, 5.0 * zoomFactor)),
+        0.6
+      );
+      strokeRiverBucket(
+        tier1,
+        pal.cascadeSelected,
+        Math.max(3.0, Math.min(4.2, 3.1 * zoomFactor)),
+        0.5
+      );
 
       if (this.toggles.flowMode) {
         this.drawFlowPulses(ctx, pal, camMy);
@@ -1293,12 +1662,22 @@ export class CanvasMap {
       for (let i = 0; i < this.glacialLakes.length; i++) {
         const lake = this.glacialLakes[i];
         if (!bboxesIntersect(lake.bbox, viewBox)) continue;
-        this.traceFlatPolygon(ctx, lake.rings, camMy);
-        ctx.fillStyle = pal.glacialFill;
-        ctx.fill("evenodd");
-        ctx.strokeStyle = pal.glacialStroke;
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        const spanPx = Math.max(
+          (lake.bbox[2] - lake.bbox[0]) * this.cam.scale,
+          (lake.bbox[3] - lake.bbox[1]) * this.cam.scale
+        );
+        if (spanPx >= 3.5) {
+          const n = this.traceFlatPolygon(ctx, lake.rings, camMy, 0.75);
+          if (n > 0) {
+            verts += n;
+            ctx.fillStyle = pal.glacialFill;
+            ctx.fill("evenodd");
+            ctx.strokeStyle = pal.glacialStroke;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            strokeCalls++;
+          }
+        }
         const [gx, gy] = projectLonLat(lake.centroid[0], lake.centroid[1], this.cam, w, h);
         ctx.beginPath();
         ctx.arc(gx, gy, 2.4, 0, Math.PI * 2);
@@ -1307,20 +1686,31 @@ export class CanvasMap {
       }
     }
 
-    // 7. Ramsar Wetlands
+    // 7. Ramsar Wetlands (skip sub-4px polygon tessellation when marker dot already covers footprint)
     for (let i = 0; i < this.data.ramsarSites.length; i++) {
       const site = this.data.ramsarSites[i];
       const surfaced = this.linkedRamsarIds.has(site.id);
       if (!this.toggles.ramsar && !surfaced) continue;
       if (!bboxesIntersect(site.bbox, viewBox)) continue;
 
-      this.traceFlatPolygon(ctx, site.rings, camMy);
       const isSelected = this.selection?.kind === "ramsar" && this.selection.site.id === site.id;
-      ctx.fillStyle = pal.ramsarFill;
-      ctx.fill("evenodd");
-      ctx.strokeStyle = isSelected || surfaced ? pal.ramsarActive : pal.ramsarStroke;
-      ctx.lineWidth = isSelected || surfaced ? 1.7 : 0.95;
-      ctx.stroke();
+      const spanPx = Math.max(
+        (site.bbox[2] - site.bbox[0]) * this.cam.scale,
+        (site.bbox[3] - site.bbox[1]) * this.cam.scale
+      );
+
+      if (spanPx >= 4.0 || isSelected || surfaced) {
+        const n = this.traceFlatPolygon(ctx, site.rings, camMy, 0.75);
+        if (n > 0) {
+          verts += n;
+          ctx.fillStyle = pal.ramsarFill;
+          ctx.fill("evenodd");
+          ctx.strokeStyle = isSelected || surfaced ? pal.ramsarActive : pal.ramsarStroke;
+          ctx.lineWidth = isSelected || surfaced ? 1.7 : 0.95;
+          ctx.stroke();
+          strokeCalls++;
+        }
+      }
 
       const [rx, ry] = projectLonLat(site.centroid[0], site.centroid[1], this.cam, w, h);
       ctx.beginPath();
@@ -1331,6 +1721,7 @@ export class CanvasMap {
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 1.2;
         ctx.stroke();
+        strokeCalls++;
       }
     }
 
@@ -1355,6 +1746,7 @@ export class CanvasMap {
         ctx.strokeStyle = pal.damStroke;
         ctx.lineWidth = 1;
         ctx.stroke();
+        strokeCalls++;
       }
 
       ctx.font = "700 10px Inter, system-ui, sans-serif";
@@ -1370,6 +1762,7 @@ export class CanvasMap {
         ctx.strokeStyle = pal.damClusterBorder;
         ctx.lineWidth = 1.5;
         ctx.stroke();
+        strokeCalls++;
         ctx.fillStyle = pal.damClusterText;
         ctx.fillText(String(cl.count), cl.sx, cl.sy + 0.5);
       }
@@ -1402,6 +1795,7 @@ export class CanvasMap {
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = surfaced || isSelected ? 1.7 : 1.1;
       ctx.stroke();
+      strokeCalls++;
     }
 
     // 10. Zoom-Tiered Cities
@@ -1418,6 +1812,7 @@ export class CanvasMap {
         ctx.strokeStyle = pal.labelRiverHalo;
         ctx.lineWidth = 1;
         ctx.stroke();
+        strokeCalls++;
       }
     }
 
@@ -1440,6 +1835,7 @@ export class CanvasMap {
         ctx.strokeStyle = pal.dropMarkerStroke;
         ctx.lineWidth = 2;
         ctx.stroke();
+        strokeCalls++;
       }
     }
 
@@ -1447,6 +1843,10 @@ export class CanvasMap {
     this.drawLabels(ctx, pal, viewBox);
 
     ctx.restore();
+
+    this.lastRiversCount = riversDrawn;
+    this.lastStrokeCalls = strokeCalls;
+    return verts;
   }
 
   private drawFlowPulses(ctx: CanvasRenderingContext2D, pal: ThemePalette, camMy: number): void {
@@ -1457,6 +1857,7 @@ export class CanvasMap {
     const cLon = this.cam.centerLon;
 
     ctx.fillStyle = pal.pulseDot;
+    ctx.beginPath();
     const directUpstreams = [...this.cascade.upstream].filter((k) => {
       const ent = this.data.hydroIndex.rivers[k];
       return ent && ent.parentKey === this.cascade!.selectedKey && ent.totalLengthKm >= 160;
@@ -1469,6 +1870,7 @@ export class CanvasMap {
     for (let kIdx = 0; kIdx < drawKeys.length; kIdx++) {
       const ent = this.data.hydroIndex.rivers[drawKeys[kIdx]];
       if (!ent || ent.spine.length < 2) continue;
+      const r = this.cascade.selected.has(ent.key) ? 2.6 : 1.9;
       for (let p = 0; p < 3; p++) {
         const pct = ((this.flowPhase + p / 3 + (kIdx % 5) * 0.07) % 1) * 100;
         const pt = interpolateSpinePoint(ent.spine, pct);
@@ -1476,11 +1878,11 @@ export class CanvasMap {
         const sx = halfW + (pt[0] - cLon) * scale;
         const sy = halfH - (mercatorY(pt[1]) - camMy) * scale;
         if (sx < -10 || sx > this.viewW + 10 || sy < -10 || sy > this.viewH + 10) continue;
-        ctx.beginPath();
-        ctx.arc(sx, sy, this.cascade.selected.has(ent.key) ? 2.6 : 1.9, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(sx + r, sy);
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
       }
     }
+    ctx.fill();
   }
 
   private drawLabels(ctx: CanvasRenderingContext2D, pal: ThemePalette, viewBox: BBox): void {

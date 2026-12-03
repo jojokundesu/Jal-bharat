@@ -28,7 +28,7 @@ export default defineConfig({
     baseURL,
     headless: true,
     viewport: { width: 360, height: 800 },
-    deviceScaleFactor: 2,
+    deviceScaleFactor: 3,
     hasTouch: true,
     isMobile: true,
     launchOptions: {

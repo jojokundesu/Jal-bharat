@@ -86,8 +86,11 @@ export class SmartSearch {
     this.inputEl.addEventListener("input", () => {
       const q = this.inputEl.value;
       this.clearBtn.hidden = !q.length;
-      if (this.timer) clearTimeout(this.timer);
-      this.timer = setTimeout(() => this.runQuery(q), 90);
+      if (this.timer) {
+        clearTimeout(this.timer);
+        this.timer = null;
+      }
+      this.runQuery(q);
     });
 
     this.inputEl.addEventListener("focus", () => {
@@ -335,6 +338,7 @@ export class SmartSearch {
           const idx = Number(btn.dataset.srIdx);
           const picked = this.lastMatches[idx];
           this.close(true);
+          this.inputEl.blur();
           if (picked) this.onPick(picked);
         });
       });
@@ -348,6 +352,10 @@ export class SmartSearch {
   }
 
   close(fromUi = false): void {
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
     if (!this.open && this.dropdownEl.hidden) return;
     this.dropdownEl.hidden = true;
     this.open = false;

@@ -2,6 +2,7 @@
   "appId": "in.jalbharat.atlas",
   "appName": "Jal-Bharat",
   "webDir": "dist",
+  "backgroundColor": "#f6f2e9",
   "server": {
     "androidScheme": "https"
   }

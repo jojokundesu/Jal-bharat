@@ -1,7 +1,7 @@
 import { Capacitor } from "@capacitor/core";
 import { HydroMapLoader } from "./data/mapLoader";
 import { ContentPackBundle, loadContentPacks } from "./data/packLoader";
-import { CanvasMap } from "./map/CanvasMap";
+import { CanvasMap, JalDebugStats } from "./map/CanvasMap";
 import { InputController } from "./map/InputController";
 import {
   HitCandidate,
@@ -60,9 +60,10 @@ function esc(s: unknown): string {
     .replace(/"/g, "&quot;");
 }
 
-export async function bootJalBharat(): Promise<JalBharatController> {
-  const baseCanvas = document.getElementById("baseCanvas") as HTMLCanvasElement;
-  const dynCanvas = document.getElementById("dynCanvas") as HTMLCanvasElement;
+export async function bootJalBharat(options?: {
+  offscreenCanvas?: HTMLCanvasElement;
+}): Promise<JalBharatController> {
+  const mapCanvas = document.getElementById("mapCanvas") as HTMLCanvasElement;
   const mapStage = document.getElementById("mapStage") as HTMLElement;
 
   const searchInput = document.getElementById("searchInput") as HTMLInputElement;
@@ -75,8 +76,10 @@ export async function bootJalBharat(): Promise<JalBharatController> {
   const resetViewBtn = document.getElementById("resetViewBtn") as HTMLButtonElement;
   const zoomInBtn = document.getElementById("zoomInBtn") as HTMLButtonElement | null;
   const zoomOutBtn = document.getElementById("zoomOutBtn") as HTMLButtonElement | null;
+  const scaleBarEl = document.getElementById("scaleBar") as HTMLElement | null;
   const scaleLabelEl = document.getElementById("scaleLabel") as HTMLElement | null;
   const scaleLineEl = document.getElementById("scaleLine") as HTMLElement | null;
+  const debugHudEl = document.getElementById("debugHud") as HTMLElement | null;
 
   const examModeBtn = document.getElementById("examModeBtn") as HTMLButtonElement;
   const quizArenaBtn = document.getElementById("quizArenaBtn") as HTMLButtonElement;
@@ -131,12 +134,12 @@ export async function bootJalBharat(): Promise<JalBharatController> {
   const loader = new HydroMapLoader((msg) => showToast(msg));
   const [data, packs] = await Promise.all([
     loader.loadStartup((loaded, total, label) => {
-      const pct = 14 + (loaded / Math.max(1, total)) * 78;
+      const pct = 14 + (loaded / Math.max(1, total)) * 82;
       setBootProgress(pct, `Loaded ${label} (${loaded}/${total})…`);
     }),
     loadContentPacks(),
   ]);
-  setBootProgress(96, "Initializing hydrology engine…");
+  setBootProgress(100, "Initializing hydrology engine (9/9)…");
   showToast(null);
 
   const historyNav = new HistoryNav();
@@ -147,6 +150,23 @@ export async function bootJalBharat(): Promise<JalBharatController> {
   let examMode = false;
   let vedicMode = false;
   let currentSelection: SelectionTarget | null = null;
+
+  let debugEnabled = false;
+  try {
+    debugEnabled = new URLSearchParams(window.location.search).get("debug") === "1";
+  } catch {
+    debugEnabled = false;
+  }
+
+  const updateDebugHud = (stats: JalDebugStats) => {
+    if (!debugHudEl) return;
+    debugHudEl.hidden = !debugEnabled;
+    if (!debugEnabled) return;
+    debugHudEl.textContent =
+      `DPR ${stats.dpr} | ${stats.canvasWidth}x${stats.canvasHeight}px (${stats.cssWidth}x${stats.cssHeight} CSS)\n` +
+      `Rivers ${stats.riversCount}/${stats.loadedRiversCount} | Verts ${stats.drawnVertices} | Strokes ${stats.strokeCalls}\n` +
+      `Draws base:${stats.baseDraws} frame:${stats.frameDraws} resize:${stats.resizes} | ${stats.lastFrameMs}ms | Err:${stats.errors.length}`;
+  };
 
   const hideDisambig = (fromUi = true) => {
     if (disambigPopup.hidden && !disambigPopup.innerHTML) return;
@@ -218,23 +238,94 @@ export async function bootJalBharat(): Promise<JalBharatController> {
     scaleLineEl.style.width = `${spec.widthPx}px`;
   };
 
-  const map = new CanvasMap(baseCanvas, dynCanvas, data, loader, {
-    onLoadingToast: showToast,
-    onCameraChange: () => {
-      syncScaleBar();
+  const stageRect = mapStage.getBoundingClientRect();
+  const initialWidth = stageRect.width || mapStage.clientWidth || window.innerWidth || 360;
+  const initialHeight = stageRect.height || mapStage.clientHeight || window.innerHeight || 800;
+
+  const map = new CanvasMap(
+    mapCanvas,
+    data,
+    loader,
+    {
+      onLoadingToast: showToast,
+      onCameraChange: () => {
+        syncScaleBar();
+      },
+      onFrameRendered: (stats) => {
+        updateDebugHud(stats);
+      },
+      onSelect: (sel) => {
+        currentSelection = sel;
+        hideDisambig();
+        if (!sel) {
+          sheet.setDetent("closed");
+          renderCascadeBreadcrumb(null);
+          return;
+        }
+        renderActiveDossier(sel);
+      },
     },
-    onSelect: (sel) => {
-      currentSelection = sel;
-      hideDisambig();
-      if (!sel) {
-        sheet.setDetent("closed");
-        renderCascadeBreadcrumb(null);
-        return;
-      }
-      renderActiveDossier(sel);
-    },
-  });
+    {
+      initialWidth,
+      initialHeight,
+      offscreenCanvas: options?.offscreenCanvas,
+      autoSchedule: false,
+    }
+  );
   mapRef = map;
+
+  const onWindowError = (ev: ErrorEvent) => {
+    map.recordRuntimeError(ev.message || "Window error");
+    updateDebugHud(map.getDebugStats());
+  };
+  const onUnhandledRejection = (ev: PromiseRejectionEvent) => {
+    map.recordRuntimeError(String(ev.reason || "Unhandled rejection"));
+    updateDebugHud(map.getDebugStats());
+  };
+  window.addEventListener("error", onWindowError);
+  window.addEventListener("unhandledrejection", onUnhandledRejection);
+
+  // Hidden on-device diagnostics toggle: 1.5s long-press OR 5 rapid taps on #scaleBar
+  let scaleHoldTimer: ReturnType<typeof setTimeout> | null = null;
+  let scaleTapCount = 0;
+  let scaleFirstTapMs = 0;
+  const toggleDebugHud = () => {
+    debugEnabled = !debugEnabled;
+    updateDebugHud(map.getDebugStats());
+  };
+  const onScalePointerDown = () => {
+    if (scaleHoldTimer) clearTimeout(scaleHoldTimer);
+    scaleHoldTimer = setTimeout(() => {
+      scaleHoldTimer = null;
+      scaleTapCount = 0;
+      toggleDebugHud();
+    }, 1500);
+
+    const now = performance.now();
+    if (now - scaleFirstTapMs > 2200) {
+      scaleTapCount = 1;
+      scaleFirstTapMs = now;
+    } else {
+      scaleTapCount++;
+      if (scaleTapCount >= 5) {
+        scaleTapCount = 0;
+        if (scaleHoldTimer) {
+          clearTimeout(scaleHoldTimer);
+          scaleHoldTimer = null;
+        }
+        toggleDebugHud();
+      }
+    }
+  };
+  const clearScaleHold = () => {
+    if (scaleHoldTimer) {
+      clearTimeout(scaleHoldTimer);
+      scaleHoldTimer = null;
+    }
+  };
+  scaleBarEl?.addEventListener("pointerdown", onScalePointerDown);
+  scaleBarEl?.addEventListener("pointerup", clearScaleHold);
+  scaleBarEl?.addEventListener("pointercancel", clearScaleHold);
 
   const dossierRenderer = new DossierRenderer({
     startup: data,
@@ -460,21 +551,19 @@ export async function bootJalBharat(): Promise<JalBharatController> {
     onPick: handleSearchPick,
   });
 
-  // ResizeObserver for crisp Canvas sizing
-  const resize = () => {
-    const rect = mapStage.getBoundingClientRect();
-    map.resize(rect.width || window.innerWidth || 360, rect.height || window.innerHeight || 800);
-    syncScaleBar();
-  };
-  resize();
-  map.resetView(false);
+  // Render initial frame once cleanly, then permanently remove #bootOverlay from DOM
   map.renderNow();
   syncScaleBar();
+  bootOverlay?.remove();
 
-  if (bootOverlay) {
-    bootOverlay.hidden = true;
-  }
-
+  // Zero-thrash ResizeObserver (CanvasMap.resize ignores unchanged dimensions)
+  const resize = () => {
+    const rect = mapStage.getBoundingClientRect();
+    const w = rect.width || mapStage.clientWidth || window.innerWidth || 360;
+    const h = rect.height || mapStage.clientHeight || window.innerHeight || 800;
+    map.resize(w, h);
+    syncScaleBar();
+  };
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
   ro?.observe(mapStage);
   window.addEventListener("resize", resize);
@@ -517,13 +606,13 @@ export async function bootJalBharat(): Promise<JalBharatController> {
   const onDocPointerDown = (e: PointerEvent) => {
     if (disambigPopup.hidden) return;
     const target = e.target as HTMLElement | null;
-    if (target && !disambigPopup.contains(target) && target !== dynCanvas) {
+    if (target && !disambigPopup.contains(target) && target !== mapCanvas) {
       hideDisambig(true);
     }
   };
   document.addEventListener("pointerdown", onDocPointerDown);
 
-  const inputCtrl = new InputController(dynCanvas, map, {
+  const inputCtrl = new InputController(mapCanvas, map, {
     onDismissPopup: () => hideDisambig(true),
     onDisambiguate: (sx, sy, candidates) => showDisambiguation(sx, sy, candidates),
     onTapIntercept: (sx, sy, candidates) => {
@@ -697,6 +786,12 @@ export async function bootJalBharat(): Promise<JalBharatController> {
       toggles: map.getToggles(),
     }),
     destroy: () => {
+      clearScaleHold();
+      scaleBarEl?.removeEventListener("pointerdown", onScalePointerDown);
+      scaleBarEl?.removeEventListener("pointerup", clearScaleHold);
+      scaleBarEl?.removeEventListener("pointercancel", clearScaleHold);
+      window.removeEventListener("error", onWindowError);
+      window.removeEventListener("unhandledrejection", onUnhandledRejection);
       ro?.disconnect();
       window.removeEventListener("resize", resize);
       document.removeEventListener("pointerdown", onDocPointerDown);
